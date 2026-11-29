@@ -1,15 +1,12 @@
 
-.nutrition{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin:8px 0 12px}
-.nutrition>strong{font-size:16px;font-weight:600}
-.nutrition>small{font-size:12px;color:#86525c}
-.nutrition>p{flex-basis:100%;font-size:12px;line-height:1.6;margin:0;color:#86525c}
-.intro{padding:20px 24px;margin:20px 0;background:#ffd8ea;border-radius:12px}
-.intro>strong{font-size:18px}
-.intro>p{margin:6px 0 0;font-size:14px;line-height:1.6}
+.nutrition{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin:6px 0 8px}
+.nutrition>strong{font-size:15px;font-weight:600;color:#421925}
+.nutrition>small{font-size:13px;color:#5c2c38}
+.nutrition>p{flex-basis:100%;font-size:13px;line-height:1.6;margin:0;color:#5c2c38}
+.intro{padding:0;margin:8px 0 18px;background:transparent;border-radius:0}
+.intro>strong{font-size:16px;color:#421925}
+.intro>p{margin:4px 0 0;font-size:16px;line-height:1.6;color:#5c2c38}
 .boxWeight{display:flex;flex-direction:column;gap:6px}
-.boxWeight.boxWeight>strong{font-size:15px;line-height:1.4;font-family:inherit}
-.boxWeight>span{font-size:12px;color:#86525c}
-@media(max-width:700px){.intro{padding:18px}.intro>strong{font-size:16px}}
-
-/* Short portion guidance beside the menu, with details retained on product cards. */
-.intro{padding:0;margin:6px 0 14px;background:transparent;border-radius:0}.intro>strong{font-size:14px}.intro>p{font-size:12px;margin:3px 0 0}@media(max-width:700px){.intro>strong{font-size:12px}.intro>p{font-size:11px}}
+.boxWeight.boxWeight>strong{font-size:15px;line-height:1.4;font-family:inherit;color:#421925}
+.boxWeight>span{font-size:13px;color:#5c2c38}
+@media(max-width:700px){.intro>strong{font-size:15px}.intro>p{font-size:14px}.nutrition>strong{font-size:14px}.nutrition>small{font-size:12px}}

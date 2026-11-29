@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./storefront-pages.css";
 import "./mobile-storefront.css";
@@ -7,6 +7,10 @@ const siteUrl = "https://www.pinkrosecafe.com.tr";
 const siteTitle = "Pink Rose Cafe | Manisa El Yapımı Cookie ve Kurabiye";
 const siteDescription =
   "Manisa'da Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan el yapımı cookie ve kurabiyeler. Gel-al ücretsiz, Manisa ve İzmir'e ücretli teslimat.";
+
+export const viewport: Viewport = {
+  themeColor: "#fffafc",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

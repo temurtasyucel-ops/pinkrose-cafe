@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import {useState,type FormEvent} from 'react';
 
 export default function Login(){
@@ -15,7 +16,7 @@ export default function Login(){
     }catch(e){setError((e as Error).message);setBusy(false);}
   }
   return <main className="message" style={{maxWidth:480,margin:'8vh auto',padding:28}}>
-    <a href="/" className="wordmark">Pink Rose<span>CAFE</span></a>
+    <Link href="/" className="wordmark">Pink Rose<span>CAFE</span></Link>
     <h1>Yönetici girişi</h1><p>Atölyenizi yönetmek için giriş yapın.</p>
     <form onSubmit={submit} style={{display:'grid',gap:16,textAlign:'left'}}>
       <label>E-posta<input type="email" name="email" required autoComplete="username" style={{display:'block',width:'100%',padding:12,border:'1px solid #e8bbc9',borderRadius:10}}/></label>

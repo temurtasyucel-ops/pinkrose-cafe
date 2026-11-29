@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
-import {Plus,Minus,Gift,Package,Check,ArrowRight} from 'lucide-react';
+import {Plus,Minus,Gift,Package,ArrowRight} from 'lucide-react';
 import {Dialog,DialogContent,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import type {Catalog,Product} from '@/lib/types';
 import type {Language} from '@/lib/i18n';
@@ -36,7 +36,8 @@ export function BoxBuilder({catalog,ready,language,money,onAdd,previous,onForget
  const completed=useRef(false);
  const prior=reviewPreviousBox(catalog,previous),[reviewNote,setReviewNote]=useState(''),[refreshing,setRefreshing]=useState(false);
  const products=catalog.products.filter(p=>productAvailable(p)&&boxEligible(p));
- const current=useRef({selection,target});current.current={selection,target};
+ const current=useRef({selection,target});
+ useEffect(()=>{current.current={selection,target};},[selection,target]);
  useEffect(()=>{if(!target)return;
   const hidden=()=>{const s=current.current;if(document.visibilityState==='hidden'&&!completed.current&&s.target&&Object.values(s.selection).some(q=>q>0)){trackShop('box_abandon');completed.current=true;}};
   document.addEventListener('visibilitychange',hidden);return()=>document.removeEventListener('visibilitychange',hidden);

@@ -30,9 +30,11 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
+  let initialCatalog;
   try {
-    return <Storefront initialCatalog={await catalog()} />;
+    initialCatalog = await catalog();
   } catch {
-    return <Storefront />;
+    initialCatalog = undefined;
   }
+  return <Storefront initialCatalog={initialCatalog} />;
 }

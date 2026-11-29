@@ -39,7 +39,7 @@ export function campaignPricing(campaign:Campaign,products:Product[],quantities:
   const quantity=selected.reduce((sum,p)=>sum+quantities[p.id],0);
   if(quantity>100)throw new Error('Tek siparişte en fazla 100 ürün seçilebilir.');
   // Normal comparison follows the same quantity-price rule as the main storefront.
-  const normalQuote=priceBasket({products,bulkPricing} as any,selected.map(p=>({id:p.id,price:p.price,qty:quantities[p.id]})));
+  const normalQuote=priceBasket({products,bulkPricing} as Pick<import('./types').Catalog,'products'|'bulkPricing'> as import('./types').Catalog,selected.map(p=>({id:p.id,price:p.price,qty:quantities[p.id]})));
   const normalSubtotal=normalQuote.total;
   if(eventOrder){
     if(quantity<config.eventMinQty)throw new Error(`Etkinlik siparişi en az ${config.eventMinQty} adet olmalıdır.`);

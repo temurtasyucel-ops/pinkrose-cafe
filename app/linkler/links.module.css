@@ -3,66 +3,35 @@
   display: grid;
   place-items: center;
   padding: 36px 20px;
-  background: repeating-linear-gradient(90deg, #ffd8ea 0, #ffd8ea 40px, #ffe8f1 40px, #ffe8f1 80px);
-  color: #a80000;
+  background: #fff0f6;
+  color: #421925;
 }
 .card {
   width: 100%;
   max-width: 460px;
-  padding: 40px 30px 30px;
-  border: 1px solid #a8000020;
-  border-radius: 28px;
-  background: #fff9fb;
-  box-shadow: 0 20px 60px #a8000010;
+  padding: 40px 28px 28px;
+  border: 1px solid #e7c2d0;
+  border-radius: 20px;
+  background: #fffafc;
   text-align: center;
 }
-.emblem { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 50%; background: #ffd8ea; }
-.header h1 { margin: 0; font: italic 700 clamp(42px, 12vw, 58px)/1.15 Georgia, serif; letter-spacing: -2px; }
-.cafe { display: block; margin-top: 6px; font-size: 12px; font-weight: 600; letter-spacing: 5px; }
-.header p { margin: 22px 0 30px; font-size: 14px; line-height: 1.6; color: #86525c; }
-.links { display: grid; gap: 14px; }
-.link { display: flex; align-items: center; gap: 15px; min-height: 86px; padding: 16px 18px; border: 1px solid #a8000030; border-radius: 16px; background: #fff; color: #a80000; text-decoration: none; text-align: left; transition: background .18s, transform .18s; }
+.emblem { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 50%; background: #ffd8ea; color: #a80000; }
+.header h1 { margin: 0; font: italic 700 clamp(40px, 11vw, 54px)/1.12 Georgia, serif; letter-spacing: -1.5px; color: #861329; }
+.cafe { display: block; margin-top: 6px; font-size: 13px; font-weight: 600; letter-spacing: 5px; color: #5c2c38; }
+.header p { margin: 18px 0 28px; font-size: 16px; line-height: 1.6; color: #5c2c38; }
+.links { display: grid; gap: 12px; }
+.link { display: flex; align-items: center; gap: 15px; min-height: 76px; padding: 14px 18px; border: 1px solid #e7c2d0; border-radius: 14px; background: #fff; color: #421925; text-decoration: none; text-align: left; transition: background .16s ease, border-color .16s ease, transform .14s ease; }
 .link:first-child { background: #a80000; color: #fff9fb; border-color: #a80000; }
-.link:hover { background: #ffedf5; transform: translateY(-2px); }
-.link:first-child:hover { background: #8c0000; }
+.link:hover { background: #fff0f6; border-color: #a80000; transform: translateY(-2px); }
+.link:first-child:hover { background: #820000; border-color: #820000; }
+.link:active { transform: translateY(1px) scale(.985); }
 .link:focus-visible { outline: 3px solid #a80000; outline-offset: 4px; }
 .icon { flex: 0 0 auto; }
-.label { display: grid; gap: 4px; min-width: 0; }
+.label { display: grid; gap: 3px; min-width: 0; }
 .label strong { font-size: 17px; }
-.label > span { font-size: 12px; line-height: 1.5; opacity: .8; overflow-wrap: anywhere; }
+.label > span { font-size: 13px; line-height: 1.5; opacity: .9; overflow-wrap: anywhere; }
 .arrow { flex: 0 0 auto; margin-left: auto; }
-.footer { margin-top: 28px; font-size: 13px; line-height: 1.9; }
-.footer span { font-size: 11px; color: #86525c; }
-@media (max-width: 380px) { .card { padding: 30px 18px 24px; } .link { padding: 15px 13px; gap: 12px; } }
-@media (prefers-reduced-motion: reduce) { .link { transition: none; } .link:hover { transform: none; } }
-
-
-/* Refined link hub styling, with the same links and content. */
-.page {
-  background:
-    radial-gradient(ellipse at top left, rgba(255, 255, 255, .78), transparent 58%),
-    linear-gradient(145deg, #fce8f0 0%, #ffd8e8 52%, #fff5f9 100%);
-}
-.card {
-  border-color: rgba(168, 0, 0, .12);
-  border-radius: 26px;
-  background: rgba(255, 251, 253, .96);
-  box-shadow: 0 24px 70px rgba(91, 28, 48, .13), 0 3px 12px rgba(91, 28, 48, .04);
-}
-.emblem { background: linear-gradient(145deg, #ffe6f0, #fbd0e1); }
-.header p { color: #79515c; }
-.links { gap: 12px; }
-.link {
-  min-height: 82px;
-  border-color: rgba(168, 0, 0, .16);
-  border-radius: 15px;
-  box-shadow: 0 5px 16px rgba(91, 28, 48, .045);
-  transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
-}
-.link:first-child {
-  background: linear-gradient(135deg, #a80000, #7d142b);
-  box-shadow: 0 8px 18px rgba(128, 0, 24, .17);
-}
-.link:hover { box-shadow: 0 10px 22px rgba(91, 28, 48, .09); }
-.link:first-child:hover { background: #7d142b; }
-@media (prefers-reduced-motion: reduce) { .link { transition: none; } }
+.footer { margin-top: 26px; font-size: 14px; line-height: 1.8; color: #421925; }
+.footer span { font-size: 13px; color: #5c2c38; }
+@media (max-width: 380px) { .card { padding: 28px 18px 22px; } .link { padding: 14px 13px; gap: 12px; } }
+@media (prefers-reduced-motion: reduce) { .link { transition: none; } .link:hover, .link:active { transform: none; } }

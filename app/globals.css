@@ -181,11 +181,7 @@ html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;color:#a80000
 @media(max-width:360px){.hero h1{font-size:25px}.menu-heading h2{font-size:22px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.product-bottom{flex-direction:column;align-items:stretch}.product h3{font-size:20px}.mobile-order-bar{gap:6px}.mobile-order-bar .mobile-more{font-size:11px;padding-inline:2px}}
 
 /* Compact introduction, with the ingredient promise visible before ordering. */
-.hero{min-height:0;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,64px);padding:26px max(6vw,calc((100vw - 1240px)/2));align-items:center}.hero-copy{padding:0;min-width:0}.hero h1{font-size:clamp(36px,3.5vw,52px);line-height:1.08;margin:13px 0 16px;letter-spacing:-.035em}.hero .hero-quality{font-size:15px;line-height:1.6;margin:0 0 18px;color:#752d3f}.hero-quality strong{font-weight:600}.hero-box-link{margin-top:12px}.hero-foot{margin-top:16px}.product-info>.product-description{min-height:0;font-size:14px;line-height:1.6}
-@media(max-width:700px){.hero{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;padding:18px 5%}.hero-copy{padding:0}.hero h1{font-size:clamp(23px,6.2vw,34px);line-height:1.12;margin:9px 0 12px}.hero .hero-quality{display:block;font-size:11px;line-height:1.55;margin:0 0 12px}.product-info>.product-description{display:block;font-size:12px;line-height:1.55;margin-top:8px}.hero .button{padding:10px 12px}}
-
-/* Size the two hero columns to their content rather than spreading them across the page. */
-@media(min-width:701px){.hero{grid-template-columns:minmax(0,420px) minmax(0,280px);justify-content:center;column-gap:20px;padding:24px 5%}.hero h1{font-size:clamp(34px,3.5vw,48px)}.hero-photo{min-height:0}.hero-copy{max-width:420px}}
+.hero{min-height:0;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);padding:44px var(--page-gutter,6vw);align-items:center}.hero-copy{padding:0;min-width:0}.hero h1{font-size:clamp(38px,3.8vw,54px);line-height:1.08;margin:12px 0 16px;letter-spacing:-.035em}.hero .hero-quality{font-size:16px;line-height:1.6;margin:0 0 22px;color:#5c2c38}.hero-quality strong{font-weight:600;color:#421925}.hero-foot{margin-top:20px}.product-info>.product-description{min-height:0;font-size:15px;line-height:1.6}
 
 
 .order-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important}

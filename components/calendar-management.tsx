@@ -3,8 +3,12 @@ import {useEffect,useState} from 'react';
 import type {PublicCalendar} from '@/lib/order-calendar';
 import {earliestOrderDate} from '@/lib/order-date';
 export default function CalendarManagement({calendar,busy,save,onDirty}:{calendar:PublicCalendar;busy:boolean;save:(kind:string,data:unknown)=>Promise<boolean>;onDirty:(dirty:boolean)=>void}){
- const [limit,setLimit]=useState(calendar.dailyLimit),[closed,setClosed]=useState(calendar.closedDates),[date,setDate]=useState('');
- useEffect(()=>{setLimit(calendar.dailyLimit);setClosed(calendar.closedDates);},[calendar]);
+ const [draft,setDraft]=useState({rev:calendar.revision,limit:calendar.dailyLimit,closed:calendar.closedDates});
+ const [date,setDate]=useState('');
+ const limit=draft.rev===calendar.revision?draft.limit:calendar.dailyLimit;
+ const closed=draft.rev===calendar.revision?draft.closed:calendar.closedDates;
+ const setLimit=(next:number)=>setDraft({rev:calendar.revision,limit:next,closed});
+ const setClosed=(next:string[])=>setDraft({rev:calendar.revision,limit,closed:next});
  const dirty=limit!==calendar.dailyLimit||JSON.stringify(closed)!==JSON.stringify(calendar.closedDates);
  useEffect(()=>{onDirty(dirty);},[dirty,onDirty]);
  useEffect(()=>()=>onDirty(false),[onDirty]);

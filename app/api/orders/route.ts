@@ -19,7 +19,8 @@ export async function POST(req:Request){let stage='request';try{
  if(Number(req.headers.get('content-length')||0)>15000)throw Error('Sipariş bilgileri çok uzun.');
  stage='rate_limit';if(!await rateLimit(req,'orders',10))return Response.json({error:'Çok fazla istek. Bir dakika sonra tekrar deneyin.'},{status:429});
  stage='validation';
- const b:any=await req.json();
+ type OrderRequestBody={website?:unknown;turnstileToken?:unknown;key:string;customer?:unknown;phone?:unknown;type:string;city:string;address?:unknown;note?:unknown;date?:unknown;preferredDate?:string;preferredTime?:string;language?:string;quote?:unknown;campaignSlug?:unknown;eventOrder?:unknown;gift?:unknown;items?:Array<{id:string;qty:number}>};
+ const b=await req.json() as OrderRequestBody;
  if(b.website!==undefined&&(typeof b.website!=='string'||b.website.trim()!==''))return Response.json({error:'İstek doğrulanamadı.'},{status:400});
  const turnstileSecret=process.env.TURNSTILE_SECRET_KEY;
  const turnstileSite=process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
