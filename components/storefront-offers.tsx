@@ -6,9 +6,9 @@ import styles from './storefront-offers.module.css';
 type Common={catalog:Catalog;ready:boolean;language:Language;money:(price:number)=>string};
 export function ProductOffer({catalog,ready,language,money,product}:{product:Product}&Common){
  if(!ready||!product.active||!product.stock||!boxEligible(product)||product.price<=pricingTiers(catalog.bulkPricing)[0].unitPrice)return null;
- const tiers=pricingTiers(catalog.bulkPricing);
- const ladder=tiers.map((tier,i)=>`${tier.minQty===2?'2–3':tier.minQty===4?'4–5':tier.minQty===6?'6–7':'8'}: ${money(Math.min(product.price,tier.unitPrice))}`).join(' · ');
- return <small className={styles.label+' product-offer'}>{language==='en'?`Quantity prices: ${ladder} · extra after 8: ${money(Math.min(product.price,catalog.bulkPricing.extraUnitPrice??tiers[3].unitPrice))}`:`Adet fiyatları: ${ladder} · 8+ ek: ${money(Math.min(product.price,catalog.bulkPricing.extraUnitPrice??tiers[3].unitPrice))}`}</small>;
+ const firstTier=pricingTiers(catalog.bulkPricing)[0];
+ const discounted=Math.min(product.price,firstTier.unitPrice);
+ return <small className={styles.label+' product-offer'}>{language==='en'?`From ${money(discounted)} for ${firstTier.minQty}+`:`${firstTier.minQty}+ adette ${money(discounted)}’den başlar`}</small>;
 }
 export function CartOffer({catalog,ready,language,money,cart,onExplore}:Common&{cart:Record<string,number>;onExplore:()=>void}){
  const offer=ready?basketOffer(catalog,cart):null;

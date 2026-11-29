@@ -307,12 +307,12 @@ p {
 .hero {
   background: var(--rose-soft);
   border-bottom: 1px solid var(--rose-line);
-  padding: 48px var(--page-gutter);
+  padding: 36px var(--page-gutter);
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   gap: clamp(28px, 4vw, 56px);
   align-items: center;
-  min-height: 480px;
+  min-height: 420px;
 }
 
 .hero-copy {
@@ -329,18 +329,18 @@ p {
 }
 
 .hero h1 {
-  font-size: clamp(38px, 3.8vw, 54px);
+  font-size: clamp(36px, 3.6vw, 50px);
   line-height: 1.08;
   letter-spacing: -0.03em;
-  margin: 12px 0 18px;
+  margin: 10px 0 14px;
   color: var(--rose-ink);
 }
 
 .hero .hero-quality {
   color: var(--rose-muted);
   font-size: 16px;
-  line-height: 1.65;
-  margin: 0 0 24px;
+  line-height: 1.6;
+  margin: 0 0 20px;
   max-width: 48ch;
 }
 
@@ -355,20 +355,60 @@ p {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 22px;
+  margin-top: 18px;
   font-size: 14px;
   color: var(--rose-muted);
 }
 
-.home-service-note {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px var(--page-gutter);
+/* 3-step how-to-order strip */
+.order-steps-bar {
+  padding: 18px var(--page-gutter);
   background: var(--rose-paper);
   border-bottom: 1px solid var(--rose-line);
-  font-size: 14px;
-  line-height: 1.5;
+}
+
+.order-steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 24px;
+}
+
+.order-steps-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.order-steps-list .step-num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--rose-blush);
+  color: #7a0016;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.order-steps-list strong {
+  display: block;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--rose-ink);
+}
+
+.order-steps-list small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.45;
   color: var(--rose-muted);
 }
 
@@ -682,6 +722,133 @@ footer .wordmark span {
   padding-top: 20px;
 }
 
+/* Floating desktop basket pill (shown on desktop once cart has items) */
+.desktop-cart-bar {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 45;
+}
+
+.desktop-cart-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 20px;
+  border: 1px solid var(--rose-accent);
+  border-radius: 999px;
+  background: var(--rose-accent);
+  color: #fff9fb;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 10px 28px rgba(66, 25, 37, 0.22);
+  transition: background 0.16s ease, transform 0.14s ease;
+}
+
+.desktop-cart-trigger:hover {
+  background: var(--rose-accent-hover);
+  transform: translateY(-2px);
+}
+
+.desktop-cart-trigger:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.desktop-cart-trigger b {
+  font-weight: 700;
+}
+
+.desktop-cart-trigger em {
+  font-style: normal;
+  font-weight: 600;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 249, 251, 0.35);
+}
+
+/* 2-step indicator & sticky checkout CTA inside cart drawer */
+.cart-steps {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--rose-soft);
+  border: 1px solid var(--rose-line);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cart-steps button,
+.cart-steps .cart-step-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--rose-muted);
+  background: transparent;
+  border: 0;
+  padding: 4px 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cart-steps button span,
+.cart-steps .cart-step-label span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--rose-line);
+  font-size: 12px;
+  color: var(--rose-muted);
+}
+
+.cart-steps .is-active {
+  color: var(--rose-accent);
+}
+
+.cart-steps .is-active span {
+  background: var(--rose-accent);
+  border-color: var(--rose-accent);
+  color: #fff9fb;
+}
+
+.cart-steps-sep {
+  color: #c98aa0;
+  font-size: 12px;
+}
+
+.cart-sticky-cta {
+  position: sticky;
+  bottom: -24px;
+  margin: 16px -23px -24px;
+  padding: 14px 23px max(16px, env(safe-area-inset-bottom));
+  background: var(--rose-paper);
+  border-top: 1px solid var(--rose-line);
+  display: grid;
+  gap: 10px;
+}
+
+.cart-sticky-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--rose-muted);
+}
+
+.cart-sticky-summary b {
+  font-size: 18px;
+  color: var(--rose-ink);
+}
+
+.cart-sticky-cta .button {
+  width: 100%;
+}
+
 /* Mobile sticky order bar (only rendered once hero CTA scrolls off or cart has items) */
 .mobile-order-bar {
   display: none;
@@ -804,10 +971,31 @@ footer .wordmark span {
     font-size: 13px;
   }
 
-  .home-service-note {
-    padding: 12px var(--page-gutter);
-    font-size: 13px;
-    align-items: flex-start;
+  .desktop-cart-bar {
+    display: none;
+  }
+
+  .order-steps-bar {
+    padding: 14px var(--page-gutter);
+  }
+
+  .order-steps-list {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .order-steps-list .step-num {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+
+  .order-steps-list strong {
+    font-size: 14px;
+  }
+
+  .order-steps-list small {
+    font-size: 12.5px;
   }
 
   .menu.section {
@@ -1021,6 +1209,7 @@ footer .wordmark span {
   .outline-button,
   .add-button,
   .cart-button,
+  .desktop-cart-trigger,
   .product,
   .shop-shortcuts-grid > a,
   .gallery-image-button img {
@@ -1031,6 +1220,7 @@ footer .wordmark span {
   .outline-button:hover,
   .add-button:hover,
   .cart-button:hover,
+  .desktop-cart-trigger:hover,
   .product:hover,
   .shop-shortcuts-grid > a:hover,
   .product:hover .gallery-image-button img {

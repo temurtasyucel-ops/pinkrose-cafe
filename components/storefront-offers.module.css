@@ -1,8 +1,8 @@
-.label{display:block;margin-top:5px;color:#7a0016;font-size:13px;line-height:1.5;font-weight:600}
-.cart{margin:16px 0;padding:18px;border:1px solid #e7c2d0;border-radius:12px;background:#fff0f6;color:#421925}
-.cart strong{display:block;font-size:16px;line-height:1.4}
-.cart p{margin:8px 0 0;font-size:14px;line-height:1.6;color:#5c2c38}
-.explore{display:block;margin-top:12px;min-height:44px;padding:10px 0;border:0;background:transparent;color:#a80000;text-align:left;font-weight:600}
+.label{display:block;margin-top:3px;color:#7a0016;font-size:12.5px;line-height:1.4;font-weight:500}
+.cart{margin:12px 0;padding:14px 16px;border:1px solid #e7c2d0;border-radius:12px;background:#fff0f6;color:#421925}
+.cart strong{display:block;font-size:15px;line-height:1.35}
+.cart p{margin:4px 0 0;font-size:13.5px;line-height:1.5;color:#5c2c38}
+.explore{display:inline-flex;align-items:center;margin-top:6px;min-height:40px;padding:6px 0;border:0;background:transparent;color:#a80000;text-align:left;font-size:14px;font-weight:600}
 .seasonal{padding:24px;margin:0 0 30px;background:#fff0f6;border:1px solid #e7c2d0;border-radius:12px}
 .seasonal h3{margin:0 0 18px;font-size:26px}
 .seasonalGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
