@@ -1,31 +1,19 @@
 import type { Metadata } from 'next';
 import Storefront from '../storefront';
 import { catalog } from '@/db/store';
+import { buildPageMetadata, breadcrumbJsonLd, safeJsonLd, SITE_URL } from '@/lib/seo';
+import { productPath } from '@/lib/storefront-pages';
 
-const title = 'El Yapımı Cookie ve Kurabiye Çeşitleri | Manisa | Pink Rose Cafe';
+const title = 'El Yapımı Cookie ve Kurabiyeler | Pink Rose Cafe';
 const description =
-  "Manisa'da Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan el yapımı cookie çeşitlerini keşfet. Ücretsiz gel-al, Manisa ve İzmir'e ücretli teslimat.";
-const url = 'https://www.pinkrosecafe.com.tr/kurabiyeler';
-const socialImage = '/products/gulpembe-dis.webp';
+  "Gülpembe, Kara Sevda, Şah Mat ve tüm el yapımı New York cookie çeşitlerini incele. 120–150 g bol dolgulu kurabiyeler, çoklu alımda adet avantajı.";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title,
   description,
-  alternates: { canonical: url },
-  openGraph: {
-    title,
-    description,
-    url,
-    type: 'website',
-    images: [{ url: socialImage, alt: 'Pink Rose el yapımı cookie ve kurabiye çeşitleri' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title,
-    description,
-    images: [socialImage],
-  },
-};
+  path: '/kurabiyeler',
+  imageAlt: 'Pink Rose el yapımı cookie ve kurabiye çeşitleri',
+});
 
 export const dynamic = 'force-dynamic';
 
@@ -36,5 +24,41 @@ export default async function Page() {
   } catch {
     initialCatalog = undefined;
   }
-  return <Storefront page="cookies" initialCatalog={initialCatalog} />;
+
+  const activeProducts = initialCatalog?.products.filter(p => p.active) ?? [];
+  const collectionSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Pink Rose Cafe Kurabiyelerimiz',
+    description,
+    url: `${SITE_URL}/kurabiyeler`,
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    ...(activeProducts.length
+      ? {
+          mainEntity: {
+            '@type': 'ItemList',
+            numberOfItems: activeProducts.length,
+            itemListElement: activeProducts.map((p, index) => ({
+              '@type': 'ListItem',
+              position: index + 1,
+              name: p.name,
+              url: `${SITE_URL}${productPath(p)}`,
+            })),
+          },
+        }
+      : {}),
+  };
+
+  const breadcrumbSchema = breadcrumbJsonLd([
+    { name: 'Ana Sayfa', path: '' },
+    { name: 'Kurabiyelerimiz', path: '/kurabiyeler' },
+  ]);
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(collectionSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbSchema) }} />
+      <Storefront page="cookies" initialCatalog={initialCatalog} />
+    </>
+  );
 }

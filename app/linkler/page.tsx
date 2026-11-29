@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import { ArrowUpRight, Camera, Heart, Home, MessageCircle } from 'lucide-react';
+import { buildPageMetadata } from '@/lib/seo';
 import styles from './links.module.css';
 
 const description = 'Pink Rose Cafe ana sayfası, Instagram hesabı ve WhatsApp sipariş hattı tek yerde.';
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Pink Rose Cafe | Tüm Bağlantılar',
   description,
-  alternates: { canonical: 'https://www.pinkrosecafe.com.tr/linkler' },
-  openGraph: { title: 'Pink Rose Cafe | Tüm Bağlantılar', description, url: 'https://www.pinkrosecafe.com.tr/linkler' },
-};
+  path: '/linkler',
+});
 
 const links = [
   { name: 'Ana Sayfa', detail: 'Kurabiyelerimizi keşfet', href: '/', icon: Home },

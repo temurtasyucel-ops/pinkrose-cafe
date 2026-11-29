@@ -5,14 +5,12 @@ import Storefront from '../../storefront';
 import { catalog } from '@/db/store';
 import { findProduct, productPath, productSlug, siteOrigin } from '@/lib/storefront-pages';
 import { productAvailable } from '@/lib/shop-experience';
+import { money } from '@/lib/types';
+import { buildPageMetadata, breadcrumbJsonLd, safeJsonLd, SITE_URL } from '@/lib/seo';
 
 const readCatalog = cache(catalog);
 export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ slug: string }> };
-
-function safeJsonLd(value: unknown) {
-  return JSON.stringify(value).replace(/</g, '\\u003c');
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -37,17 +35,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? `${p.name} Cookie | ${flavourHighlight} | Pink Rose Cafe`
     : `${p.name} Cookie | Manisa | Pink Rose Cafe`;
   const firstDescription = p.description.split(/[.!?]/)[0]?.trim() || p.description;
-  const description = `${p.name}: ${firstDescription} Manisa'da sipariş üzerine hazırlanır. Ücretsiz gel-al; uygun bölgelere ücretli teslimat.`;
-  const url = siteOrigin + productPath(p);
-  const images = p.image ? [{ url: p.image, alt: `${p.name} el yapımı cookie` }] : [];
+  const description = `${p.name} (${money(p.price)}): ${firstDescription} Manisa'da siparişe özel hazırlanır; ücretsiz gel-al ve teslimat.`;
 
-  return {
+  return buildPageMetadata({
     title,
     description,
-    alternates: { canonical: url },
-    openGraph: { title, description, url, type: 'website', images },
-    twitter: { card: 'summary_large_image', title, description, images: p.image ? [p.image] : [] },
-  };
+    path: productPath(p),
+    image: p.image || undefined,
+    imageAlt: `${p.name} el yapımı cookie`,
+  });
 }
 
 export default async function Page({ params }: Props) {
@@ -73,26 +69,33 @@ export default async function Page({ params }: Props) {
     category: p.category,
     brand: { '@type': 'Brand', name: 'Pink Rose Cafe' },
     url: productUrl,
+    ...(p.calories
+      ? {
+          nutrition: {
+            '@type': 'NutritionInformation',
+            calories: `${p.calories} kcal`,
+            ...(p.weight ? { servingSize: p.weight } : {}),
+          },
+        }
+      : {}),
     offers: {
       '@type': 'Offer',
       url: productUrl,
       priceCurrency: 'TRY',
       price: (p.price / 100).toFixed(2),
+      itemCondition: 'https://schema.org/NewCondition',
+      seller: { '@id': `${SITE_URL}/#organization` },
       ...(!c.settings.ordersPaused
         ? { availability: productAvailable(p) ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' }
         : {}),
     },
   };
 
-  const breadcrumbSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Ana Sayfa', item: siteOrigin },
-      { '@type': 'ListItem', position: 2, name: 'Kurabiyelerimiz', item: siteOrigin + '/kurabiyeler' },
-      { '@type': 'ListItem', position: 3, name: p.name, item: productUrl },
-    ],
-  };
+  const breadcrumbSchema = breadcrumbJsonLd([
+    { name: 'Ana Sayfa', path: '' },
+    { name: 'Kurabiyelerimiz', path: '/kurabiyeler' },
+    { name: p.name, path: productPath(p) },
+  ]);
 
   return (
     <>

@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { SITE_URL, SITE_NAME, DEFAULT_SOCIAL_IMAGE, safeJsonLd } from "@/lib/seo";
 import "./globals.css";
 import "./storefront-pages.css";
 import "./mobile-storefront.css";
 
-const siteUrl = "https://www.pinkrosecafe.com.tr";
 const siteTitle = "Pink Rose Cafe | Manisa El Yapımı Cookie ve Kurabiye";
 const siteDescription =
   "Manisa'da Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan el yapımı cookie ve kurabiyeler. Gel-al ücretsiz, Manisa ve İzmir'e ücretli teslimat.";
@@ -13,19 +13,19 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: siteTitle,
   description: siteDescription,
   openGraph: {
     title: siteTitle,
     description: siteDescription,
-    url: siteUrl,
-    siteName: "Pink Rose Cafe",
+    url: SITE_URL,
+    siteName: SITE_NAME,
     locale: "tr_TR",
     type: "website",
     images: [
       {
-        url: "/products/gulpembe-dis.webp",
+        url: DEFAULT_SOCIAL_IMAGE,
         alt: "Pink Rose Gülpembe el yapımı kurabiyesi",
       },
     ],
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteTitle,
     description: siteDescription,
-    images: ["/products/gulpembe-dis.webp"],
+    images: [DEFAULT_SOCIAL_IMAGE],
   },
   icons: {
     icon: "/favicon.svg",
@@ -42,39 +42,56 @@ export const metadata: Metadata = {
   },
 };
 
-const localBusinessSchema = {
+const siteGraphSchema = {
   "@context": "https://schema.org",
-  "@type": ["Bakery", "Organization"],
-  "@id": `${siteUrl}/#organization`,
-  name: "Pink Rose Cafe",
-  url: siteUrl,
-  founder: {
-    "@type": "Person",
-    name: "Arife Betül Boztepe",
-  },
-  image: `${siteUrl}/products/gulpembe-dis.webp`,
-  description: siteDescription,
-  telephone: "+905060584705",
-  priceRange: "₺₺",
-  servesCuisine: ["Cookie", "Kurabiye"],
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Manisa",
-    addressRegion: "Manisa",
-    addressCountry: "TR",
-  },
-  areaServed: [
-    { "@type": "City", name: "Manisa" },
-    { "@type": "City", name: "İzmir" },
+  "@graph": [
+    {
+      "@type": ["Bakery", "Organization"],
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/favicon.svg`,
+      },
+      founder: {
+        "@type": "Person",
+        name: "Arife Betül Boztepe",
+      },
+      image: `${SITE_URL}${DEFAULT_SOCIAL_IMAGE}`,
+      description: siteDescription,
+      telephone: "+905060584705",
+      priceRange: "₺₺",
+      servesCuisine: ["Cookie", "Kurabiye"],
+      hasMenu: `${SITE_URL}/kurabiyeler`,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Manisa",
+        addressRegion: "Manisa",
+        addressCountry: "TR",
+      },
+      areaServed: [
+        { "@type": "City", name: "Manisa" },
+        { "@type": "City", name: "İzmir" },
+      ],
+      sameAs: ["https://www.instagram.com/pinkrosecafe.tr/"],
+      contactPoint: {
+        "@type": "ContactPoint",
+        telephone: "+905060584705",
+        contactType: "customer service",
+        areaServed: ["Manisa", "İzmir"],
+        availableLanguage: ["Turkish", "English"],
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: SITE_NAME,
+      inLanguage: ["tr-TR", "en"],
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
   ],
-  sameAs: ["https://www.instagram.com/pinkrosecafe.tr/"],
-  contactPoint: {
-    "@type": "ContactPoint",
-    telephone: "+905060584705",
-    contactType: "customer service",
-    areaServed: ["Manisa", "İzmir"],
-    availableLanguage: ["Turkish"],
-  },
 };
 
 export default function RootLayout({
@@ -87,7 +104,7 @@ export default function RootLayout({
       <body className="antialiased">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(siteGraphSchema) }}
         />
         {children}
       </body>
