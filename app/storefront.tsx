@@ -191,7 +191,7 @@ async function order(e:FormEvent<HTMLFormElement>){
   if(cartRuntime.current.reviewRequired)return;
   if(quote!==expected){noteCartChanges([{kind:'terms',id:'terms',name:'',englishName:''}]);return;}
   if(fresh.settings.ordersPaused)return;
-  const payload=JSON.stringify({website:f.get('website'),turnstileToken,customer:f.get('customer'),phone:f.get('phone'),type,city,address:f.get('address'),note:f.get('note'),gift:gift?{recipient:f.get('recipient'),phone:f.get('recipientPhone'),message:f.get('giftMessage')}:undefined,preferredDate:f.get('preferredDate'),preferredTime:f.get('preferredTime'),items:fresh.products.filter(p=>currentCart[p.id]>0).map(p=>({id:p.id,qty:currentCart[p.id]}))});
+  const payload=JSON.stringify({website:f.get('website'),turnstileToken,legalAck:f.get('legalAck')==='on',customer:f.get('customer'),phone:f.get('phone'),type,city,address:f.get('address'),note:f.get('note'),gift:gift?{recipient:f.get('recipient'),phone:f.get('recipientPhone'),message:f.get('giftMessage')}:undefined,preferredDate:f.get('preferredDate'),preferredTime:f.get('preferredTime'),items:fresh.products.filter(p=>currentCart[p.id]>0).map(p=>({id:p.id,qty:currentCart[p.id]}))});
   // Quote is deliberately excluded from retry identity: an uncertain saved order must keep its original request key.
   submission.current=submissionKey(submission.current,payload,()=>crypto.randomUUID());
   const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...JSON.parse(payload),language,key:submission.current.key,quote})});
