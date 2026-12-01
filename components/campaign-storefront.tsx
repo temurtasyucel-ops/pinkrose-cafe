@@ -44,7 +44,7 @@ export default function CampaignStorefront({campaign,products,whatsapp,bulkPrici
     try{
       const key=crypto.randomUUID();
       const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-        key,campaignSlug:campaign.slug||'vestel',eventOrder,customer,phone,type:orderType,city:'Manisa',address:orderType==='Teslimat'?address:'',note,
+        key,campaignSlug:campaign.slug||'vestel',legalAck:true,eventOrder,customer,phone,type:orderType,city:'Manisa',address:orderType==='Teslimat'?address:'',note,
         preferredDate,preferredTime:'',language:'tr',
         items:selected.map(p=>({id:p.id,qty:quantities[p.id]}))
       })});
