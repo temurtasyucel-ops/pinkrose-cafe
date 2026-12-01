@@ -19,8 +19,9 @@ export async function POST(req:Request){let stage='request';try{
  if(Number(req.headers.get('content-length')||0)>15000)throw Error('Sipariş bilgileri çok uzun.');
  stage='rate_limit';if(!await rateLimit(req,'orders',10))return Response.json({error:'Çok fazla istek. Bir dakika sonra tekrar deneyin.'},{status:429});
  stage='validation';
- type OrderRequestBody={website?:unknown;turnstileToken?:unknown;key:string;customer?:unknown;phone?:unknown;type:string;city:string;address?:unknown;note?:unknown;date?:unknown;preferredDate?:string;preferredTime?:string;language?:string;quote?:unknown;campaignSlug?:unknown;eventOrder?:unknown;gift?:unknown;items?:Array<{id:string;qty:number}>};
+ type OrderRequestBody={website?:unknown;turnstileToken?:unknown;legalAck?:unknown;key:string;customer?:unknown;phone?:unknown;type:string;city:string;address?:unknown;note?:unknown;date?:unknown;preferredDate?:string;preferredTime?:string;language?:string;quote?:unknown;campaignSlug?:unknown;eventOrder?:unknown;gift?:unknown;items?:Array<{id:string;qty:number}>};
  const b=await req.json() as OrderRequestBody;
+ if(b.legalAck!==true)throw Error('Sipariş talebi öncesinde bilgilendirme metinlerini onaylayın.');
  if(b.website!==undefined&&(typeof b.website!=='string'||b.website.trim()!==''))return Response.json({error:'İstek doğrulanamadı.'},{status:400});
  const turnstileSecret=process.env.TURNSTILE_SECRET_KEY;
  const turnstileSite=process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -70,7 +71,7 @@ export async function POST(req:Request){let stage='request';try{
  const percent=campaignPercent(c,pricingNow),packageDiscount=priceBasket(c,items).packageDiscount;
  const discount=b.campaignSlug!==undefined?campaignDiscount:packageDiscount+Math.round((subtotal-packageDiscount)*percent/100),vestelFreeDelivery=b.campaignSlug==='vestel'&&b.type==='Teslimat',deliveryFeePending=b.type==='Teslimat'&&!vestelFreeDelivery&&!!c.settings.deliveryQuoted,deliveryFee=b.type==='Teslimat'&&!vestelFreeDelivery&&!deliveryFeePending?c.settings.deliveryFee:0;
  const id=b.key,number='PR-'+id.slice(0,8).toUpperCase();
- const order:Order={trackingToken:crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-',''),preferredDate,capacityQty,gift:cleanGift(b.gift),language:b.language==='en'?'en':'tr',id,number,customer,phone,type:b.type,city:b.type==='Teslimat'?b.city:undefined,deliveryFeePending,address:s(b.address),note:s(b.note),date:preferred,items,subtotal,discount,deliveryFee,total:subtotal-discount+deliveryFee,...(campaignSnapshot?{campaign:campaignSnapshot}:{}),status:'Onay bekliyor',created:new Date().toISOString(),demo:c.settings.demo};
+ const order:Order={legalAcknowledgedAt:new Date().toISOString(),legalDocumentVersion:'2026-12-01',trackingToken:crypto.randomUUID().replaceAll('-','')+crypto.randomUUID().replaceAll('-',''),preferredDate,capacityQty,gift:cleanGift(b.gift),language:b.language==='en'?'en':'tr',id,number,customer,phone,type:b.type,city:b.type==='Teslimat'?b.city:undefined,deliveryFeePending,address:s(b.address),note:s(b.note),date:preferred,items,subtotal,discount,deliveryFee,total:subtotal-discount+deliveryFee,...(campaignSnapshot?{campaign:campaignSnapshot}:{}),status:'Onay bekliyor',created:new Date().toISOString(),demo:c.settings.demo};
  const booking=orderBooking(order),hold='hold:new:'+b.key;
  stage='capacity';if(booking)await reserveCalendar(hold,booking);
  // Keep a reservation on uncertain storage failures. Retrying uses the same key;

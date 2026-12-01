@@ -3,7 +3,7 @@ import {catalog} from '@/db/store';
 import {siteOrigin,productPath} from '@/lib/storefront-pages';
 export const dynamic='force-dynamic';
 export default async function sitemap():Promise<MetadataRoute.Sitemap>{
- const pages=['','/kurabiyeler','/kutunu-olustur','/kutlama-etkinlik','/hikayemiz','/linkler'];
+ const pages=['','/kurabiyeler','/kutunu-olustur','/kutlama-etkinlik','/hikayemiz','/linkler','/iletisim','/sss','/yasal/kvkk','/yasal/gizlilik','/yasal/cerezler','/yasal/iptal-iade','/yasal/teslimat-odeme','/yasal/on-bilgilendirme','/yasal/mesafeli-satis','/yasal/kullanim','/yasal/ticari-ileti'];
  const result:MetadataRoute.Sitemap=pages.map(path=>({url:siteOrigin+path}));
  try{
   const c=await catalog();
