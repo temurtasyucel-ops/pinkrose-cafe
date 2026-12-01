@@ -240,7 +240,7 @@ return <><Toaster theme="light" position="top-center"/>{ready&&data.settings.dem
   </div>
   <div className="footer-legal-links">
     <div><strong>Müşteri bilgileri</strong><Link href="/iletisim">İletişim</Link><Link href="/yasal/teslimat-odeme">Teslimat ve ödeme</Link><Link href="/yasal/iptal-iade">İptal, iade ve cayma</Link><Link href="/sss">Sıkça sorulan sorular</Link></div>
-    <div><strong>Yasal</strong><Link href="/yasal/on-bilgilendirme">Ön bilgilendirme</Link><Link href="/yasal/mesafeli-satis">Mesafeli satış sözleşmesi</Link><Link href="/yasal/kvkk">KVKK aydınlatma</Link><Link href="/yasal/gizlilik">Gizlilik</Link><Link href="/yasal/cerezler">Çerez politikası</Link><Link href="/yasal/kullanim">Kullanım koşulları</Link></div>
+    <div><strong>Yasal</strong><Link href="/yasal/on-bilgilendirme">Ön bilgilendirme</Link><Link href="/yasal/mesafeli-satis">Mesafeli satış sözleşmesi</Link><Link href="/yasal/kvkk">KVKK aydınlatma</Link><Link href="/yasal/gizlilik">Gizlilik</Link><Link href="/yasal/cerezler">Çerez politikası</Link><Link href="/yasal/kullanim">Kullanım koşulları</Link><Link href="/yasal/ticari-ileti">Ticari ileti politikası</Link></div>
   </div>
   <div className="footer-bottom">
     <span>© {new Date().getFullYear()} Pink Rose Cafe · Manisa</span>
