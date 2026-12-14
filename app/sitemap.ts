@@ -12,5 +12,6 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
    result.push({url:siteOrigin+productPath(p),...(images.length?{images}:{})});
   }
  }catch{}
- result.push({url:siteOrigin+'/kurabiyeler/kasikta-ask'});\n return result;
+ result.push({url:siteOrigin+'/kurabiyeler/kasikta-ask'});
+ return result;
 }
