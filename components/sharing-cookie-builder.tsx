@@ -1,0 +1,58 @@
+'use client';
+import {useEffect,useMemo,useState} from 'react';
+import {useRouter} from 'next/navigation';
+import ShopNavigation from '@/components/shop-navigation';
+import type {Product} from '@/lib/types';
+import {cleanCart} from '@/lib/cart';
+import type {Language} from '@/lib/i18n';
+import {ShoppingBag,Check} from 'lucide-react';
+
+const names={classic:'Klasik',white:'Beyaz Çikolatalı',mix:'Mix'} as const;
+const descriptions={
+ classic:'Klasik hamur, Callebaut bitter çikolata ve fındık-kakao kreması dolgusu.',
+ white:'Kakaolu hamur, Callebaut beyaz çikolata ve beyaz çikolata dolgusu.',
+ mix:'Klasik ve kakaolu hamur; bitter ve beyaz çikolata, iki farklı dolgu.'
+};
+const money=(c:number)=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:0}).format(c/100);
+export default function SharingCookieBuilder({products}:{products:Product[]}){
+ const router=useRouter();
+ const [size,setSize]=useState<'medium'|'large'>('medium');
+ const [flavour,setFlavour]=useState<'classic'|'white'|'mix'>('classic');
+ const [language,setLanguage]=useState<Language>('tr');
+ const [count,setCount]=useState(0);
+ const [added,setAdded]=useState(false);
+ const selected=useMemo(()=>products.find(p=>p.id===`share-cookie-${size}-${flavour}`),[products,size,flavour]);
+ useEffect(()=>{try{if(localStorage.getItem('pinkrose-language')==='en')setLanguage('en');const cart=cleanCart(JSON.parse(localStorage.getItem('pinkrose-cart-v1')||'{}'));setCount(Object.values(cart).reduce((a,b)=>a+b,0));}catch{}},[]);
+ function chooseLanguage(next:Language){setLanguage(next);try{localStorage.setItem('pinkrose-language',next);}catch{}}
+ function openCart(){router.push('/kurabiyeler?sepet=1');}
+ function add(){if(!selected||!selected.active||!selected.stock)return;try{const cart=cleanCart(JSON.parse(localStorage.getItem('pinkrose-cart-v1')||'{}'));cart[selected.id]=Math.min(50,(cart[selected.id]||0)+1);localStorage.setItem('pinkrose-cart-v1',JSON.stringify(cart));setCount(Object.values(cart).reduce((a,b)=>a+b,0));setAdded(true);setTimeout(()=>setAdded(false),1800);}catch{}}
+ const en=language==='en';
+ return <div className="sharing-page">
+  <ShopNavigation language={language} count={count} onLanguage={chooseLanguage} onCart={openCart}/>
+  <main className="sharing-main">
+   <a className="text-link" href="/kurabiyeler">← {en?'All cookies':'Kurabiyelere dön'}</a>
+   <div className="sharing-grid">
+    <div className="sharing-visual"><div className="sharing-coming-soon"><span>Pink Rose Cafe</span><strong>{en?'COMING SOON':'ÇOK YAKINDA'}</strong><small>{en?'Product photo is being prepared':'Ürün görseli hazırlanıyor'}</small></div></div>
+    <section className="sharing-options">
+     <span className="eyebrow">{en?'MADE TO SHARE':'BİRLİKTE PAYLAŞMAK İÇİN'}</span>
+     <h1>Paylaşımlık Cookie</h1>
+     <p className="sharing-lead">{en?'A warm, spoonable cookie baked in a serving tin, with a generous chocolate centre.':'Fırın kabında sıcak servis edilen, kaşıkla paylaşmalık ve bol dolgulu cookie deneyimi.'}</p>
+     <div className="sharing-choice"><h2>{en?'1. Choose your size':'1. Boyutunu seç'}</h2><div className="sharing-size-options">
+      <button type="button" className={size==='medium'?'selected':''} aria-pressed={size==='medium'} onClick={()=>setSize('medium')}><b>{en?'Medium':'Orta'}</b><span>480–600 g</span><strong>{money(products.find(p=>p.id==='share-cookie-medium-classic')?.price||60000)}</strong></button>
+      <button type="button" className={size==='large'?'selected':''} aria-pressed={size==='large'} onClick={()=>setSize('large')}><b>{en?'Large':'Büyük'}</b><span>1.000–1.200 g</span><strong>{money(products.find(p=>p.id==='share-cookie-large-classic')?.price||110000)}</strong></button>
+     </div></div>
+     <div className="sharing-choice"><h2>{en?'2. Choose your flavour':'2. Lezzetini seç'}</h2><div className="sharing-flavours">
+      {(['classic','white','mix'] as const).map(key=><button key={key} type="button" className={flavour===key?'selected':''} aria-pressed={flavour===key} onClick={()=>setFlavour(key)}><b>{names[key]}</b><span>{descriptions[key]}</span></button>)}
+     </div></div>
+     {selected&&<div className="sharing-summary"><div><span>{en?'Approximate weight':'Yaklaşık gramaj'}</span><b>{selected.weight}</b></div><div><span>{en?'Estimated energy':'Tahmini enerji'}</span><b>{selected.calories?.toLocaleString(en?'en-GB':'tr-TR')} kcal</b></div><div className="sharing-total"><span>{en?'Price':'Fiyat'}</span><strong>{money(selected.price)}</strong></div></div>}
+     <p className="sharing-note">{en?'Energy values are estimates based on the reference cookie recipes and scaled by portion size.':'Kalori değerleri mevcut kurabiye tariflerinin referans alınması ve porsiyon katsayısıyla hesaplanan yaklaşık değerlerdir.'}</p>
+     <p className="sharing-note">{en?'Contains gluten, milk and may contain nuts. Please confirm allergens and cross-contact before ordering.':'Gluten, süt ve seçilen lezzete göre fındık içerir. Alerjen ve çapraz bulaşma bilgisini sipariş öncesinde teyit edin.'}</p>
+     <button type="button" className="button sharing-add" disabled={!selected||!selected.active||!selected.stock} onClick={add}>{added?<><Check size={18}/>{en?'Added to basket':'Sepete eklendi'}</>:<><ShoppingBag size={18}/>{en?'Add to basket':'Sepete ekle'} · {selected?money(selected.price):''}</>}</button>
+     <button type="button" className="sharing-cart-link" onClick={openCart}>{en?'View basket':'Sepeti görüntüle'} ({count}) →</button>
+    </section>
+   </div>
+   <section className="sharing-details"><h2>{en?'A spoonful of happiness':'Her kaşıkta mutluluk'}</h2><p>{en?'Prepared with Callebaut Belgian chocolate and 100% churned butter. The flowing centre comes from the filling; the dough is baked through.':'Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanır. Akışkan merkez dolgusundan gelir; hamur tamamen pişirilir.'}</p><p>{en?'Baked in a food-safe oven-safe serving tin.':'Gıda ile temasa uygun, fırında kullanıma uygun servis kabında hazırlanır.'}</p></section>
+  </main>
+  <div className="sharing-mobile-bar"><div><small>{selected?.weight}</small><b>{selected?money(selected.price):''}</b></div><button className="button" disabled={!selected||!selected.active||!selected.stock} onClick={add}>{en?'Add to basket':'Sepete ekle'}</button></div>
+ </div>;
+}
