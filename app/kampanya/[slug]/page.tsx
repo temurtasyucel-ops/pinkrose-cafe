@@ -6,8 +6,11 @@ import {boxEligible} from '@/lib/pricing';
 import CampaignStorefront from '@/components/campaign-storefront';
 
 export const dynamic='force-dynamic';
-export async function generateMetadata():Promise<Metadata>{
- return {title:'Vestel Çalışanlarına Özel İndirimler | Pink Rose Cafe',description:'Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan el yapımı kurabiyelerde Vestel çalışanlarına özel paket fiyatları.',robots:{index:false,follow:false}};
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}):Promise<Metadata>{
+ const {slug}=await params;const c=await catalog();const campaign=c.campaigns.find(v=>v.slug===slug&&liveCampaign(v));
+ if(!campaign)return {title:'Kampanya bulunamadı | Pink Rose Cafe',robots:{index:false,follow:false}};
+ const sharing=campaign.targetGroup==='sharing-cookie';
+ return {title:(campaign.title|| (sharing?'Paylaşımlık Cookie kampanyası':'Vestel çalışanlarına özel kampanya'))+' | Pink Rose Cafe',description:campaign.text||'Pink Rose Cafe kampanya fiyatları.',robots:{index:false,follow:false}};
 }
 export default async function CampaignPage({params}:{params:Promise<{slug:string}>}){
  const {slug}=await params;
