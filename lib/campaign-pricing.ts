@@ -1,5 +1,5 @@
 import type {Campaign,Product} from './types';
-import {priceBasket,boxEligible} from './pricing';
+import {priceBasket,boxEligible} from './pricing.ts';
 
 export const vestelCampaignDefaults={
   slug:'vestel',
