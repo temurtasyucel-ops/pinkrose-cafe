@@ -210,8 +210,8 @@ try:
  assert share_by_id['share-cookie-large-classic']['weight']=='1.000–1.200 g'
  share_body={'key':str(uuid.uuid4()),'legalAck':True,'customer':'Sharing Cookie Test','phone':'05060584705','type':'Gel-al','items':[{'id':'share-cookie-medium-classic','qty':1},{'id':'share-cookie-medium-white','qty':1}]}
  status,share_order=call('/api/orders',share_body);assert status==200 and share_order['total']==120000,(status,share_order)
- assert all(name in share_order['whatsappMessage'] for name in ['Paylaşımlık Cookie · Orta · Klasik','Paylaşımlık Cookie · Orta · Beyaz Çikolatalı'])
- print('PASS: Paylaşımlık Cookie page, six variants, weights, price separation, shared basket and WhatsApp order detail.')
+ assert all(name in share_order['whatsappMessage'] for name in ['Kaşıkta Aşk · Orta · Klasik','Kaşıkta Aşk · Orta · Beyaz Çikolatalı'])
+ print('PASS: Kaşıkta Aşk page, six variants, weights, price separation, shared basket and WhatsApp order detail.')
  assert '2–3 gün' in c['settings']['preparationText']
  records['packages']['data']['tastingPrice']=1
  records['packages']['data']['tastingIds']=['cookie-'+str(i) for i in range(1,8)]
