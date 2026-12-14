@@ -80,7 +80,7 @@ try:
  assert "default-src 'self'" in csp and "frame-ancestors 'none'" in csp,csp
  assert call('/panel/login')[0]==200
  assert b'noindex' in call('/panel/login')[1]
- sitemap=call('/sitemap.xml')[1]; assert b'https://www.pinkrosecafe.com.tr' in sitemap and b'/paylasimlik-cookie' in sitemap and b'/kurabiyeler/share-cookie-medium-classic' not in sitemap
+ sitemap=call('/sitemap.xml')[1]; assert b'https://www.pinkrosecafe.com.tr' in sitemap and b'/kurabiyeler/kasikta-ask' in sitemap and b'/kurabiyeler/share-cookie-medium-classic' not in sitemap
  assert b'Disallow: /panel' in call('/robots.txt')[1]
  assert call('/missing-page')[0]==404
  assert call('/api/admin')[0]==401
@@ -105,12 +105,13 @@ try:
  status,health=call('/api/health'); assert status==200 and health=={'status':'ok'},(status,health)
 
  # Dedicated routes use the same live catalog and expose their own canonical metadata.
- for route in ['/kurabiyeler','/kutunu-olustur','/kutlama-etkinlik','/hikayemiz','/paylasimlik-cookie']:
+ for route in ['/kurabiyeler','/kutunu-olustur','/kutlama-etkinlik','/hikayemiz','/kurabiyeler/kasikta-ask']:
   status,page=call(route); assert status==200,(route,status)
   assert ('https://www.pinkrosecafe.com.tr'+route).encode() in page
  home=call('/')[1]; assert home.count(b'<article class="product"')==3
- menu=call('/kurabiyeler')[1]; assert menu.count(b'<article class="product"')==9
- sharing=call('/paylasimlik-cookie')[1]; assert 'Paylaşımlık Cookie'.encode() in sharing and '480–600 g'.encode() in sharing and '1.000–1.200 g'.encode() in sharing and 'ÇOK YAKINDA'.encode() in sharing
+ menu=call('/kurabiyeler')[1]; assert menu.count(b'<article class="product"')==10
+ sharing=call('/kurabiyeler/kasikta-ask')[1]; assert 'Kaşıkta Aşk'.encode() in sharing and '480–600 g'.encode() in sharing and '1.000–1.200 g'.encode() in sharing and 'ÇOK YAKINDA'.encode() in sharing
+ legacy=urllib.request.urlopen(base+'/paylasimlik-cookie',timeout=15); assert legacy.geturl().endswith('/kurabiyeler/kasikta-ask')
  status,detail=call('/kurabiyeler/kara-sevda'); assert status==200
  assert b'kara-sevda-dis.webp' in detail and b'kara-sevda-ic.webp' in detail and b'170' in detail
  assert call('/kurabiyeler/olmayan-urun')[0]==404
@@ -120,7 +121,7 @@ try:
  assert b'/kurabiyeler/kara-sevda' not in call('/sitemap.xml')[1]
  records['cookie-3']['data']['active']=True
  assert b'/kurabiyeler/kara-sevda' in call('/sitemap.xml')[1]
- print('PASS: dedicated routes and canonical metadata, three home previews, full menu, product photos, aliases, 404 and inactive-product sitemap exclusion.')
+ print('PASS: dedicated routes and canonical metadata, three home previews, 10-product menu, Kaşıkta Aşk detail, product photos, aliases, 404 and inactive-product sitemap exclusion.')
 
  # Both new flavours are orderable without photos and share the editable discount.
  by_id={product['id']:product for product in c['products']}
