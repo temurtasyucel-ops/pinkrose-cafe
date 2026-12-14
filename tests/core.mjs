@@ -28,7 +28,7 @@ const shareCampaign={targetGroup:'sharing-cookie',pricing:{singleItemPrice:55000
 assert.equal(campaignPricing(shareCampaign,[sharingProduct],{[sharingProduct.id]:1}).campaignTotal,55000);
 assert.throws(()=>campaignPricing({...shareCampaign,targetGroup:'cookies'},[sharingProduct],{[sharingProduct.id]:1}),/aktif veya stokta/);
 const cookieCampaign={...shareCampaign,targetGroup:'cookies'};
-assert.equal(campaignPricing(cookieCampaign,[{...catalog.products[0],boxEligible:true} ],{'cookie-1':1}).campaignTotal,55000);
+assert.equal(campaignPricing(cookieCampaign,[{...catalog.products[0],price:60000,boxEligible:true} ],{'cookie-1':1}).campaignTotal,55000);
 assert.equal(priceBasket(catalog,[{id:'cookie-1',qty:2,price:10000}]).packageDiscount,0);
 assert.equal(priceBasket({...catalog,bulkPricing:{minQty:3,unitPrice:14000}},[{id:'cookie-1',qty:2,price:17000}]).packageDiscount,0);
 assert.equal(priceBasket({...catalog,bulkPricing:{minQty:3,unitPrice:14000}},[{id:'cookie-1',qty:3,price:17000}]).packageDiscount,9000);
