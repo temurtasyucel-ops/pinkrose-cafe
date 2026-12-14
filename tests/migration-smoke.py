@@ -132,7 +132,7 @@ try:
   assert product['image']=='' and product['insideImage']=='' and product['calories'] is None
  assert 'Limonlu dolgu' in by_id['cookie-8']['ingredients'] and 'Nutella' not in by_id['cookie-8']['ingredients']
  assert 'ceviz' in by_id['cookie-9']['ingredients'] and 'Elmalı tarçınlı dolgu' in by_id['cookie-9']['ingredients']
- new_order={'key':str(uuid.uuid4()),'customer':'New Flavour Test','phone':'05060584705','type':'Gel-al','items':[{'id':'cookie-8','qty':1},{'id':'cookie-9','qty':1}]}
+ new_order={'key':str(uuid.uuid4()),'legalAck':True,'customer':'New Flavour Test','phone':'05060584705','type':'Gel-al','items':[{'id':'cookie-8','qty':1},{'id':'cookie-9','qty':1}]}
  status,new=call('/api/orders',new_order); assert status==200 and new['total']==36000,(status,new)
  # Current clients reject stale reviewed prices; existing request keys still return their saved result.
  before_quote=len(orders)
@@ -207,7 +207,7 @@ try:
  assert share_by_id['share-cookie-large-mix']['price']==110000
  assert share_by_id['share-cookie-medium-classic']['weight']=='480–600 g'
  assert share_by_id['share-cookie-large-classic']['weight']=='1.000–1.200 g'
- share_body={'key':str(uuid.uuid4()),'customer':'Sharing Cookie Test','phone':'05060584705','type':'Gel-al','items':[{'id':'share-cookie-medium-classic','qty':1},{'id':'share-cookie-medium-white','qty':1}]}
+ share_body={'key':str(uuid.uuid4()),'legalAck':True,'customer':'Sharing Cookie Test','phone':'05060584705','type':'Gel-al','items':[{'id':'share-cookie-medium-classic','qty':1},{'id':'share-cookie-medium-white','qty':1}]}
  status,share_order=call('/api/orders',share_body);assert status==200 and share_order['total']==120000,(status,share_order)
  assert all(name in share_order['whatsappMessage'] for name in ['Paylaşımlık Cookie · Orta · Klasik','Paylaşımlık Cookie · Orta · Beyaz Çikolatalı'])
  print('PASS: Paylaşımlık Cookie page, six variants, weights, price separation, shared basket and WhatsApp order detail.')
@@ -217,7 +217,7 @@ try:
  status,cleaned=call('/api/catalog')
  assert status==200 and set(records['packages']['data'])=={'packages','bulkPricing'} and 'tastingPrice' not in cleaned
  assert [p['price'] for p in cleaned['packages']]==[36000,68000,99000,128000]
- seven_body={'key':str(uuid.uuid4()),'customer':'Box Test','phone':'05060584705','type':'Gel-al','items':[{'id':'cookie-'+str(i),'qty':1} for i in range(1,8)]}
+ seven_body={'key':str(uuid.uuid4()),'legalAck':True,'customer':'Box Test','phone':'05060584705','type':'Gel-al','items':[{'id':'cookie-'+str(i),'qty':1} for i in range(1,8)]}
  status,seven=call('/api/orders',seven_body);assert status==200 and seven['total']==115500,(status,seven)
  records['packages']['data']['bulkPricing']={'minQty':3,'unitPrice':14000}
  assert call('/api/orders',{**seven_body,'key':str(uuid.uuid4()),'items':[{'id':'cookie-1','qty':2}]})[1]['total']==36000
@@ -227,7 +227,7 @@ try:
  assert '170°C' in c['settings']['heatingInfo']
  records['settings']['data']['preparationText']='Özel hazırlık süresi'
  assert call('/api/catalog')[1]['settings']['preparationText']=='Özel hazırlık süresi'
- key=str(uuid.uuid4()); body={'key':key,'customer':'Test Customer','phone':'05060584705','type':'Gel-al','date':'Pazar 15.00','note':'Hediye','items':[{'id':'cookie-1','qty':2,'price':1}]}
+ key=str(uuid.uuid4()); body={'key':key,'legalAck':True,'customer':'Test Customer','phone':'05060584705','type':'Gel-al','date':'Pazar 15.00','note':'Hediye','items':[{'id':'cookie-1','qty':2,'price':1}]}
  hidden_key=str(uuid.uuid4());before_hidden=len(orders)
  assert call('/api/orders',{**body,'key':hidden_key,'website':'filled'})[0]==400
  assert len(orders)==before_hidden and hidden_key not in orders
