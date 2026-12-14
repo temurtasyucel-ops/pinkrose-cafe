@@ -31,8 +31,8 @@ export default function CampaignStorefront({campaign,products,whatsapp,bulkPrici
   const [message,setMessage]=useState('');
   const [success,setSuccess]=useState<{number:string;total:number;whatsappMessage?:string}|null>(null);
   const selected=products.filter(p=>(quantities[p.id]||0)>0);
-  const sharingProducts=products.filter(p=>p.id.startsWith('share-cookie-'));
-  const cookieProducts=products.filter(p=>!p.id.startsWith('share-cookie-'));
+  const sharingProducts=campaign.slug==='vestel'?products.filter(p=>p.id.startsWith('share-cookie-')):[];
+  const cookieProducts=campaign.slug==='vestel'?products.filter(p=>!p.id.startsWith('share-cookie-')):products;
   const sharingSelected=sharingProducts.find(p=>p.id===`share-cookie-${sharingSize}-${sharingFlavour}`)||sharingProducts[0];
   const sharingCampaignPrice=sharingSize==='medium'?60000:110000;
   const quantity=selected.reduce((sum,p)=>sum+(quantities[p.id]||0),0);
