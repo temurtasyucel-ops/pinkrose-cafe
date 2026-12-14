@@ -85,7 +85,7 @@ try:
  assert call('/missing-page')[0]==404
  assert call('/api/admin')[0]==401
  assert call('/api/upload',{})[0]==401
- status,c=call('/api/catalog'); assert status==200 and len(c['products'])==9,(status,c)
+ status,c=call('/api/catalog'); assert status==200 and len(c['products'])==15,(status,c)
  now=datetime.datetime.now(datetime.timezone.utc)
  future=(now+datetime.timedelta(days=1)).isoformat()
  past=(now-datetime.timedelta(days=1)).isoformat()
@@ -105,11 +105,12 @@ try:
  status,health=call('/api/health'); assert status==200 and health=={'status':'ok'},(status,health)
 
  # Dedicated routes use the same live catalog and expose their own canonical metadata.
- for route in ['/kurabiyeler','/kutunu-olustur','/kutlama-etkinlik','/hikayemiz']:
+ for route in ['/kurabiyeler','/kutunu-olustur','/kutlama-etkinlik','/hikayemiz','/paylasimlik-cookie']:
   status,page=call(route); assert status==200,(route,status)
   assert ('https://www.pinkrosecafe.com.tr'+route).encode() in page
  home=call('/')[1]; assert home.count(b'<article class="product"')==3
  menu=call('/kurabiyeler')[1]; assert menu.count(b'<article class="product"')==9
+ sharing=call('/paylasimlik-cookie')[1]; assert b'Paylaşımlık Cookie' in sharing and b'480–600 g' in sharing and b'1.000–1.200 g' in sharing and b'ÇOK YAKINDA' in sharing
  status,detail=call('/kurabiyeler/kara-sevda'); assert status==200
  assert b'kara-sevda-dis.webp' in detail and b'kara-sevda-ic.webp' in detail and b'170' in detail
  assert call('/kurabiyeler/olmayan-urun')[0]==404
@@ -156,7 +157,7 @@ try:
  records['cookie-8']['data']['price']=18000
  assert next(p for p in call('/api/catalog')[1]['products'] if p['id']=='cookie-8')['price']==18000
  records['cookie-8']['data']['price']=17000
- assert len([r for r in records.values() if r['kind']=='product'])==9
+ assert len([r for r in records.values() if r['kind']=='product'])==15
  # Updated panel name must already be in server HTML, before client hydration.
  records['cookie-9']['data']['name']='Gönülçelen Özel'
  assert 'Gönülçelen Özel'.encode() in call('/')[1]
@@ -200,7 +201,16 @@ try:
  assert call('/api/inquiries',inquiry,origin='https://other.example')[0]==400
  print('PASS: live SSR names, gift persistence/retries/validation, expired products, anonymous insights, private fields, verified review projection and separate group inquiries.')
  orders.clear()
- print('PASS: both new flavours, missing photos, mixed discounts, WhatsApp names and preserved panel edits.')
+ share_by_id={p['id']:p for p in call('/api/catalog')[1]['products'] if p['id'].startswith('share-cookie-')}
+ assert len(share_by_id)==6 and all(not p['boxEligible'] for p in share_by_id.values())
+ assert share_by_id['share-cookie-medium-classic']['price']==60000
+ assert share_by_id['share-cookie-large-mix']['price']==110000
+ assert share_by_id['share-cookie-medium-classic']['weight']=='480–600 g'
+ assert share_by_id['share-cookie-large-classic']['weight']=='1.000–1.200 g'
+ share_body={'key':str(uuid.uuid4()),'customer':'Sharing Cookie Test','phone':'05060584705','type':'Gel-al','items':[{'id':'share-cookie-medium-classic','qty':1},{'id':'share-cookie-medium-white','qty':1}]}
+ status,share_order=call('/api/orders',share_body);assert status==200 and share_order['total']==120000,(status,share_order)
+ assert all(name in share_order['whatsappMessage'] for name in ['Paylaşımlık Cookie · Orta · Klasik','Paylaşımlık Cookie · Orta · Beyaz Çikolatalı'])
+ print('PASS: Paylaşımlık Cookie page, six variants, weights, price separation, shared basket and WhatsApp order detail.')
  assert '2–3 gün' in c['settings']['preparationText']
  records['packages']['data']['tastingPrice']=1
  records['packages']['data']['tastingIds']=['cookie-'+str(i) for i in range(1,8)]
