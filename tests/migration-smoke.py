@@ -109,7 +109,7 @@ try:
   status,page=call(route); assert status==200,(route,status)
   assert ('https://www.pinkrosecafe.com.tr'+route).encode() in page
  home=call('/')[1]; assert home.count(b'<article class="product"')==3
- menu=call('/kurabiyeler')[1]; assert menu.count(b'<article class="product"')==10
+ menu=call('/kurabiyeler')[1]; assert menu.count(b'<article class="product')==10
  sharing=call('/kurabiyeler/kasikta-ask')[1]; assert 'Kaşıkta Aşk'.encode() in sharing and '480–600 g'.encode() in sharing and '1.000–1.200 g'.encode() in sharing and 'ÇOK YAKINDA'.encode() in sharing
  legacy=urllib.request.urlopen(base+'/paylasimlik-cookie',timeout=15); assert legacy.geturl().endswith('/kurabiyeler/kasikta-ask')
  status,detail=call('/kurabiyeler/kara-sevda'); assert status==200
