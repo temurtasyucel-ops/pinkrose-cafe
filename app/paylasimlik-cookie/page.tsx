@@ -9,5 +9,5 @@ export async function generateMetadata():Promise<Metadata>{
 export default async function SharingCookiePage(){
  const c=await catalog();
  const products=c.products.filter(p=>p.id.startsWith('share-cookie-')&&p.active);
- return <SharingCookieBuilder products={products}/>;
+ return <SharingCookieBuilder products={products} ordersPaused={!!c.settings.ordersPaused}/>;
 }
