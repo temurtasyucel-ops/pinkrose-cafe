@@ -28,6 +28,8 @@ export default function SharingCookieBuilder({products,ordersPaused}:{products:P
  const [count,setCount]=useState(0);
  const [added,setAdded]=useState(false);
  const selected=useMemo(()=>products.find(p=>p.id===`share-cookie-${size}-${flavour}`),[products,size,flavour]);
+ const mediumPrice=products.find(p=>p.id==='share-cookie-medium-classic')?.price;
+ const largePrice=products.find(p=>p.id==='share-cookie-large-classic')?.price;
  useEffect(()=>{try{if(localStorage.getItem('pinkrose-language')==='en')setLanguage('en');const cart=cleanCart(JSON.parse(localStorage.getItem('pinkrose-cart-v1')||'{}'));setCount(Object.values(cart).reduce((a,b)=>a+b,0));}catch{}},[]);
  function chooseLanguage(next:Language){setLanguage(next);try{localStorage.setItem('pinkrose-language',next);}catch{}}
  function openCart(){router.push('/kurabiyeler?sepet=1');}
@@ -41,11 +43,11 @@ export default function SharingCookieBuilder({products,ordersPaused}:{products:P
     <div className="sharing-visual"><div className="sharing-coming-soon"><span>Pink Rose Cafe</span><strong>{en?'COMING SOON':'ÇOK YAKINDA'}</strong><small>{en?'Product photo is being prepared':'Ürün görseli hazırlanıyor'}</small></div></div>
     <section className="sharing-options">
      <span className="eyebrow">{en?'MADE TO SHARE':'BİRLİKTE PAYLAŞMAK İÇİN'}</span>
-     <h1>Paylaşımlık Cookie</h1>
+     <h1>{en?'Sharing Cookie':'Paylaşımlık Cookie'}</h1>
      <p className="sharing-lead">{en?'A warm, spoonable cookie baked in a serving tin, with a generous chocolate centre.':'Fırın kabında sıcak servis edilen, kaşıkla paylaşmalık ve bol dolgulu cookie deneyimi.'}</p>
      <div className="sharing-choice"><h2>{en?'1. Choose your size':'1. Boyutunu seç'}</h2><div className="sharing-size-options">
-      <button type="button" className={size==='medium'?'selected':''} aria-pressed={size==='medium'} onClick={()=>setSize('medium')}><b>{en?'Medium':'Orta'}</b><span>480–600 g</span><strong>{en?'480–600 g':'480–600 g'}</strong></button>
-      <button type="button" className={size==='large'?'selected':''} aria-pressed={size==='large'} onClick={()=>setSize('large')}><b>{en?'Large':'Büyük'}</b><span>1.000–1.200 g</span><strong>1.000–1.200 g</strong></button>
+      <button type="button" className={size==='medium'?'selected':''} aria-pressed={size==='medium'} onClick={()=>setSize('medium')}><b>{en?'Medium':'Orta'}</b><span>480–600 g</span><strong>{mediumPrice!==undefined?money(mediumPrice):''}</strong></button>
+      <button type="button" className={size==='large'?'selected':''} aria-pressed={size==='large'} onClick={()=>setSize('large')}><b>{en?'Large':'Büyük'}</b><span>1.000–1.200 g</span><strong>{largePrice!==undefined?money(largePrice):''}</strong></button>
      </div></div>
      <div className="sharing-choice"><h2>{en?'2. Choose your flavour':'2. Lezzetini seç'}</h2><div className="sharing-flavours">
       {(['classic','white','mix'] as const).map(key=><button key={key} type="button" className={flavour===key?'selected':''} aria-pressed={flavour===key} onClick={()=>setFlavour(key)}><b>{en?englishNames[key]:names[key]}</b><span>{en?englishDescriptions[key]:descriptions[key]}</span></button>)}
@@ -58,7 +60,7 @@ export default function SharingCookieBuilder({products,ordersPaused}:{products:P
      <button type="button" className="sharing-cart-link" onClick={openCart}>{en?'View basket':'Sepeti görüntüle'} ({count}) →</button>
     </section>
    </div>
-   <section className="sharing-details"><h2>{en?'A spoonful of happiness':'Her kaşıkta mutluluk'}</h2><p>{en?'Prepared with Callebaut Belgian chocolate and 100% churned butter. The flowing centre comes from the filling; the dough is baked through.':'Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanır. Akışkan merkez dolgusundan gelir; hamur tamamen pişirilir.'}</p><p>{en?'Baked in a food-safe oven-safe serving tin.':'Gıda ile temasa uygun, fırında kullanıma uygun servis kabında hazırlanır.'}</p></section>
+   <section className="sharing-details"><h2>{en?'A spoonful of happiness':'Her kaşıkta mutluluk'}</h2><p>{en?'Prepared with Callebaut Belgian chocolate and 100% churned butter. The flowing centre comes from the filling; the dough is baked through.':'Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanır. Akışkan merkez dolgusundan gelir; hamur tamamen pişirilir.'}</p><p>{en?'Baked and served warm in a baking dish.':'Fırın kabında pişirilir ve sıcak servis edilir.'}</p></section>
   </main>
   <div className="sharing-mobile-bar"><div><small>{selected?.weight}</small><b>{selected?money(selected.price):''}</b></div><button className="button" disabled={ordersPaused||!selected||!selected.active||!selected.stock} onClick={add}>{en?'Add to basket':'Sepete ekle'}</button></div>
  </div>;
