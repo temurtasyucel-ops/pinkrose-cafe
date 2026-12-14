@@ -13,7 +13,8 @@ export default async function CampaignPage({params}:{params:Promise<{slug:string
  const c=await catalog();
  const campaign=c.campaigns.find(v=>v.slug===slug&&liveCampaign(v));
  if(!campaign)notFound();
- // Kampanya vitrini tüm aktif ve stokta olan ürünleri gösterir.
- // Görsel veya boxEligible alanı ürünün listelenmesini engellemez.
- return <CampaignStorefront campaign={campaign} products={c.products.filter(p=>p.active&&p.stock)} whatsapp={c.settings.whatsapp} bulkPricing={c.bulkPricing} deliveryText={c.settings.deliveryText} pickupAddress={c.settings.pickupAddress} preparationText={c.settings.preparationText}/>;
+ // Kampanya vitrini yalnızca kampanyanın hedef ürün grubunu gösterir.
+ const target=campaign.targetGroup==='sharing-cookie'?'sharing-cookie':'cookies';
+ const products=c.products.filter(p=>p.active&&p.stock&&(target==='sharing-cookie'?p.id.startsWith('share-cookie-'):p.boxEligible!==false&&!p.id.startsWith('share-cookie-')));
+ return <CampaignStorefront campaign={campaign} products={products} whatsapp={c.settings.whatsapp} bulkPricing={c.bulkPricing} deliveryText={c.settings.deliveryText} pickupAddress={c.settings.pickupAddress} preparationText={c.settings.preparationText}/>;
 }
