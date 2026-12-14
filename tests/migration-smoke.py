@@ -217,7 +217,7 @@ try:
  vestel_share={'key':str(uuid.uuid4()),'campaignSlug':'vestel','legalAck':True,'customer':'Vestel Kaşıkta Aşk Test','phone':'05060584705','type':'Gel-al','items':[{'id':'share-cookie-medium-classic','qty':1},{'id':'share-cookie-large-mix','qty':1}]}
  status,vestel_order=call('/api/orders',vestel_share)
  assert status==200 and vestel_order['total']==170000,(status,vestel_order)
- assert vestel_order['discount']==24000 and 'Kaşıkta Aşk · Orta' in vestel_order['whatsappMessage'] and 'Kaşıkta Aşk · Büyük' in vestel_order['whatsappMessage'],vestel_order
+ assert 'İndirim: ₺24.000' in vestel_order['whatsappMessage'] and 'Kaşıkta Aşk · Orta' in vestel_order['whatsappMessage'] and 'Kaşıkta Aşk · Büyük' in vestel_order['whatsappMessage'],vestel_order
  records.pop('vestel-campaign')
  assert '2–3 gün' in c['settings']['preparationText']
  records['packages']['data']['tastingPrice']=1
