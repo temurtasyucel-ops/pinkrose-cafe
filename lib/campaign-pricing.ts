@@ -41,8 +41,8 @@ export function campaignPricing(campaign:Campaign,products:Product[],quantities:
   if(selected.length!==requested.length)throw new Error('Seçtiğin ürünlerden biri artık aktif veya stokta değil. Sayfayı yenileyip tekrar dene.');
   const quantity=selected.reduce((sum,p)=>sum+quantities[p.id],0);
   if(quantity>100)throw new Error('Tek siparişte en fazla 100 ürün seçilebilir.');
-  const shareItems=selected.filter(p=>p.id.startsWith('share-cookie-'));
-  const cookieItems=selected.filter(p=>!p.id.startsWith('share-cookie-'));
+  const shareItems=includeSharing?selected.filter(p=>p.id.startsWith('share-cookie-')):[];
+  const cookieItems=selected.filter(p=>!shareItems.includes(p));
   const shareNormal=shareItems.reduce((sum,p)=>sum+p.price*quantities[p.id],0);
   const shareCampaign=shareItems.reduce((sum,p)=>sum+sharingCampaignPrice(p)*quantities[p.id],0);
   if(shareItems.some(p=>!sharingCampaignPrice(p)))throw new Error('Kaşıkta Aşk kampanya fiyatı bulunamadı.');
