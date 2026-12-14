@@ -4,6 +4,7 @@ import {priceBasket,validBulkPricing,defaultBulkPricing,bulkPackagePrice} from '
 import {deliveryQuote,filterOrders,customerWhatsApp,orderSummary,customerOrderMessage,paymentWhatsApp} from '../lib/types.ts';
 import {readJson} from '../lib/http.ts';
 assert.deepEqual(cleanCart({'cookie-1':100,'cookie-2':-1,'cookie-3':1.2,'invalid':2}),{'cookie-1':50});
+assert.deepEqual(cleanCart({'share-cookie-medium-classic':2,'share-cookie-large-mix':1}),{'share-cookie-medium-classic':2,'share-cookie-large-mix':1});
 assert.deepEqual(cleanCart(null),{});
 const first=submissionKey(null,'basket1',()=> 'key1');
 assert.equal(submissionKey(first,'basket1',()=> 'key2').key,'key1');
@@ -18,6 +19,10 @@ for(let qty=1;qty<=20;qty++){
 const mixed=[{id:'cookie-1',qty:1,price:17000},{id:'cookie-2',qty:2,price:17000},{id:'other',qty:2,price:20000}];
 const result=priceBasket(catalog,mixed);assert.equal(result.subtotal-result.packageDiscount,85000);
 assert.equal(priceBasket(catalog,[{id:'cookie-1',qty:1,price:17000},{id:'other',qty:9,price:20000}]).packageDiscount,0);
+const sharingProduct={id:'share-cookie-medium-classic',active:true,stock:true,boxEligible:false,price:60000};
+const sharingCatalog={...catalog,products:[...catalog.products,sharingProduct]};
+assert.equal(priceBasket(sharingCatalog,[{id:sharingProduct.id,qty:3,price:sharingProduct.price}]).packageDiscount,0);
+assert.equal(priceBasket(sharingCatalog,[{id:'cookie-1',qty:1,price:17000},{id:sharingProduct.id,qty:1,price:sharingProduct.price}]).packageDiscount,0);
 assert.equal(priceBasket(catalog,[{id:'cookie-1',qty:2,price:10000}]).packageDiscount,0);
 assert.equal(priceBasket({...catalog,bulkPricing:{minQty:3,unitPrice:14000}},[{id:'cookie-1',qty:2,price:17000}]).packageDiscount,0);
 assert.equal(priceBasket({...catalog,bulkPricing:{minQty:3,unitPrice:14000}},[{id:'cookie-1',qty:3,price:17000}]).packageDiscount,9000);
