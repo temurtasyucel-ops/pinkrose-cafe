@@ -188,3 +188,58 @@
 @media(max-width:760px){.sharing-options>.sharing-add{display:none}}
 
 .sharing-grid{grid-template-areas:'options visual'}.sharing-options{grid-area:options}.sharing-visual{grid-area:visual}@media(max-width:760px){.sharing-grid{grid-template-areas:'visual' 'options'}}
+
+
+/* Kaşıkta Aşk catalogue card: keep price, weight and CTA on distinct lines. */
+.kasikta-ask-card .product-page-placeholder{
+  min-height:0;
+  aspect-ratio:4/3;
+  padding:18px;
+  gap:10px;
+  text-align:center;
+  color:#5a1829;
+}
+.kasikta-ask-card .product-page-placeholder strong{
+  font:600 clamp(18px,2vw,24px) Arial,Helvetica,sans-serif;
+  letter-spacing:.04em;
+}
+.kasikta-ask-card .product-page-placeholder span{
+  font-size:12px;
+  letter-spacing:.16em;
+  font-weight:600;
+}
+.kasikta-ask-card .product-page-placeholder small{
+  font-size:13px;
+  color:#684151;
+}
+.kasikta-ask-card .product-bottom{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px;
+}
+.kasikta-ask-card .price{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.kasikta-ask-card .price strong{
+  display:block;
+  font-size:clamp(15px,1.5vw,19px);
+  line-height:1.35;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.kasikta-ask-card .price small{
+  display:block;
+  font-size:12px;
+  line-height:1.4;
+  color:#86525c;
+}
+.kasikta-ask-card .product-bottom>.button{
+  flex-shrink:0;
+  min-width:116px;
+  min-height:46px;
+  padding:10px 14px;
+  text-align:center;
+}
+@media(max-width:380px){
+  .kasikta-ask-card .product-bottom{grid-template-columns:minmax(0,1fr)}
+  .kasikta-ask-card .product-bottom>.button{width:100%}
+}
