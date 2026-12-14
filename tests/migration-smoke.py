@@ -204,8 +204,8 @@ try:
  orders.clear()
  share_by_id={p['id']:p for p in call('/api/catalog')[1]['products'] if p['id'].startswith('share-cookie-')}
  assert len(share_by_id)==6 and all(not p['boxEligible'] for p in share_by_id.values())
- assert share_by_id['share-cookie-medium-classic']['price']==60000
- assert share_by_id['share-cookie-large-mix']['price']==110000
+ assert share_by_id['share-cookie-medium-classic']['price']==69000
+ assert share_by_id['share-cookie-large-mix']['price']==125000
  assert share_by_id['share-cookie-medium-classic']['weight']=='480–600 g'
  assert share_by_id['share-cookie-large-classic']['weight']=='1.000–1.200 g'
  share_body={'key':str(uuid.uuid4()),'legalAck':True,'customer':'Sharing Cookie Test','phone':'05060584705','type':'Gel-al','items':[{'id':'share-cookie-medium-classic','qty':1},{'id':'share-cookie-medium-white','qty':1}]}
