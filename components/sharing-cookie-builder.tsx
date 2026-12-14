@@ -8,10 +8,16 @@ import type {Language} from '@/lib/i18n';
 import {ShoppingBag,Check} from 'lucide-react';
 
 const names={classic:'Klasik',white:'Beyaz Çikolatalı',mix:'Mix'} as const;
+const englishNames={classic:'Classic',white:'White Chocolate',mix:'Mix'} as const;
 const descriptions={
  classic:'Klasik hamur, Callebaut bitter çikolata ve fındık-kakao kreması dolgusu.',
  white:'Kakaolu hamur, Callebaut beyaz çikolata ve beyaz çikolata dolgusu.',
  mix:'Klasik ve kakaolu hamur; bitter ve beyaz çikolata, iki farklı dolgu.'
+};
+const englishDescriptions={
+ classic:'Classic buttery dough, Callebaut dark chocolate and hazelnut cocoa spread filling.',
+ white:'Cocoa dough, Callebaut white chocolate and white chocolate filling.',
+ mix:'Classic and cocoa dough with Callebaut dark and white chocolate and two fillings.'
 };
 const money=(c:number)=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:0}).format(c/100);
 export default function SharingCookieBuilder({products,ordersPaused}:{products:Product[];ordersPaused:boolean}){
@@ -42,7 +48,7 @@ export default function SharingCookieBuilder({products,ordersPaused}:{products:P
       <button type="button" className={size==='large'?'selected':''} aria-pressed={size==='large'} onClick={()=>setSize('large')}><b>{en?'Large':'Büyük'}</b><span>1.000–1.200 g</span><strong>1.000–1.200 g</strong></button>
      </div></div>
      <div className="sharing-choice"><h2>{en?'2. Choose your flavour':'2. Lezzetini seç'}</h2><div className="sharing-flavours">
-      {(['classic','white','mix'] as const).map(key=><button key={key} type="button" className={flavour===key?'selected':''} aria-pressed={flavour===key} onClick={()=>setFlavour(key)}><b>{names[key]}</b><span>{descriptions[key]}</span></button>)}
+      {(['classic','white','mix'] as const).map(key=><button key={key} type="button" className={flavour===key?'selected':''} aria-pressed={flavour===key} onClick={()=>setFlavour(key)}><b>{en?englishNames[key]:names[key]}</b><span>{en?englishDescriptions[key]:descriptions[key]}</span></button>)}
      </div></div>
      {selected&&<div className="sharing-summary"><div><span>{en?'Approximate weight':'Yaklaşık gramaj'}</span><b>{selected.weight}</b></div><div><span>{en?'Estimated energy':'Tahmini enerji'}</span><b>{selected.calories?.toLocaleString(en?'en-GB':'tr-TR')} kcal</b></div><div className="sharing-total"><span>{en?'Price':'Fiyat'}</span><strong>{money(selected.price)}</strong></div></div>}
      <p className="sharing-note">{en?'Energy values are estimates based on the corresponding reference cookie recipe, multiplied by four for medium and eight for large.':'Kalori değerleri ilgili referans kurabiyenin mevcut kalorisinin orta boy için 4, büyük boy için 8 ile çarpılmasıyla hesaplanan yaklaşık değerlerdir.'}</p>
