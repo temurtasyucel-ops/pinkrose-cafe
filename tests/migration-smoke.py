@@ -110,7 +110,7 @@ try:
   assert ('https://www.pinkrosecafe.com.tr'+route).encode() in page
  home=call('/')[1]; assert home.count(b'<article class="product"')==3
  menu=call('/kurabiyeler')[1]; assert menu.count(b'<article class="product"')==9
- sharing=call('/paylasimlik-cookie')[1]; assert b'Paylaşımlık Cookie' in sharing and b'480–600 g' in sharing and b'1.000–1.200 g' in sharing and b'ÇOK YAKINDA' in sharing
+ sharing=call('/paylasimlik-cookie')[1]; assert 'Paylaşımlık Cookie'.encode() in sharing and '480–600 g'.encode() in sharing and '1.000–1.200 g'.encode() in sharing and 'ÇOK YAKINDA'.encode() in sharing
  status,detail=call('/kurabiyeler/kara-sevda'); assert status==200
  assert b'kara-sevda-dis.webp' in detail and b'kara-sevda-ic.webp' in detail and b'170' in detail
  assert call('/kurabiyeler/olmayan-urun')[0]==404
