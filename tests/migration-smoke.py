@@ -80,12 +80,12 @@ try:
  assert "default-src 'self'" in csp and "frame-ancestors 'none'" in csp,csp
  assert call('/panel/login')[0]==200
  assert b'noindex' in call('/panel/login')[1]
- assert b'https://www.pinkrosecafe.com.tr' in call('/sitemap.xml')[1]
+ sitemap=call('/sitemap.xml')[1]; assert b'https://www.pinkrosecafe.com.tr' in sitemap and b'/kurabiyeler/kasikta-ask' in sitemap and b'/kurabiyeler/share-cookie-medium-classic' not in sitemap
  assert b'Disallow: /panel' in call('/robots.txt')[1]
  assert call('/missing-page')[0]==404
  assert call('/api/admin')[0]==401
  assert call('/api/upload',{})[0]==401
- status,c=call('/api/catalog'); assert status==200 and len(c['products'])==9,(status,c)
+ status,c=call('/api/catalog'); assert status==200 and len(c['products'])==15,(status,c)
  now=datetime.datetime.now(datetime.timezone.utc)
  future=(now+datetime.timedelta(days=1)).isoformat()
  past=(now-datetime.timedelta(days=1)).isoformat()
@@ -105,11 +105,13 @@ try:
  status,health=call('/api/health'); assert status==200 and health=={'status':'ok'},(status,health)
 
  # Dedicated routes use the same live catalog and expose their own canonical metadata.
- for route in ['/kurabiyeler','/kutunu-olustur','/kutlama-etkinlik','/hikayemiz']:
+ for route in ['/kurabiyeler','/kutunu-olustur','/kutlama-etkinlik','/hikayemiz','/kurabiyeler/kasikta-ask']:
   status,page=call(route); assert status==200,(route,status)
   assert ('https://www.pinkrosecafe.com.tr'+route).encode() in page
  home=call('/')[1]; assert home.count(b'<article class="product"')==3
- menu=call('/kurabiyeler')[1]; assert menu.count(b'<article class="product"')==9
+ menu=call('/kurabiyeler')[1]; assert menu.count(b'<article class="product"')==10
+ sharing=call('/kurabiyeler/kasikta-ask')[1]; assert 'Kaşıkta Aşk'.encode() in sharing and '480–600 g'.encode() in sharing and '1.000–1.200 g'.encode() in sharing and 'ÇOK YAKINDA'.encode() in sharing
+ legacy=urllib.request.urlopen(base+'/paylasimlik-cookie',timeout=15); assert legacy.geturl().endswith('/kurabiyeler/kasikta-ask')
  status,detail=call('/kurabiyeler/kara-sevda'); assert status==200
  assert b'kara-sevda-dis.webp' in detail and b'kara-sevda-ic.webp' in detail and b'170' in detail
  assert call('/kurabiyeler/olmayan-urun')[0]==404
@@ -119,7 +121,7 @@ try:
  assert b'/kurabiyeler/kara-sevda' not in call('/sitemap.xml')[1]
  records['cookie-3']['data']['active']=True
  assert b'/kurabiyeler/kara-sevda' in call('/sitemap.xml')[1]
- print('PASS: dedicated routes and canonical metadata, three home previews, full menu, product photos, aliases, 404 and inactive-product sitemap exclusion.')
+ print('PASS: dedicated routes and canonical metadata, three home previews, 10-product menu, Kaşıkta Aşk detail, product photos, aliases, 404 and inactive-product sitemap exclusion.')
 
  # Both new flavours are orderable without photos and share the editable discount.
  by_id={product['id']:product for product in c['products']}
@@ -131,7 +133,7 @@ try:
   assert product['image']=='' and product['insideImage']=='' and product['calories'] is None
  assert 'Limonlu dolgu' in by_id['cookie-8']['ingredients'] and 'Nutella' not in by_id['cookie-8']['ingredients']
  assert 'ceviz' in by_id['cookie-9']['ingredients'] and 'Elmalı tarçınlı dolgu' in by_id['cookie-9']['ingredients']
- new_order={'key':str(uuid.uuid4()),'customer':'New Flavour Test','phone':'05060584705','type':'Gel-al','items':[{'id':'cookie-8','qty':1},{'id':'cookie-9','qty':1}]}
+ new_order={'key':str(uuid.uuid4()),'legalAck':True,'customer':'New Flavour Test','phone':'05060584705','type':'Gel-al','items':[{'id':'cookie-8','qty':1},{'id':'cookie-9','qty':1}]}
  status,new=call('/api/orders',new_order); assert status==200 and new['total']==36000,(status,new)
  # Current clients reject stale reviewed prices; existing request keys still return their saved result.
  before_quote=len(orders)
@@ -156,7 +158,7 @@ try:
  records['cookie-8']['data']['price']=18000
  assert next(p for p in call('/api/catalog')[1]['products'] if p['id']=='cookie-8')['price']==18000
  records['cookie-8']['data']['price']=17000
- assert len([r for r in records.values() if r['kind']=='product'])==9
+ assert len([r for r in records.values() if r['kind']=='product'])==15
  # Updated panel name must already be in server HTML, before client hydration.
  records['cookie-9']['data']['name']='Gönülçelen Özel'
  assert 'Gönülçelen Özel'.encode() in call('/')[1]
@@ -200,14 +202,23 @@ try:
  assert call('/api/inquiries',inquiry,origin='https://other.example')[0]==400
  print('PASS: live SSR names, gift persistence/retries/validation, expired products, anonymous insights, private fields, verified review projection and separate group inquiries.')
  orders.clear()
- print('PASS: both new flavours, missing photos, mixed discounts, WhatsApp names and preserved panel edits.')
+ share_by_id={p['id']:p for p in call('/api/catalog')[1]['products'] if p['id'].startswith('share-cookie-')}
+ assert len(share_by_id)==6 and all(not p['boxEligible'] for p in share_by_id.values())
+ assert share_by_id['share-cookie-medium-classic']['price']==60000
+ assert share_by_id['share-cookie-large-mix']['price']==110000
+ assert share_by_id['share-cookie-medium-classic']['weight']=='480–600 g'
+ assert share_by_id['share-cookie-large-classic']['weight']=='1.000–1.200 g'
+ share_body={'key':str(uuid.uuid4()),'legalAck':True,'customer':'Sharing Cookie Test','phone':'05060584705','type':'Gel-al','items':[{'id':'share-cookie-medium-classic','qty':1},{'id':'share-cookie-medium-white','qty':1}]}
+ status,share_order=call('/api/orders',share_body);assert status==200 and share_order['total']==120000,(status,share_order)
+ assert all(name in share_order['whatsappMessage'] for name in ['Kaşıkta Aşk · Orta · Klasik','Kaşıkta Aşk · Orta · Beyaz Çikolatalı'])
+ print('PASS: Kaşıkta Aşk page, six variants, weights, price separation, shared basket and WhatsApp order detail.')
  assert '2–3 gün' in c['settings']['preparationText']
  records['packages']['data']['tastingPrice']=1
  records['packages']['data']['tastingIds']=['cookie-'+str(i) for i in range(1,8)]
  status,cleaned=call('/api/catalog')
  assert status==200 and set(records['packages']['data'])=={'packages','bulkPricing'} and 'tastingPrice' not in cleaned
  assert [p['price'] for p in cleaned['packages']]==[36000,68000,99000,128000]
- seven_body={'key':str(uuid.uuid4()),'customer':'Box Test','phone':'05060584705','type':'Gel-al','items':[{'id':'cookie-'+str(i),'qty':1} for i in range(1,8)]}
+ seven_body={'key':str(uuid.uuid4()),'legalAck':True,'customer':'Box Test','phone':'05060584705','type':'Gel-al','items':[{'id':'cookie-'+str(i),'qty':1} for i in range(1,8)]}
  status,seven=call('/api/orders',seven_body);assert status==200 and seven['total']==115500,(status,seven)
  records['packages']['data']['bulkPricing']={'minQty':3,'unitPrice':14000}
  assert call('/api/orders',{**seven_body,'key':str(uuid.uuid4()),'items':[{'id':'cookie-1','qty':2}]})[1]['total']==36000
@@ -217,7 +228,7 @@ try:
  assert '170°C' in c['settings']['heatingInfo']
  records['settings']['data']['preparationText']='Özel hazırlık süresi'
  assert call('/api/catalog')[1]['settings']['preparationText']=='Özel hazırlık süresi'
- key=str(uuid.uuid4()); body={'key':key,'customer':'Test Customer','phone':'05060584705','type':'Gel-al','date':'Pazar 15.00','note':'Hediye','items':[{'id':'cookie-1','qty':2,'price':1}]}
+ key=str(uuid.uuid4()); body={'key':key,'legalAck':True,'customer':'Test Customer','phone':'05060584705','type':'Gel-al','date':'Pazar 15.00','note':'Hediye','items':[{'id':'cookie-1','qty':2,'price':1}]}
  hidden_key=str(uuid.uuid4());before_hidden=len(orders)
  assert call('/api/orders',{**body,'key':hidden_key,'website':'filled'})[0]==400
  assert len(orders)==before_hidden and hidden_key not in orders

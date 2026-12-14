@@ -7,6 +7,7 @@ import { findProduct, productPath, productSlug, siteOrigin } from '@/lib/storefr
 import { productAvailable } from '@/lib/shop-experience';
 import { money } from '@/lib/types';
 import { buildPageMetadata, breadcrumbJsonLd, safeJsonLd, SITE_URL } from '@/lib/seo';
+import SharingCookieBuilder from '@/components/sharing-cookie-builder';
 
 const readCatalog = cache(catalog);
 export const dynamic = 'force-dynamic';
@@ -15,6 +16,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const c = await readCatalog();
+  if (slug === 'kasikta-ask') return buildPageMetadata({title:'Kaşıkta Aşk | Pink Rose Cafe',description:'Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan, sıcak servis edilen ve kaşıkla paylaşılan özel cookie. Orta ve büyük boy, üç lezzet seçeneği.',path:'/kurabiyeler/kasikta-ask'});
   const p = findProduct(c.products, slug);
 
   if (!p) return { title: 'Ürün bulunamadı | Pink Rose Cafe', robots: { index: false, follow: true } };
@@ -49,6 +51,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const { slug } = await params;
   const c = await readCatalog();
+  if (slug === 'kasikta-ask') {
+    const variants = c.products.filter(product => product.id.startsWith('share-cookie-') && product.active);
+    if (!variants.length) notFound();
+    return <SharingCookieBuilder products={variants} ordersPaused={!!c.settings.ordersPaused}/>;
+  }
   const p = findProduct(c.products, slug);
 
   if (!p) notFound();

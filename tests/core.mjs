@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import {cleanCart,submissionKey} from '../lib/cart.ts';
 import {priceBasket,validBulkPricing,defaultBulkPricing,bulkPackagePrice} from '../lib/pricing.ts';
+import {campaignPricing} from '../lib/campaign-pricing.ts';
 import {deliveryQuote,filterOrders,customerWhatsApp,orderSummary,customerOrderMessage,paymentWhatsApp} from '../lib/types.ts';
 import {readJson} from '../lib/http.ts';
 assert.deepEqual(cleanCart({'cookie-1':100,'cookie-2':-1,'cookie-3':1.2,'invalid':2}),{'cookie-1':50});
+assert.deepEqual(cleanCart({'share-cookie-medium-classic':2,'share-cookie-large-mix':1}),{'share-cookie-medium-classic':2,'share-cookie-large-mix':1});
 assert.deepEqual(cleanCart(null),{});
 const first=submissionKey(null,'basket1',()=> 'key1');
 assert.equal(submissionKey(first,'basket1',()=> 'key2').key,'key1');
@@ -18,6 +20,15 @@ for(let qty=1;qty<=20;qty++){
 const mixed=[{id:'cookie-1',qty:1,price:17000},{id:'cookie-2',qty:2,price:17000},{id:'other',qty:2,price:20000}];
 const result=priceBasket(catalog,mixed);assert.equal(result.subtotal-result.packageDiscount,85000);
 assert.equal(priceBasket(catalog,[{id:'cookie-1',qty:1,price:17000},{id:'other',qty:9,price:20000}]).packageDiscount,0);
+const sharingProduct={id:'share-cookie-medium-classic',active:true,stock:true,boxEligible:false,price:60000};
+const sharingCatalog={...catalog,products:[...catalog.products,sharingProduct]};
+assert.equal(priceBasket(sharingCatalog,[{id:sharingProduct.id,qty:3,price:sharingProduct.price}]).packageDiscount,0);
+assert.equal(priceBasket(sharingCatalog,[{id:'cookie-1',qty:1,price:17000},{id:sharingProduct.id,qty:1,price:sharingProduct.price}]).packageDiscount,0);
+const shareCampaign={targetGroup:'sharing-cookie',pricing:{singleItemPrice:55000,eventUnitPrice:50000,eventMinQty:8,packages:[{qty:2,price:100000},{qty:4,price:190000},{qty:6,price:270000},{qty:8,price:340000}]}};
+assert.equal(campaignPricing(shareCampaign,[sharingProduct],{[sharingProduct.id]:1}).campaignTotal,55000);
+assert.throws(()=>campaignPricing({...shareCampaign,targetGroup:'cookies'},[sharingProduct],{[sharingProduct.id]:1}),/aktif veya stokta/);
+const cookieCampaign={...shareCampaign,targetGroup:'cookies'};
+assert.equal(campaignPricing(cookieCampaign,[{...catalog.products[0],price:60000,boxEligible:true} ],{'cookie-1':1}).campaignTotal,55000);
 assert.equal(priceBasket(catalog,[{id:'cookie-1',qty:2,price:10000}]).packageDiscount,0);
 assert.equal(priceBasket({...catalog,bulkPricing:{minQty:3,unitPrice:14000}},[{id:'cookie-1',qty:2,price:17000}]).packageDiscount,0);
 assert.equal(priceBasket({...catalog,bulkPricing:{minQty:3,unitPrice:14000}},[{id:'cookie-1',qty:3,price:17000}]).packageDiscount,9000);

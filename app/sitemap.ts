@@ -7,10 +7,11 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  const result:MetadataRoute.Sitemap=pages.map(path=>({url:siteOrigin+path}));
  try{
   const c=await catalog();
-  for(const p of c.products.filter(product=>product.active)){
+  for(const p of c.products.filter(product=>product.active&&!product.id.startsWith('share-cookie-'))){
    const images=[p.image,p.insideImage].filter((img):img is string=>Boolean(img)).map(img=>new URL(img,siteOrigin).toString());
    result.push({url:siteOrigin+productPath(p),...(images.length?{images}:{})});
   }
  }catch{}
+ result.push({url:siteOrigin+'/kurabiyeler/kasikta-ask'});
  return result;
 }

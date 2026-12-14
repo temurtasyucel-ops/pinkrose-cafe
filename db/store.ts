@@ -28,7 +28,8 @@ export async function catalog(all=false):Promise<Catalog>{
   const {data,error}=await service().from('records').select('id,kind,data').in('kind',['settings','categories','packages','product','product-order','campaign']);check(error);
   const rows=data || [];
   const record=(id:string)=>rows.find(r=>r.id===id)?.data;
-  const products=rows.filter(r=>r.kind==='product').map(r=>({...r.data,flavourNotes:r.data.flavourNotes??flavourDefaults[r.id]??'',calories:calorieEstimate(r.data as Product)}) as Product);
+  const sharingNames:Record<string,string>={'share-cookie-medium-classic':'Kaşıkta Aşk · Orta · Klasik','share-cookie-medium-white':'Kaşıkta Aşk · Orta · Beyaz Çikolatalı','share-cookie-medium-mix':'Kaşıkta Aşk · Orta · Mix','share-cookie-large-classic':'Kaşıkta Aşk · Büyük · Klasik','share-cookie-large-white':'Kaşıkta Aşk · Büyük · Beyaz Çikolatalı','share-cookie-large-mix':'Kaşıkta Aşk · Büyük · Mix'};
+  const products=rows.filter(r=>r.kind==='product').map(r=>({...r.data,...(sharingNames[r.id]?{name:sharingNames[r.id],category:'Kurabiyeler'}:{}),flavourNotes:r.data.flavourNotes??flavourDefaults[r.id]??'',calories:calorieEstimate(r.data as Product)}) as Product);
   const orderedProducts=sortedProducts(products,record('product-order')).filter(p=>all || p.active).map(p=>all?p:{...p,stock:productAvailable(p)});
   const packageRecord=record('packages');
   const bulkPricing=normalizeBulkPricing(packageRecord.bulkPricing);
@@ -40,7 +41,7 @@ export async function catalog(all=false):Promise<Catalog>{
   const {data:reviewRows,error:reviewError}=await service().from('records').select('data').eq('kind','review').eq('data->>published','true').limit(12);
   if(reviewError)logFailure('catalog','reviews',reviewError,503);
   const reviews=(reviewRows||[]).map(r=>publicReview(r.data as ShopReview)).filter((r):r is NonNullable<typeof r>=>!!r);
-  return {calendar:publicCalendar(await calendarState()),reviews,...packageData,products:orderedProducts,categories:record('categories'),settings:{...seed.settings,...record('settings')},campaigns:rows.filter(r=>r.kind==='campaign').map(r=>r.data as Campaign).filter(campaign=>all||liveCampaign(campaign))};
+  return {calendar:publicCalendar(await calendarState()),reviews,...packageData,products:orderedProducts,categories:[...new Set(((Array.isArray(record('categories'))?record('categories'):seed.categories) as string[]).filter(name=>name!=='Paylaşımlık Cookie'))],settings:{...seed.settings,...record('settings')},campaigns:rows.filter(r=>r.kind==='campaign').map(r=>r.data as Campaign).filter(campaign=>all||liveCampaign(campaign))};
 }
 export async function put(id:string,kind:string,data:unknown){
   const {error}=await service().from('records').upsert({id,kind,data},{onConflict:'id'});check(error);
