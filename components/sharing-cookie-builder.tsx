@@ -14,7 +14,7 @@ const descriptions={
  mix:'Klasik ve kakaolu hamur; bitter ve beyaz çikolata, iki farklı dolgu.'
 };
 const money=(c:number)=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:0}).format(c/100);
-export default function SharingCookieBuilder({products}:{products:Product[]}){
+export default function SharingCookieBuilder({products,ordersPaused}:{products:Product[];ordersPaused:boolean}){
  const router=useRouter();
  const [size,setSize]=useState<'medium'|'large'>('medium');
  const [flavour,setFlavour]=useState<'classic'|'white'|'mix'>('classic');
@@ -46,13 +46,14 @@ export default function SharingCookieBuilder({products}:{products:Product[]}){
      </div></div>
      {selected&&<div className="sharing-summary"><div><span>{en?'Approximate weight':'Yaklaşık gramaj'}</span><b>{selected.weight}</b></div><div><span>{en?'Estimated energy':'Tahmini enerji'}</span><b>{selected.calories?.toLocaleString(en?'en-GB':'tr-TR')} kcal</b></div><div className="sharing-total"><span>{en?'Price':'Fiyat'}</span><strong>{money(selected.price)}</strong></div></div>}
      <p className="sharing-note">{en?'Energy values are estimates based on the reference cookie recipes and scaled by portion size.':'Kalori değerleri mevcut kurabiye tariflerinin referans alınması ve porsiyon katsayısıyla hesaplanan yaklaşık değerlerdir.'}</p>
+     {ordersPaused&&<p className="notice" role="status">{en?'Order intake is temporarily paused.':'Sipariş alımı geçici olarak duraklatıldı.'}</p>}
      <p className="sharing-note">{en?'Contains gluten, milk and may contain nuts. Please confirm allergens and cross-contact before ordering.':'Gluten, süt ve seçilen lezzete göre fındık içerir. Alerjen ve çapraz bulaşma bilgisini sipariş öncesinde teyit edin.'}</p>
-     <button type="button" className="button sharing-add" disabled={!selected||!selected.active||!selected.stock} onClick={add}>{added?<><Check size={18}/>{en?'Added to basket':'Sepete eklendi'}</>:<><ShoppingBag size={18}/>{en?'Add to basket':'Sepete ekle'} · {selected?money(selected.price):''}</>}</button>
+     <button type="button" className="button sharing-add" disabled={ordersPaused||!selected||!selected.active||!selected.stock} onClick={add}>{added?<><Check size={18}/>{en?'Added to basket':'Sepete eklendi'}</>:<><ShoppingBag size={18}/>{en?'Add to basket':'Sepete ekle'} · {selected?money(selected.price):''}</>}</button>
      <button type="button" className="sharing-cart-link" onClick={openCart}>{en?'View basket':'Sepeti görüntüle'} ({count}) →</button>
     </section>
    </div>
    <section className="sharing-details"><h2>{en?'A spoonful of happiness':'Her kaşıkta mutluluk'}</h2><p>{en?'Prepared with Callebaut Belgian chocolate and 100% churned butter. The flowing centre comes from the filling; the dough is baked through.':'Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanır. Akışkan merkez dolgusundan gelir; hamur tamamen pişirilir.'}</p><p>{en?'Baked in a food-safe oven-safe serving tin.':'Gıda ile temasa uygun, fırında kullanıma uygun servis kabında hazırlanır.'}</p></section>
   </main>
-  <div className="sharing-mobile-bar"><div><small>{selected?.weight}</small><b>{selected?money(selected.price):''}</b></div><button className="button" disabled={!selected||!selected.active||!selected.stock} onClick={add}>{en?'Add to basket':'Sepete ekle'}</button></div>
+  <div className="sharing-mobile-bar"><div><small>{selected?.weight}</small><b>{selected?money(selected.price):''}</b></div><button className="button" disabled={ordersPaused||!selected||!selected.active||!selected.stock} onClick={add}>{en?'Add to basket':'Sepete ekle'}</button></div>
  </div>;
 }
