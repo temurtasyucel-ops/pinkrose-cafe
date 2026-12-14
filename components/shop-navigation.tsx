@@ -10,7 +10,7 @@ export default function ShopNavigation({language,count,onLanguage,onCart}:{langu
  const [openPath,setOpenPath]=useState<string|null>(null);const toggle=useRef<HTMLButtonElement>(null);
  const expanded=openPath===pathname;
  const close=()=>setOpenPath(null);
- const links=[['/kurabiyeler',en?'Cookies':'Kurabiyeler'],['/kutunu-olustur',en?'Build a box':'Kutunu oluştur'],['/kutlama-etkinlik',en?'Celebrations':'Kutlama & Etkinlik'],['/hikayemiz',en?'Our story':'Hikâyemiz']];
+ const links=[['/kurabiyeler',en?'Cookies':'Kurabiyeler'],['/paylasimlik-cookie',en?'Sharing Cookie':'Paylaşımlık Cookie'],['/kutunu-olustur',en?'Build a box':'Kutunu oluştur'],['/kutlama-etkinlik',en?'Celebrations':'Kutlama & Etkinlik'],['/hikayemiz',en?'Our story':'Hikâyemiz']];
  const menu=links.map(([href,label])=><Link key={href} href={href} aria-current={pathname===href||(href==='/kurabiyeler'&&pathname.startsWith(href+'/'))?'page':undefined} onClick={close}>{label}</Link>);
  return <header className="site-header" onKeyDown={e=>{if(e.key==='Escape'&&expanded){close();toggle.current?.focus();}}}>
   <a className="skip-link" href="#main-content">{en?'Skip to content':'İçeriğe atla'}</a>
