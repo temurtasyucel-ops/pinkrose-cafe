@@ -20,6 +20,6 @@ export default async function CampaignPage({params}:{params:Promise<{slug:string
  // Kampanya vitrini yalnızca kampanyanın hedef ürün grubunu gösterir.
  const target=campaign.targetGroup==='sharing-cookie'?'sharing-cookie':'cookies';
  const includeSharing=campaign.slug==='vestel'&&target==='cookies';
- const products=c.products.filter(p=>p.active&&p.stock&&(target==='sharing-cookie'?p.id.startsWith('share-cookie-'):boxEligible(p)&&!p.id.startsWith('share-cookie-')||includeSharing&&p.id.startsWith('share-cookie-')));
+ const products=c.products.filter(p=>p.active&&p.stock&&(target==='sharing-cookie'?p.id.startsWith('share-cookie-'):boxEligible(p)&&!p.id.startsWith('share-cookie-')||includeSharing&&(p.id.startsWith('share-cookie-')||p.id.startsWith('cup-cookie-'))));
  return <CampaignStorefront campaign={campaign} products={products} whatsapp={c.settings.whatsapp} bulkPricing={c.bulkPricing} deliveryText={c.settings.deliveryText} pickupAddress={c.settings.pickupAddress} preparationText={c.settings.preparationText}/>;
 }
