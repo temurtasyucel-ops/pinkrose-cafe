@@ -234,3 +234,145 @@ html{scroll-behavior:smooth;scroll-padding-top:110px}body{margin:0;color:#a80000
     width: 100%;
   }
 }
+
+
+/* Vestel campaign product cards: consistent, readable layout on desktop and mobile. */
+.campaign-product-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 30px 24px;
+}
+.campaign-product-grid .campaign-quick-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #edc7d9;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 18px #5b102d0a;
+}
+.campaign-product-grid .campaign-quick-card > .product-gallery {
+  width: 100%;
+  padding: 14px 14px 0;
+}
+.campaign-product-grid .campaign-quick-card .gallery-image-button {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fff7fb;
+}
+.campaign-product-grid .campaign-quick-card .gallery-image-button img {
+  object-fit: contain;
+}
+.campaign-product-grid .campaign-quick-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 14px 16px 16px;
+}
+.campaign-product-grid .campaign-quick-info .product-name {
+  margin: 0 0 8px;
+  text-align: left;
+}
+.campaign-product-grid .campaign-quick-info .product-name h3 {
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 800;
+}
+.campaign-product-grid .campaign-quick-info .product-bottom {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 12px;
+}
+.campaign-product-grid .campaign-quick-info .price {
+  min-width: 0;
+}
+.campaign-product-grid .campaign-quick-info .price del {
+  font-size: 13px;
+  line-height: 1.4;
+}
+.campaign-product-grid .campaign-quick-info .price strong {
+  font-size: 23px;
+  line-height: 1.25;
+  font-weight: 800;
+}
+.campaign-product-grid .campaign-quick-info .price small {
+  font-size: 11px;
+  line-height: 1.4;
+}
+.campaign-product-grid .campaign-quick-info .product-bottom button {
+  flex: 0 0 40px;
+}
+.campaign-product-grid .campaign-card-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f2dce6;
+  min-width: 0;
+}
+.campaign-product-grid .campaign-card-details > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.campaign-product-grid .campaign-card-details .product-description {
+  margin: 0;
+  min-height: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #80556a;
+}
+.campaign-product-grid .campaign-card-details .text-link {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #a80000;
+}
+@media (max-width: 900px) {
+  .campaign-product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+}
+@media (max-width: 560px) {
+  .campaign-product-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .campaign-product-grid .campaign-quick-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: start;
+    border-radius: 14px;
+  }
+  .campaign-product-grid .campaign-quick-card > .product-gallery {
+    padding: 10px 0 10px 10px;
+    min-width: 0;
+  }
+  .campaign-product-grid .campaign-quick-card .gallery-image-button {
+    aspect-ratio: 3 / 4;
+  }
+  .campaign-product-grid .campaign-quick-info {
+    padding: 12px 12px 12px 10px;
+  }
+  .campaign-product-grid .campaign-quick-info .product-name h3 { font-size: 19px; }
+  .campaign-product-grid .campaign-quick-info .product-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .campaign-product-grid .campaign-quick-info .product-bottom > div:last-child {
+    align-self: flex-start;
+  }
+  .campaign-product-grid .campaign-quick-info .price strong { font-size: 21px; }
+  .campaign-product-grid .campaign-card-details { gap: 6px; margin-top: 9px; padding-top: 9px; }
+  .campaign-product-grid .campaign-card-details .product-description { font-size: 12px; line-height: 1.45; }
+}
+@media (max-width: 380px) {
+  .campaign-product-grid .campaign-quick-card { grid-template-columns: minmax(0, 1fr); }
+  .campaign-product-grid .campaign-quick-card > .product-gallery { padding: 10px 10px 0; }
+  .campaign-product-grid .campaign-quick-card .gallery-image-button { aspect-ratio: 16 / 10; }
+  .campaign-product-grid .campaign-quick-info { padding: 10px 12px 14px; }
+  .campaign-product-grid .campaign-quick-info .product-bottom { flex-direction: row; align-items: center; }
+}
