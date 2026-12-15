@@ -29,6 +29,7 @@ export default function SharingCookieBuilder({products,ordersPaused}:{products:P
  const [count,setCount]=useState(0);
  const [added,setAdded]=useState(false);
  const selected=useMemo(()=>products.find(p=>p.id===`share-cookie-${size}-${flavour}`),[products,size,flavour]);
+ const visualProduct=products.find(p=>Boolean(p.image||p.insideImage));
  const mediumPrice=products.find(p=>p.id==='share-cookie-medium-classic')?.price;
  const largePrice=products.find(p=>p.id==='share-cookie-large-classic')?.price;
  useEffect(()=>{try{if(localStorage.getItem('pinkrose-language')==='en')setLanguage('en');const cart=cleanCart(JSON.parse(localStorage.getItem('pinkrose-cart-v1')||'{}'));setCount(Object.values(cart).reduce((a,b)=>a+b,0));}catch{}},[]);
@@ -41,7 +42,7 @@ export default function SharingCookieBuilder({products,ordersPaused}:{products:P
   <main className="sharing-main">
    <a className="text-link" href="/kurabiyeler">← {en?'All cookies':'Kurabiyelere dön'}</a>
    <div className="sharing-grid">
-    <div className="sharing-visual">{(products.find(p=>p.image||p.insideImage)?.image||products.find(p=>p.image||p.insideImage)?.insideImage)?<div className="sharing-photo-grid">{products.find(p=>p.image||p.insideImage)?.image&&<figure><StorefrontImage src={products.find(p=>p.image||p.insideImage)!.image} alt={en?'Kaşıkta Aşk · Outside':'Kaşıkta Aşk · Dış görünüş'} width={900} height={1100} sizes="(max-width: 800px) 100vw, 50vw" loading="eager"/><figcaption>{en?'Outside':'Dış görünüş'}</figcaption></figure>}{products.find(p=>p.image||p.insideImage)?.insideImage&&<figure><StorefrontImage src={products.find(p=>p.image||p.insideImage)!.insideImage} alt={en?'Kaşıkta Aşk · Filling':'Kaşıkta Aşk · İç dolgu'} width={900} height={1100} sizes="(max-width: 800px) 100vw, 50vw" loading="lazy"/><figcaption>{en?'Filling':'İç dolgu'}</figcaption></figure>}</div>:<div className="sharing-coming-soon"><span>Pink Rose Cafe</span><strong>{en?'COMING SOON':'ÇOK YAKINDA'}</strong><small>{en?'Product photo is being prepared':'Ürün görseli hazırlanıyor'}</small></div>}</div>
+    <div className="sharing-visual">{visualProduct?.image||visualProduct?.insideImage?<div className="sharing-photo-grid">{visualProduct?.image&&<figure><StorefrontImage src={visualProduct.image} alt={en?'Kaşıkta Aşk · Outside':'Kaşıkta Aşk · Dış görünüş'} width={900} height={1100} sizes="(max-width: 800px) 100vw, 50vw" loading="eager"/><figcaption>{en?'Outside':'Dış görünüş'}</figcaption></figure>}{visualProduct?.insideImage&&<figure><StorefrontImage src={visualProduct.insideImage} alt={en?'Kaşıkta Aşk · Filling':'Kaşıkta Aşk · İç dolgu'} width={900} height={1100} sizes="(max-width: 800px) 100vw, 50vw" loading="lazy"/><figcaption>{en?'Filling':'İç dolgu'}</figcaption></figure>}</div>:<div className="sharing-coming-soon"><span>Pink Rose Cafe</span><strong>{en?'COMING SOON':'ÇOK YAKINDA'}</strong><small>{en?'Product photo is being prepared':'Ürün görseli hazırlanıyor'}</small></div>}</div>
     <section className="sharing-options">
      <span className="eyebrow">{en?'MADE TO SHARE':'BİRLİKTE PAYLAŞMAK İÇİN'}</span>
      <h1>{en?'Kaşıkta Aşk':'Kaşıkta Aşk'}</h1>
