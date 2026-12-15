@@ -254,3 +254,21 @@
 .bir-bardak-ask-card .price small{font-size:12px;line-height:1.4;color:#86525c;}
 .bir-bardak-ask-card .product-bottom>.button{min-width:116px;min-height:46px;padding:10px 14px;text-align:center;}
 @media(max-width:380px){.bir-bardak-ask-card .product-bottom{grid-template-columns:minmax(0,1fr)}.bir-bardak-ask-card .product-bottom>.button{width:100%;}}
+
+
+/* Unified product cards across homepage, catalogue and campaign storefronts. */
+.product-grid{align-items:stretch;}
+.product-grid>.product{display:flex;flex-direction:column;min-width:0;height:100%;}
+.product-grid>.product>.product-gallery,.product-grid>.product>.product-card-gallery{width:100%;min-width:0;}
+.product-grid>.product>.product-info{display:flex;flex:1;flex-direction:column;min-width:0;}
+.product-grid>.product .product-bottom{margin-top:auto;}
+.campaign-product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;}
+.campaign-product-grid>.campaign-quick-card{padding:12px;}
+.campaign-product-grid .campaign-quick-info{padding:14px 2px 2px;gap:10px;}
+.campaign-product-grid .campaign-quick-info h3{font-size:clamp(20px,2vw,26px);line-height:1.2;}
+.campaign-product-grid .campaign-quick-info .product-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #ecc3d2;padding-top:14px;}
+.campaign-product-grid .campaign-quick-info label{min-width:0;}
+.campaign-product-grid .product-photo{width:100%;aspect-ratio:4/5;height:auto!important;}
+@media(max-width:900px){.campaign-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}}
+@media(max-width:560px){.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;}.campaign-product-grid{grid-template-columns:minmax(0,1fr);gap:16px;}.campaign-product-grid>.campaign-quick-card{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:10px;padding:10px;}.campaign-product-grid .campaign-quick-info{padding:2px 0;}.campaign-product-grid .campaign-quick-info .product-bottom{align-items:flex-start;}.campaign-product-grid .campaign-quick-info label{font-size:12px;}}
+@media(max-width:380px){.product-grid{grid-template-columns:minmax(0,1fr);}.campaign-product-grid>.campaign-quick-card{grid-template-columns:minmax(0,1fr);}.campaign-product-grid .campaign-quick-info{padding:8px 2px 2px;}}
