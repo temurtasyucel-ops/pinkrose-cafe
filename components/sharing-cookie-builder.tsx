@@ -6,6 +6,7 @@ import type {Product} from '@/lib/types';
 import {cleanCart} from '@/lib/cart';
 import type {Language} from '@/lib/i18n';
 import {ShoppingBag,Check} from 'lucide-react';
+import StorefrontImage from '@/components/storefront-image';
 
 const names={classic:'Klasik',white:'Beyaz Çikolatalı',mix:'Mix'} as const;
 const englishNames={classic:'Classic',white:'White Chocolate',mix:'Mix'} as const;
@@ -40,7 +41,7 @@ export default function SharingCookieBuilder({products,ordersPaused}:{products:P
   <main className="sharing-main">
    <a className="text-link" href="/kurabiyeler">← {en?'All cookies':'Kurabiyelere dön'}</a>
    <div className="sharing-grid">
-    <div className="sharing-visual"><div className="sharing-coming-soon"><span>Pink Rose Cafe</span><strong>{en?'COMING SOON':'ÇOK YAKINDA'}</strong><small>{en?'Product photo is being prepared':'Ürün görseli hazırlanıyor'}</small></div></div>
+    <div className="sharing-visual">{(products.find(p=>p.image||p.insideImage)?.image||products.find(p=>p.image||p.insideImage)?.insideImage)?<div className="sharing-photo-grid">{products.find(p=>p.image||p.insideImage)?.image&&<figure><StorefrontImage src={products.find(p=>p.image||p.insideImage)!.image} alt={en?'Kaşıkta Aşk · Outside':'Kaşıkta Aşk · Dış görünüş'} width={900} height={1100} sizes="(max-width: 800px) 100vw, 50vw" loading="eager"/><figcaption>{en?'Outside':'Dış görünüş'}</figcaption></figure>}{products.find(p=>p.image||p.insideImage)?.insideImage&&<figure><StorefrontImage src={products.find(p=>p.image||p.insideImage)!.insideImage} alt={en?'Kaşıkta Aşk · Filling':'Kaşıkta Aşk · İç dolgu'} width={900} height={1100} sizes="(max-width: 800px) 100vw, 50vw" loading="lazy"/><figcaption>{en?'Filling':'İç dolgu'}</figcaption></figure>}</div>:<div className="sharing-coming-soon"><span>Pink Rose Cafe</span><strong>{en?'COMING SOON':'ÇOK YAKINDA'}</strong><small>{en?'Product photo is being prepared':'Ürün görseli hazırlanıyor'}</small></div>}</div>
     <section className="sharing-options">
      <span className="eyebrow">{en?'MADE TO SHARE':'BİRLİKTE PAYLAŞMAK İÇİN'}</span>
      <h1>{en?'Kaşıkta Aşk':'Kaşıkta Aşk'}</h1>
