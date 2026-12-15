@@ -244,3 +244,13 @@
   .kasikta-ask-card .product-bottom{grid-template-columns:minmax(0,1fr)}
   .kasikta-ask-card .product-bottom>.button{width:100%}
 }
+
+/* Bir Bardak Aşk uses its own card rules; keep its gallery independent. */
+.bir-bardak-ask-card .product-card-gallery{min-width:0;width:100%;}
+.bir-bardak-ask-card .product-photo{aspect-ratio:4/5;min-height:0;}
+.bir-bardak-ask-card .product-bottom{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;}
+.bir-bardak-ask-card .price{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;}
+.bir-bardak-ask-card .price strong{font-size:clamp(15px,1.5vw,19px);line-height:1.35;white-space:normal;overflow-wrap:anywhere;}
+.bir-bardak-ask-card .price small{font-size:12px;line-height:1.4;color:#86525c;}
+.bir-bardak-ask-card .product-bottom>.button{min-width:116px;min-height:46px;padding:10px 14px;text-align:center;}
+@media(max-width:380px){.bir-bardak-ask-card .product-bottom{grid-template-columns:minmax(0,1fr)}.bir-bardak-ask-card .product-bottom>.button{width:100%;}}
