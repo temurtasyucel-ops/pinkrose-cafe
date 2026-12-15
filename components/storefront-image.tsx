@@ -16,9 +16,9 @@ type StorefrontImageProps = {
 };
 
 /**
- * Only render trusted same-origin image routes or HTTPS customer image URLs.
- * This prevents executable schemes (for example javascript:) from reaching
- * an image URL sink while preserving uploaded and externally hosted photos.
+ * Accept only same-origin storefront routes and HTTPS image URLs.
+ * All accepted sources are rendered through Next.js Image; external HTTPS
+ * sources bypass the optimizer so customer-hosted images need no remotePatterns.
  */
 function safeImageSource(value: string): { src: string; local: boolean } | null {
   const candidate = value.trim();
@@ -58,26 +58,8 @@ export default function StorefrontImage({
   const image = safeImageSource(src);
   if (!image) return null;
 
-  if (image.local) {
-    return (
-      <Image
-        src={image.src}
-        alt={alt}
-        width={width}
-        height={height}
-        sizes={sizes}
-        className={className}
-        loading={loading}
-        fetchPriority={fetchPriority}
-        draggable={draggable}
-        style={style}
-        onError={onError}
-      />
-    );
-  }
-
   return (
-    <img
+    <Image
       src={image.src}
       alt={alt}
       width={width}
@@ -89,6 +71,7 @@ export default function StorefrontImage({
       draggable={draggable}
       style={style}
       onError={onError}
+      unoptimized={!image.local}
     />
   );
 }
