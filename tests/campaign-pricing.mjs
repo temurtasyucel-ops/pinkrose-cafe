@@ -24,8 +24,7 @@ assert.equal(largeQuote.campaignTotal,106250);
 assert.equal(largeQuote.savings,18750);
 assert.equal(largeQuote.discountPercent,15);
 
-assert.throws(
-  ()=>campaignPricing(campaign,products,{[medium.id]:8},true,bulkPricing),
-  /en az 8 standart kurabiye olmalıdır/
-);
+const shareOnlyEventQuote=campaignPricing(campaign,products,{[medium.id]:8},true,bulkPricing);
+assert.equal(shareOnlyEventQuote.eventOrder,false);
+assert.equal(shareOnlyEventQuote.campaignTotal,8*58650);
 console.log('PASS: Vestel Kaşıkta Aşk variants use the live catalogue price with exactly 15% off, and sharing-cookie quantities do not satisfy the standard-cookie event minimum.');
