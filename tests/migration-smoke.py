@@ -85,7 +85,7 @@ try:
  assert call('/missing-page')[0]==404
  assert call('/api/admin')[0]==401
  assert call('/api/upload',{})[0]==401
- status,c=call('/api/catalog'); assert status==200 and len(c['products'])==15,(status,c)
+ status,c=call('/api/catalog'); assert status==200 and len(c['products'])==19,(status,c)
  now=datetime.datetime.now(datetime.timezone.utc)
  future=(now+datetime.timedelta(days=1)).isoformat()
  past=(now-datetime.timedelta(days=1)).isoformat()
@@ -105,12 +105,13 @@ try:
  status,health=call('/api/health'); assert status==200 and health=={'status':'ok'},(status,health)
 
  # Dedicated routes use the same live catalog and expose their own canonical metadata.
- for route in ['/kurabiyeler','/kutunu-olustur','/kutlama-etkinlik','/hikayemiz','/kurabiyeler/kasikta-ask']:
+ for route in ['/kurabiyeler','/kutunu-olustur','/kutlama-etkinlik','/hikayemiz','/kurabiyeler/kasikta-ask','/kurabiyeler/bir-bardak-ask']:
   status,page=call(route); assert status==200,(route,status)
   assert ('https://www.pinkrosecafe.com.tr'+route).encode() in page
- home=call('/')[1]; assert home.count(b'<article class="product"')==3
- menu=call('/kurabiyeler')[1]; assert menu.count(b'<article class="product')==10
+ home=call('/')[1]; assert home.count(b'<article class="product"')==4
+ menu=call('/kurabiyeler')[1]; assert menu.count(b'<article class="product')==11
  sharing=call('/kurabiyeler/kasikta-ask')[1]; assert 'Kaşıkta Aşk'.encode() in sharing and '480–600 g'.encode() in sharing and '1.000–1.200 g'.encode() in sharing and 'ÇOK YAKINDA'.encode() in sharing
+ cup_page=call('/kurabiyeler/bir-bardak-ask')[1]; assert 'Bir Bardak Aşk'.encode() in cup_page and 'Orta Boy'.encode() in cup_page and 'Büyük Boy'.encode() in cup_page and 'Kakaolu'.encode() in cup_page and 'Bitter'.encode() in cup_page
  legacy=urllib.request.urlopen(base+'/paylasimlik-cookie',timeout=15); assert legacy.geturl().endswith('/kurabiyeler/kasikta-ask')
  status,detail=call('/kurabiyeler/kara-sevda'); assert status==200
  assert b'kara-sevda-dis.webp' in detail and b'kara-sevda-ic.webp' in detail and b'170' in detail
@@ -158,7 +159,7 @@ try:
  records['cookie-8']['data']['price']=18000
  assert next(p for p in call('/api/catalog')[1]['products'] if p['id']=='cookie-8')['price']==18000
  records['cookie-8']['data']['price']=17000
- assert len([r for r in records.values() if r['kind']=='product'])==15
+ assert len([r for r in records.values() if r['kind']=='product'])==19
  # Updated panel name must already be in server HTML, before client hydration.
  records['cookie-9']['data']['name']='Gönülçelen Özel'
  assert 'Gönülçelen Özel'.encode() in call('/')[1]
@@ -212,12 +213,24 @@ try:
  status,share_order=call('/api/orders',share_body);assert status==200 and share_order['total']==138000,(status,share_order)
  assert all(name in share_order['whatsappMessage'] for name in ['Kaşıkta Aşk · Küçük Boy · Klasik','Kaşıkta Aşk · Küçük Boy · Beyaz Çikolatalı'])
  print('PASS: Kaşıkta Aşk page, six variants, weights, price separation, shared basket and WhatsApp order detail.')
+ cup_by_id={p['id']:p for p in call('/api/catalog')[1]['products'] if p['id'].startswith('cup-cookie-')}
+ assert len(cup_by_id)==4 and all(not p['boxEligible'] for p in cup_by_id.values())
+ assert cup_by_id['cup-cookie-medium-classic']['price']==35000 and cup_by_id['cup-cookie-large-cocoa']['price']==60000
+ assert cup_by_id['cup-cookie-medium-classic']['weight']=='' and cup_by_id['cup-cookie-medium-classic']['calories'] is None
+ cup_body={'key':str(uuid.uuid4()),'legalAck':True,'customer':'Cup Cookie Test','phone':'05060584705','type':'Gel-al','items':[{'id':'cup-cookie-medium-classic','qty':1},{'id':'cup-cookie-large-cocoa','qty':1}]}
+ status,cup_order=call('/api/orders',cup_body); assert status==200 and cup_order['total']==95000,(status,cup_order)
+ assert all(name in cup_order['whatsappMessage'] for name in ['Bir Bardak Aşk · Orta Boy · Klasik','Bir Bardak Aşk · Büyük Boy · Kakaolu'])
+ print('PASS: Bir Bardak Aşk four variants, separate sizes/flavours, editable nutrition, non-box pricing and WhatsApp order detail.')
  vestel_campaign={'id':'vestel-campaign','slug':'vestel','targetGroup':'cookies','title':'Vestel çalışanlarına özel','text':'Vestel kampanyası','discount':0,'start':'','end':'','active':True,'pricing':{'singleItemPrice':15000,'eventUnitPrice':12500,'eventMinQty':8,'packages':[{'qty':2,'price':30000},{'qty':4,'price':60000},{'qty':6,'price':80000},{'qty':8,'price':100000}]}}
  records['vestel-campaign']={'id':'vestel-campaign','kind':'campaign','data':vestel_campaign}
  vestel_share={'key':str(uuid.uuid4()),'campaignSlug':'vestel','legalAck':True,'customer':'Vestel Kaşıkta Aşk Test','phone':'05060584705','type':'Gel-al','items':[{'id':'share-cookie-medium-classic','qty':1},{'id':'share-cookie-large-mix','qty':1}]}
  status,vestel_order=call('/api/orders',vestel_share)
  assert status==200 and vestel_order['total']==164900,(status,vestel_order)
  assert 'İndirim: ₺291,00' in vestel_order['whatsappMessage'] and 'Kaşıkta Aşk · Küçük Boy' in vestel_order['whatsappMessage'] and 'Kaşıkta Aşk · Büyük Boy' in vestel_order['whatsappMessage'],vestel_order
+ vestel_cup={'key':str(uuid.uuid4()),'campaignSlug':'vestel','legalAck':True,'customer':'Vestel Bir Bardak Aşk Test','phone':'05060584705','type':'Gel-al','items':[{'id':'cup-cookie-medium-classic','qty':1},{'id':'cup-cookie-large-cocoa','qty':1}]}
+ status,vestel_cup_order=call('/api/orders',vestel_cup)
+ assert status==200 and vestel_cup_order['total']==80750,(status,vestel_cup_order)
+ assert 'İndirim: ₺14.250,00' in vestel_cup_order['whatsappMessage'] and 'Bir Bardak Aşk · Orta Boy' in vestel_cup_order['whatsappMessage'] and 'Bir Bardak Aşk · Büyük Boy' in vestel_cup_order['whatsappMessage'],vestel_cup_order
  records.pop('vestel-campaign')
  assert '2–3 gün' in c['settings']['preparationText']
  records['packages']['data']['tastingPrice']=1
