@@ -29,6 +29,8 @@ export default function SharingCookieBuilder({products,ordersPaused}:{products:P
  const [count,setCount]=useState(0);
  const [added,setAdded]=useState(false);
  const selected=useMemo(()=>products.find(p=>p.id===`share-cookie-${size}-${flavour}`),[products,size,flavour]);
+ const mediumProduct=products.find(p=>p.id===`share-cookie-medium-${flavour}`);
+ const largeProduct=products.find(p=>p.id===`share-cookie-large-${flavour}`);
  const visualProduct=products.find(p=>Boolean(p.image||p.insideImage));
  const mediumPrice=products.find(p=>p.id==='share-cookie-medium-classic')?.price;
  const largePrice=products.find(p=>p.id==='share-cookie-large-classic')?.price;
@@ -48,8 +50,8 @@ export default function SharingCookieBuilder({products,ordersPaused}:{products:P
      <h1>{en?'Kaşıkta Aşk':'Kaşıkta Aşk'}</h1>
      <p className="sharing-lead">{en?'A warm, spoonable cookie baked in a serving dish, made for sharing.':'Sıcak servis edilen, kaşıkla paylaşılan ve bol dolgulu özel cookie deneyimi.'}</p>
      <div className="sharing-choice"><h2>{en?'1. Choose your size':'1. Boyutunu seç'}</h2><div className="sharing-size-options">
-      <button type="button" className={size==='medium'?'selected':''} aria-pressed={size==='medium'} onClick={()=>setSize('medium')}><b>{en?'Medium':'Orta'}</b><span>480–600 g</span><strong>{mediumPrice!==undefined?money(mediumPrice):''}</strong></button>
-      <button type="button" className={size==='large'?'selected':''} aria-pressed={size==='large'} onClick={()=>setSize('large')}><b>{en?'Large':'Büyük'}</b><span>1.000–1.200 g</span><strong>{largePrice!==undefined?money(largePrice):''}</strong></button>
+      <button type="button" className={size==='medium'?'selected':''} aria-pressed={size==='medium'} onClick={()=>setSize('medium')}><b>{en?'Small':'Küçük Boy'}</b><span>{mediumProduct?.weight||''}</span><strong>{mediumPrice!==undefined?money(mediumPrice):''}</strong></button>
+      <button type="button" className={size==='large'?'selected':''} aria-pressed={size==='large'} onClick={()=>setSize('large')}><b>{en?'Large':'Büyük Boy'}</b><span>{largeProduct?.weight||''}</span><strong>{largePrice!==undefined?money(largePrice):''}</strong></button>
      </div></div>
      <div className="sharing-choice"><h2>{en?'2. Choose your flavour':'2. Lezzetini seç'}</h2><div className="sharing-flavours">
       {(['classic','white','mix'] as const).map(key=><button key={key} type="button" className={flavour===key?'selected':''} aria-pressed={flavour===key} onClick={()=>setFlavour(key)}><b>{en?englishNames[key]:names[key]}</b><span>{en?englishDescriptions[key]:descriptions[key]}</span></button>)}
