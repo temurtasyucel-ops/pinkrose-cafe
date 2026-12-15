@@ -108,7 +108,7 @@ try:
  for route in ['/kurabiyeler','/kutunu-olustur','/kutlama-etkinlik','/hikayemiz','/kurabiyeler/kasikta-ask','/kurabiyeler/bir-bardak-ask']:
   status,page=call(route); assert status==200,(route,status)
   assert ('https://www.pinkrosecafe.com.tr'+route).encode() in page
- home=call('/')[1]; assert home.count(b'<article class="product"')==3
+ home=call('/')[1]; assert home.count(b'<article class="product"')==5
  menu=call('/kurabiyeler')[1]; assert menu.count(b'<article class="product')==11
  sharing=call('/kurabiyeler/kasikta-ask')[1]; assert 'Kaşıkta Aşk'.encode() in sharing and '480–600 g'.encode() in sharing and '1.000–1.200 g'.encode() in sharing and 'ÇOK YAKINDA'.encode() in sharing
  cup_page=call('/kurabiyeler/bir-bardak-ask')[1]; assert 'Bir Bardak Aşk'.encode() in cup_page and 'Orta Boy'.encode() in cup_page and 'Büyük Boy'.encode() in cup_page and 'Kakaolu'.encode() in cup_page and 'Bitter'.encode() in cup_page
