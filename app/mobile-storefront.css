@@ -1227,3 +1227,230 @@ footer .wordmark span {
     transform: none;
   }
 }
+
+
+/* Vestel campaign: mobile-first layout refinements */
+.campaign-page {
+  overflow-x: clip;
+}
+.campaign-page .campaign-hero {
+  min-height: 0;
+}
+.campaign-page .campaign-product-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+}
+.campaign-page .campaign-quick-card {
+  min-width: 0;
+  overflow: hidden;
+}
+.campaign-page .campaign-quick-info {
+  min-width: 0;
+}
+.campaign-page .campaign-quick-info .product-name,
+.campaign-page .campaign-quick-info h3 {
+  overflow-wrap: anywhere;
+}
+.campaign-page #quick-order input,
+.campaign-page #quick-order select,
+.campaign-page #quick-order textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #e8cbd8;
+  border-radius: 12px;
+  background: #fff;
+  padding: 12px 14px;
+  color: #421925;
+}
+.campaign-page #quick-order label {
+  display: block;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.campaign-page #quick-order input[type="checkbox"] {
+  width: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  padding: 0;
+}
+.campaign-page footer nav a {
+  min-height: 36px;
+}
+@media (max-width: 700px) {
+  .campaign-page {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+  .campaign-page > header {
+    padding: 9px 14px;
+  }
+  .campaign-page > header > div {
+    align-items: center;
+    gap: 8px;
+  }
+  .campaign-page > header a p:first-child {
+    font-size: 17px;
+    line-height: 1.1;
+  }
+  .campaign-page > header a p:last-child {
+    font-size: 8px;
+    letter-spacing: .08em;
+  }
+  .campaign-page > header > div > div {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .campaign-page > header img {
+    max-width: 58px;
+    max-height: 21px;
+  }
+  .campaign-page > header span {
+    white-space: nowrap;
+    font-size: 9px;
+    padding: 6px 9px;
+  }
+  .campaign-page .campaign-hero {
+    padding: 28px 18px 26px;
+    gap: 0;
+  }
+  .campaign-page .campaign-hero h1 {
+    max-width: 14ch;
+    font-size: clamp(27px, 8vw, 36px);
+    line-height: 1.08;
+    overflow-wrap: anywhere;
+  }
+  .campaign-page .campaign-hero > p:nth-of-type(2) {
+    max-width: 38ch;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .campaign-page .campaign-hero button {
+    width: min(100%, 320px);
+    min-height: 48px;
+  }
+  .campaign-page > section:not(.campaign-hero) {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .campaign-page details {
+    border-radius: 16px;
+  }
+  .campaign-page #cookies {
+    padding-top: 26px;
+    padding-bottom: 24px;
+  }
+  .campaign-page #cookies > .mb-3 {
+    align-items: flex-start;
+  }
+  .campaign-page #cookies > .mb-3 h2 {
+    font-size: 22px;
+    line-height: 1.2;
+  }
+  .campaign-page .campaign-product-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .campaign-page .campaign-quick-card {
+    display: grid;
+    grid-template-columns: minmax(112px, .78fr) minmax(0, 1.22fr);
+    align-items: start;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 16px;
+  }
+  .campaign-page .campaign-quick-card .product-photo {
+    min-height: 0;
+    height: auto !important;
+    aspect-ratio: 4 / 5;
+    border-radius: 11px;
+  }
+  .campaign-page .campaign-quick-info {
+    padding: 2px 0;
+  }
+  .campaign-page .campaign-quick-info .product-name {
+    min-height: 0;
+    margin: 0 0 7px;
+  }
+  .campaign-page .campaign-quick-info h3 {
+    font-size: clamp(16px, 4.8vw, 20px);
+    line-height: 1.18;
+  }
+  .campaign-page .campaign-quick-info .product-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin-top: 8px;
+    padding-top: 9px;
+  }
+  .campaign-page .campaign-quick-info .product-bottom > div:first-child {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+  .campaign-page .campaign-quick-info .product-bottom > div:last-child {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .campaign-page .campaign-quick-info .product-bottom button {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+  }
+  .campaign-page .campaign-card-details {
+    display: none;
+  }
+  .campaign-page #cookies > article:not(.campaign-quick-card) {
+    padding: 14px;
+    border-radius: 16px;
+  }
+  .campaign-page #cookies > article:not(.campaign-quick-card) h3 {
+    font-size: 23px;
+    line-height: 1.15;
+  }
+  .campaign-page #cookies > article:not(.campaign-quick-card) .grid-cols-2 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .campaign-page #cookies > article:not(.campaign-quick-card) select {
+    min-height: 48px;
+    width: 100%;
+  }
+  .campaign-page #quick-order {
+    padding-top: 8px;
+    padding-bottom: 24px;
+  }
+  .campaign-page #quick-order form {
+    padding: 16px;
+    border-radius: 18px;
+  }
+  .campaign-page #quick-order form > .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .campaign-page #quick-order form button[type="submit"] {
+    min-height: 52px;
+  }
+  .campaign-page footer {
+    padding: 18px 14px calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  .campaign-page footer nav {
+    gap: 4px 12px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 380px) {
+  .campaign-page > header > div {
+    flex-wrap: wrap;
+  }
+  .campaign-page > header > div > div {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .campaign-page .campaign-quick-card {
+    grid-template-columns: minmax(96px, .72fr) minmax(0, 1.28fr);
+    gap: 9px;
+  }
+}
