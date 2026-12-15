@@ -16,9 +16,32 @@ type StorefrontImageProps = {
 };
 
 /**
- * Use Next.js image optimization for local assets. Uploaded/external URLs
- * remain regular images so existing customer-managed image URLs keep working.
+ * Only render trusted same-origin image routes or HTTPS customer image URLs.
+ * This prevents executable schemes (for example javascript:) from reaching
+ * an image URL sink while preserving uploaded and externally hosted photos.
  */
+function safeImageSource(value: string): { src: string; local: boolean } | null {
+  const candidate = value.trim();
+  if (!candidate || /[\u0000-\u001f\u007f]/.test(candidate)) return null;
+
+  if (
+    /^\/api\/images\/[0-9a-f-]{36}$/i.test(candidate) ||
+    /^\/products\/[a-z0-9-]+\.webp$/i.test(candidate)
+  ) {
+    return { src: candidate, local: true };
+  }
+
+  try {
+    const url = new URL(candidate);
+    if (url.protocol !== "https:" || !url.hostname || url.username || url.password) {
+      return null;
+    }
+    return { src: url.href, local: false };
+  } catch {
+    return null;
+  }
+}
+
 export default function StorefrontImage({
   src,
   alt,
@@ -32,12 +55,13 @@ export default function StorefrontImage({
   style,
   onError,
 }: StorefrontImageProps) {
-  const isLocalAsset = src.startsWith("/") && !src.startsWith("//");
+  const image = safeImageSource(src);
+  if (!image) return null;
 
-  if (isLocalAsset) {
+  if (image.local) {
     return (
       <Image
-        src={src}
+        src={image.src}
         alt={alt}
         width={width}
         height={height}
@@ -54,7 +78,7 @@ export default function StorefrontImage({
 
   return (
     <img
-      src={src}
+      src={image.src}
       alt={alt}
       width={width}
       height={height}
