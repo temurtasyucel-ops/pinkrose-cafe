@@ -28,7 +28,7 @@ export function validCampaignPricing(value:unknown):value is NonNullable<Campaig
     p.packages.every((v,i)=>v.qty===[2,4,6,8][i]&&Number.isSafeInteger(v.price)&&v.price>0);
 }
 
-const sharingCampaignPrice=(p:Product)=>p.id.startsWith('share-cookie-medium-')?60000:p.id.startsWith('share-cookie-large-')?110000:0;
+export const sharingCampaignPrice=(p:Product)=>p.id.startsWith('share-cookie-')?Math.round(p.price*0.85):0;
 
 export function campaignPricing(campaign:Campaign,products:Product[],quantities:Record<string,number>,eventOrder=false,bulkPricing:{minQty:number;unitPrice:number}={minQty:2,unitPrice:16000}):CampaignPriceResult{
   const config=validCampaignPricing(campaign.pricing)?campaign.pricing:vestelCampaignDefaults;
