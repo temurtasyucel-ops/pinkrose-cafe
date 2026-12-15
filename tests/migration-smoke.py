@@ -80,7 +80,7 @@ try:
  assert "default-src 'self'" in csp and "frame-ancestors 'none'" in csp,csp
  assert call('/panel/login')[0]==200
  assert b'noindex' in call('/panel/login')[1]
- sitemap=call('/sitemap.xml')[1]; assert b'https://www.pinkrosecafe.com.tr' in sitemap and b'/kurabiyeler/kasikta-ask' in sitemap and b'/kurabiyeler/share-cookie-medium-classic' not in sitemap
+ sitemap=call('/sitemap.xml')[1]; assert b'https://www.pinkrosecafe.com.tr' in sitemap and b'/kurabiyeler/kasikta-ask' in sitemap and b'/kurabiyeler/bir-bardak-ask' in sitemap and b'/kurabiyeler/share-cookie-medium-classic' not in sitemap and b'/kurabiyeler/bir-bardak-ask-cup-cookie-' not in sitemap
  assert b'Disallow: /panel' in call('/robots.txt')[1]
  assert call('/missing-page')[0]==404
  assert call('/api/admin')[0]==401
