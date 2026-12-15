@@ -24,8 +24,8 @@ export default function SharingCookieBuilder({products,ordersPaused}:{products:P
  const mediumProduct=products.find(p=>p.id===`cup-cookie-medium-${flavour}`);
  const largeProduct=products.find(p=>p.id===`cup-cookie-large-${flavour}`);
  const visualProduct=products.find(p=>Boolean(p.image||p.insideImage));
- const mediumPrice=products.find(p=>p.id==='cup-cookie-medium-classic')?.price;
- const largePrice=products.find(p=>p.id==='cup-cookie-large-classic')?.price;
+ const mediumPrice=mediumProduct?.price;
+ const largePrice=largeProduct?.price;
  useEffect(()=>{try{if(localStorage.getItem('pinkrose-language')==='en')setLanguage('en');const cart=cleanCart(JSON.parse(localStorage.getItem('pinkrose-cart-v1')||'{}'));setCount(Object.values(cart).reduce((a,b)=>a+b,0));}catch{}},[]);
  function chooseLanguage(next:Language){setLanguage(next);try{localStorage.setItem('pinkrose-language',next);}catch{}}
  function openCart(){router.push('/kurabiyeler?sepet=1');}
