@@ -37,7 +37,7 @@ export function campaignPricing(campaign:Campaign,products:Product[],quantities:
   const requested=Object.entries(quantities).filter(([,qty])=>Number.isInteger(qty)&&qty>0);
   if(!requested.length)throw new Error('En az bir ürün seçin.');
   const productById=new Map(products.map(p=>[p.id,p]));
-  const selected=requested.map(([id])=>productById.get(id)).filter((p):p is Product=>!!p&&p.active&&p.stock&&(target==='sharing-cookie'?p.id.startsWith('share-cookie-'):boxEligible(p)||includeSharing&&p.id.startsWith('share-cookie-')));
+  const selected=requested.map(([id])=>productById.get(id)).filter((p):p is Product=>!!p&&p.active&&p.stock&&(target==='sharing-cookie'?p.id.startsWith('share-cookie-'):boxEligible(p)||includeSharing&&(p.id.startsWith('share-cookie-')||p.id.startsWith('cup-cookie-'))));
   if(selected.length!==requested.length)throw new Error('Seçtiğin ürünlerden biri artık aktif veya stokta değil. Sayfayı yenileyip tekrar dene.');
   const quantity=selected.reduce((sum,p)=>sum+quantities[p.id],0);
   if(quantity>100)throw new Error('Tek siparişte en fazla 100 ürün seçilebilir.');
