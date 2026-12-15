@@ -210,14 +210,14 @@ try:
  assert share_by_id['share-cookie-large-classic']['weight']=='1.000–1.200 g'
  share_body={'key':str(uuid.uuid4()),'legalAck':True,'customer':'Sharing Cookie Test','phone':'05060584705','type':'Gel-al','items':[{'id':'share-cookie-medium-classic','qty':1},{'id':'share-cookie-medium-white','qty':1}]}
  status,share_order=call('/api/orders',share_body);assert status==200 and share_order['total']==138000,(status,share_order)
- assert all(name in share_order['whatsappMessage'] for name in ['Kaşıkta Aşk · Orta · Klasik','Kaşıkta Aşk · Orta · Beyaz Çikolatalı'])
+ assert all(name in share_order['whatsappMessage'] for name in ['Kaşıkta Aşk · Küçük Boy · Klasik','Kaşıkta Aşk · Küçük Boy · Beyaz Çikolatalı'])
  print('PASS: Kaşıkta Aşk page, six variants, weights, price separation, shared basket and WhatsApp order detail.')
  vestel_campaign={'id':'vestel-campaign','slug':'vestel','targetGroup':'cookies','title':'Vestel çalışanlarına özel','text':'Vestel kampanyası','discount':0,'start':'','end':'','active':True,'pricing':{'singleItemPrice':15000,'eventUnitPrice':12500,'eventMinQty':8,'packages':[{'qty':2,'price':30000},{'qty':4,'price':60000},{'qty':6,'price':80000},{'qty':8,'price':100000}]}}
  records['vestel-campaign']={'id':'vestel-campaign','kind':'campaign','data':vestel_campaign}
  vestel_share={'key':str(uuid.uuid4()),'campaignSlug':'vestel','legalAck':True,'customer':'Vestel Kaşıkta Aşk Test','phone':'05060584705','type':'Gel-al','items':[{'id':'share-cookie-medium-classic','qty':1},{'id':'share-cookie-large-mix','qty':1}]}
  status,vestel_order=call('/api/orders',vestel_share)
  assert status==200 and vestel_order['total']==164900,(status,vestel_order)
- assert 'İndirim: ₺291,00' in vestel_order['whatsappMessage'] and 'Kaşıkta Aşk · Orta' in vestel_order['whatsappMessage'] and 'Kaşıkta Aşk · Büyük' in vestel_order['whatsappMessage'],vestel_order
+ assert 'İndirim: ₺291,00' in vestel_order['whatsappMessage'] and 'Kaşıkta Aşk · Küçük Boy' in vestel_order['whatsappMessage'] and 'Kaşıkta Aşk · Büyük Boy' in vestel_order['whatsappMessage'],vestel_order
  records.pop('vestel-campaign')
  assert '2–3 gün' in c['settings']['preparationText']
  records['packages']['data']['tastingPrice']=1
