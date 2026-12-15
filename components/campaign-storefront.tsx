@@ -8,7 +8,7 @@ import ProductNutrition from '@/components/product-nutrition';
 import {FlavourNotes,ProductLabels} from '@/components/shop-experience';
 import {productPath} from '@/lib/storefront-pages';
 import type {Campaign,Catalog,Product} from '@/lib/types';
-import {campaignPricing} from '@/lib/campaign-pricing';
+import {campaignPricing,sharingCampaignPrice as getSharingCampaignPrice} from '@/lib/campaign-pricing';
 import {readJson} from '@/lib/http';
 
 const money=(value:number)=>new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',maximumFractionDigits:2}).format(value/100);
@@ -34,7 +34,7 @@ export default function CampaignStorefront({campaign,products,whatsapp,bulkPrici
   const sharingProducts=campaign.slug==='vestel'?products.filter(p=>p.id.startsWith('share-cookie-')):[];
   const cookieProducts=campaign.slug==='vestel'?products.filter(p=>!p.id.startsWith('share-cookie-')):products;
   const sharingSelected=sharingProducts.find(p=>p.id===`share-cookie-${sharingSize}-${sharingFlavour}`)||sharingProducts[0];
-  const sharingCampaignPrice=sharingSize==='medium'?60000:110000;
+  const sharingCampaignPrice=sharingSelected?getSharingCampaignPrice(sharingSelected):0;
   const quantity=selected.reduce((sum,p)=>sum+(quantities[p.id]||0),0);
   const quoteState=useMemo(()=>{try{return {quote:campaignPricing(campaign,products,quantities,eventOrder,bulkPricing),error:''};}catch(error){return {quote:null,error:error instanceof Error?error.message:'Fiyat hesaplanamadı. Sayfayı yenileyip tekrar deneyin.'};}},[campaign,products,quantities,eventOrder,bulkPricing]);
   const quote=quoteState.quote;
@@ -72,7 +72,7 @@ export default function CampaignStorefront({campaign,products,whatsapp,bulkPrici
       <div className="p-4 sm:p-5"><ProductGallery language="tr" product={sharingSelected||sharingProducts[0]!} tone={1} onInspect={()=>router.push('/kurabiyeler/kasikta-ask')}/></div>
       <div className="p-4 sm:p-6"><p className="text-[11px] font-bold tracking-[.15em] text-[#a80000]">PAYLAŞMAK İÇİN</p><h3 className="mt-1 text-2xl font-bold">Kaşıkta Aşk</h3><p className="mt-1 text-sm text-[#80556a]">Sıcak servis edilen, kaşıkla paylaşılan özel cookie. Üç lezzet seçeneği.</p>
        <div className="mt-4 grid grid-cols-2 gap-3"><label className="text-sm font-semibold">Boyut<select value={sharingSize} onChange={e=>setSharingSize(e.target.value as 'medium'|'large')} className="mt-1 w-full rounded-xl border border-[#e8cbd8] bg-white p-3"><option value="medium">Orta · 480–600 g</option><option value="large">Büyük · 1.000–1.200 g</option></select></label><label className="text-sm font-semibold">Lezzet<select value={sharingFlavour} onChange={e=>setSharingFlavour(e.target.value as 'classic'|'white'|'mix')} className="mt-1 w-full rounded-xl border border-[#e8cbd8] bg-white p-3"><option value="classic">Klasik</option><option value="white">Beyaz Çikolatalı</option><option value="mix">Mix</option></select></label></div>
-       {sharingSelected&&<><div className="mt-3 flex flex-wrap items-center justify-between gap-2"><div><del className="text-sm text-[#9b647b]">{money(sharingSelected.price)}</del><p className="text-xl font-black text-[#a80000]">{money(sharingCampaignPrice)}</p><p className="text-xs text-[#80556a]">Vestel’e özel kampanya fiyatı · {sharingSelected.weight}</p></div><div className="flex items-center gap-2"><button type="button" aria-label="Kaşıkta Aşk azalt" onClick={()=>change(sharingSelected.id,-1)} className="h-10 w-10 rounded-full border border-[#d9a7bd] text-xl">−</button><strong className="min-w-5 text-center">{quantities[sharingSelected.id]||0}</strong><button type="button" aria-label="Kaşıkta Aşk artır" onClick={()=>change(sharingSelected.id,1)} className="h-10 w-10 rounded-full bg-[#a80000] text-xl text-white">+</button></div></div><p className="mt-2 text-xs text-[#80556a]">{sharingSelected.description}</p></>}
+       {sharingSelected&&<><div className="mt-3 flex flex-wrap items-center justify-between gap-2"><div><span className="mb-1 inline-flex rounded-full bg-[#a80000] px-2.5 py-1 text-[10px] font-bold tracking-wide text-white">%15 İNDİRİM</span><div className="flex flex-wrap items-baseline gap-2"><del className="text-sm text-[#9b647b]">{money(sharingSelected.price)}</del><p className="text-xl font-black text-[#a80000]">{money(sharingCampaignPrice)}</p></div><p className="text-xs text-[#80556a]">Güncel site fiyatı üzerinden %15 indirim · {sharingSelected.weight}</p></div><div className="flex items-center gap-2"><button type="button" aria-label="Kaşıkta Aşk azalt" onClick={()=>change(sharingSelected.id,-1)} className="h-10 w-10 rounded-full border border-[#d9a7bd] text-xl">−</button><strong className="min-w-5 text-center">{quantities[sharingSelected.id]||0}</strong><button type="button" aria-label="Kaşıkta Aşk artır" onClick={()=>change(sharingSelected.id,1)} className="h-10 w-10 rounded-full bg-[#a80000] text-xl text-white">+</button></div></div><p className="mt-2 text-xs text-[#80556a]">{sharingSelected.description}</p></>}
        <Link className="mt-3 inline-block text-sm font-semibold text-[#a80000] underline" href="/kurabiyeler/kasikta-ask">Ürün detayları →</Link>
       </div>
     </article>}
