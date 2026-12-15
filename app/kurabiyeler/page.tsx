@@ -25,7 +25,12 @@ export default async function Page() {
     initialCatalog = undefined;
   }
 
-  const activeProducts = initialCatalog?.products.filter(p => p.active) ?? [];
+  const activeProducts = initialCatalog?.products.filter(p => p.active && !p.id.startsWith('share-cookie-') && !p.id.startsWith('cup-cookie-')) ?? [];
+  const collectionItems = [
+    ...activeProducts.map((p, index) => ({ '@type': 'ListItem', position: index + 1, name: p.name, url: `${SITE_URL}${productPath(p)}` })),
+    ...(initialCatalog?.products.some(p => p.active && p.id.startsWith('share-cookie-')) ? [{ '@type': 'ListItem', position: activeProducts.length + 1, name: 'Kaşıkta Aşk', url: `${SITE_URL}/kurabiyeler/kasikta-ask` }] : []),
+    ...(initialCatalog?.products.some(p => p.active && p.id.startsWith('cup-cookie-')) ? [{ '@type': 'ListItem', position: activeProducts.length + 2, name: 'Bir Bardak Aşk', url: `${SITE_URL}/kurabiyeler/bir-bardak-ask` }] : []),
+  ];
   const collectionSchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
@@ -33,17 +38,12 @@ export default async function Page() {
     description,
     url: `${SITE_URL}/kurabiyeler`,
     isPartOf: { '@id': `${SITE_URL}/#website` },
-    ...(activeProducts.length
+    ...(collectionItems.length
       ? {
           mainEntity: {
             '@type': 'ItemList',
-            numberOfItems: activeProducts.length,
-            itemListElement: activeProducts.map((p, index) => ({
-              '@type': 'ListItem',
-              position: index + 1,
-              name: p.name,
-              url: `${SITE_URL}${productPath(p)}`,
-            })),
+            numberOfItems: collectionItems.length,
+            itemListElement: collectionItems,
           },
         }
       : {}),

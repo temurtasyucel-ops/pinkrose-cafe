@@ -8,6 +8,7 @@ import { productAvailable } from '@/lib/shop-experience';
 import { money } from '@/lib/types';
 import { buildPageMetadata, breadcrumbJsonLd, safeJsonLd, SITE_URL } from '@/lib/seo';
 import SharingCookieBuilder from '@/components/sharing-cookie-builder';
+import CupCookieBuilder from '@/components/cup-cookie-builder';
 
 const readCatalog = cache(catalog);
 export const dynamic = 'force-dynamic';
@@ -17,6 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const c = await readCatalog();
   if (slug === 'kasikta-ask') return buildPageMetadata({title:'Kaşıkta Aşk | Pink Rose Cafe',description:'Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan, sıcak servis edilen ve kaşıkla paylaşılan özel cookie. Orta ve büyük boy, üç lezzet seçeneği.',path:'/kurabiyeler/kasikta-ask'});
+  if (slug === 'bir-bardak-ask') return buildPageMetadata({title:'Bir Bardak Aşk | Pink Rose Cafe',description:'10 gramlık mini cookie’lerle iki lezzet ve iki boy seçeneği.',path:'/kurabiyeler/bir-bardak-ask'});
   const p = findProduct(c.products, slug);
 
   if (!p) return { title: 'Ürün bulunamadı | Pink Rose Cafe', robots: { index: false, follow: true } };
@@ -55,6 +57,11 @@ export default async function Page({ params }: Props) {
     const variants = c.products.filter(product => product.id.startsWith('share-cookie-') && product.active);
     if (!variants.length) notFound();
     return <SharingCookieBuilder products={variants} ordersPaused={!!c.settings.ordersPaused}/>;
+  }
+  if (slug === 'bir-bardak-ask') {
+    const variants = c.products.filter(product => product.id.startsWith('cup-cookie-') && product.active);
+    if (!variants.length) notFound();
+    return <CupCookieBuilder products={variants} ordersPaused={!!c.settings.ordersPaused}/>;
   }
   const p = findProduct(c.products, slug);
 
