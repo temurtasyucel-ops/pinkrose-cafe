@@ -29,7 +29,8 @@ export async function catalog(all=false):Promise<Catalog>{
   const rows=data || [];
   const record=(id:string)=>rows.find(r=>r.id===id)?.data;
   const sharingNames:Record<string,string>={'share-cookie-medium-classic':'Kaşıkta Aşk · Küçük Boy · Klasik','share-cookie-medium-white':'Kaşıkta Aşk · Küçük Boy · Beyaz Çikolatalı','share-cookie-medium-mix':'Kaşıkta Aşk · Küçük Boy · Mix','share-cookie-large-classic':'Kaşıkta Aşk · Büyük Boy · Klasik','share-cookie-large-white':'Kaşıkta Aşk · Büyük Boy · Beyaz Çikolatalı','share-cookie-large-mix':'Kaşıkta Aşk · Büyük Boy · Mix'};
-  const products=rows.filter(r=>r.kind==='product').map(r=>({...r.data,...(sharingNames[r.id]?{name:sharingNames[r.id],category:'Kurabiyeler'}:{}),flavourNotes:r.data.flavourNotes??flavourDefaults[r.id]??'',calories:calorieEstimate(r.data as Product)}) as Product);
+  const cupNames:Record<string,string>={'cup-cookie-medium-classic':'Bir Bardak Aşk · Orta Boy · Klasik','cup-cookie-medium-cocoa':'Bir Bardak Aşk · Orta Boy · Kakaolu','cup-cookie-large-classic':'Bir Bardak Aşk · Büyük Boy · Klasik','cup-cookie-large-cocoa':'Bir Bardak Aşk · Büyük Boy · Kakaolu'};
+  const products=rows.filter(r=>r.kind==='product').map(r=>({...r.data,...(sharingNames[r.id]?{name:sharingNames[r.id],category:'Kurabiyeler'}:{}),...(cupNames[r.id]?{name:cupNames[r.id],category:'Kurabiyeler'}:{}),flavourNotes:r.data.flavourNotes??flavourDefaults[r.id]??'',calories:calorieEstimate(r.data as Product)}) as Product);
   const orderedProducts=sortedProducts(products,record('product-order')).filter(p=>all || p.active).map(p=>all?p:{...p,stock:productAvailable(p)});
   const packageRecord=record('packages');
   const bulkPricing=normalizeBulkPricing(packageRecord.bulkPricing);
