@@ -5,10 +5,11 @@ import CatalogStorefront from '@/components/catalog-storefront';
 import { catalog } from '@/db/store';
 import { findProduct, productSlug, productPath } from '@/lib/storefront-pages';
 import { buildPageMetadata } from '@/lib/seo';
+import { liveCampaign } from '@/lib/types';
 
 const readCatalog = cache(catalog);
 export const dynamic = 'force-dynamic';
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams?: Promise<{ kampanya?: string | string[] }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -20,17 +21,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return buildPageMetadata({title:p.name + ' Cookie | Pink Rose Cafe',description:p.name + ': ' + p.description + ' Ürün fiyatı, gramajı, kalori ve içerik bilgileri.',path:'/kurabiyeler/' + slug,image:p.image||undefined,imageAlt:p.name + ' el yapımı cookie'});
 }
 
-export default async function Page({ params }: Props) {
+export default async function Page({ params, searchParams }: Props) {
   const { slug } = await params;
+  const query = searchParams ? await searchParams : {};
+  const campaignSlug = Array.isArray(query.kampanya) ? query.kampanya[0] : query.kampanya;
   const c = await readCatalog();
+  const campaign = campaignSlug === 'vestel' ? c.campaigns.find(value => value.slug === 'vestel' && liveCampaign(value)) : undefined;
   if (slug === 'kasikta-ask' || slug === 'bir-bardak-ask') {
     const prefix = slug === 'kasikta-ask' ? 'share-cookie-' : 'cup-cookie-';
     const variants = c.products.filter(p => p.id.startsWith(prefix) && p.active);
     if (!variants.length) notFound();
-    return <CatalogStorefront catalog={{...c, products:variants}} mode="cookies"/>;
+    return <CatalogStorefront catalog={{...c, products:variants}} mode="cookies" campaign={campaign}/>;
   }
   const product = findProduct(c.products, slug);
   if (!product) notFound();
   if (slug !== productSlug(product)) permanentRedirect(productPath(product));
-  return <CatalogStorefront catalog={c} mode="product" product={product}/>;
+  return <CatalogStorefront catalog={c} mode="product" product={product} campaign={campaign}/>;
 }

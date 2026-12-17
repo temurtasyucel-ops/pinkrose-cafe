@@ -49,8 +49,9 @@ function Header({ catalog, campaign, language, onLanguage }: { catalog: Catalog;
   );
 }
 
-function ProductCard({ product, campaign, campaignPrice, language }: { product: Product; campaign?: boolean; campaignPrice?: number; language: Language }) {
-  const href = product.id.startsWith('share-cookie-') ? '/kurabiyeler/kasikta-ask' : product.id.startsWith('cup-cookie-') ? '/kurabiyeler/bir-bardak-ask' : productPath(product);
+function ProductCard({ product, campaign, campaignPrice, campaignSlug, language }: { product: Product; campaign?: boolean; campaignPrice?: number; campaignSlug?: string; language: Language }) {
+  const productHref = product.id.startsWith('share-cookie-') ? '/kurabiyeler/kasikta-ask' : product.id.startsWith('cup-cookie-') ? '/kurabiyeler/bir-bardak-ask' : productPath(product);
+  const href = campaignSlug ? productHref + '?kampanya=' + encodeURIComponent(campaignSlug) : productHref;
   const shownPrice = campaignPrice ?? product.price;
   const priceText = language === 'en' ? new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'TRY' }).format(shownPrice / 100) : money(shownPrice);
   const originalPriceText = language === 'en' ? new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'TRY' }).format(product.price / 100) : money(product.price);
@@ -112,7 +113,18 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
   const active = catalog.products.filter(p => p.active && p.stock);
   const products = (campaignProducts || active).filter(p => p.active);
   const phone = catalog.settings.whatsapp || '905075738349';
-  const inquiry = whatsappLink(phone, product ? (language === 'en' ? 'Hello, I would like information about the ingredients and current availability of ' + product.name + '.' : 'Merhaba, ' + product.name + ' ürününün içeriği ve güncel durumu hakkında bilgi almak istiyorum.') : (language === 'en' ? 'Hello, I would like information about Pink Rose Cafe products.' : 'Merhaba, Pink Rose Cafe ürünleri hakkında bilgi almak istiyorum.'));
+  const inquiryMessage = product
+    ? campaign?.slug === 'vestel'
+      ? (language === 'en' ? 'Hello, I am interested in ' + product.name + ' under the Vestel campaign. Please confirm its campaign price, current stock and delivery terms.' : 'Merhaba, Vestel kampanyasındaki ' + product.name + ' için kampanya fiyatını, güncel stok durumunu ve teslimat koşullarını teyit eder misiniz?')
+      : (language === 'en' ? 'Hello, I would like information about the ingredients and current availability of ' + product.name + '.' : 'Merhaba, ' + product.name + ' ürününün içeriği ve güncel durumu hakkında bilgi almak istiyorum.')
+    : campaign?.slug === 'vestel'
+      ? (language === 'en' ? 'Hello, I would like information about the Vestel campaign products.' : 'Merhaba, Vestel kampanyası ürünleri hakkında bilgi almak istiyorum.')
+      : (language === 'en' ? 'Hello, I would like information about Pink Rose Cafe products.' : 'Merhaba, Pink Rose Cafe ürünleri hakkında bilgi almak istiyorum.');
+  const inquiry = whatsappLink(phone, inquiryMessage);
+  const campaignLabel = campaign?.title || 'Vestel kampanyası';
+  const campaignInquiry = whatsappLink(phone, language === 'en'
+    ? 'Hello, please confirm the ' + campaignLabel + ' prices, current stock and delivery terms.'
+    : 'Merhaba, ' + campaignLabel + ' fiyatlarını, güncel stok durumunu ve teslimat koşullarını teyit eder misiniz?');
   const config = campaign?.pricing && validCampaignPricing(campaign.pricing) ? campaign.pricing : vestelCampaignDefaults;
   const standardProducts = active.filter(p => !p.id.startsWith('share-cookie-') && !p.id.startsWith('cup-cookie-'));
   const shareProducts = active.filter(p => p.id.startsWith('share-cookie-'));
@@ -123,12 +135,12 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
   const description = mode === 'campaign' ? (campaign ? content(campaign, 'text', campaign.text || text('Pink Rose Cafe ürünlerini ve Vestel’e özel fiyatları inceleyin.', 'Explore Pink Rose Cafe products and special Vestel prices.')) : text('Pink Rose Cafe ürünlerini ve Vestel’e özel fiyatları inceleyin.', 'Explore Pink Rose Cafe products and special Vestel prices.')) : mode === 'events' ? text('Kurumsal ikram, doğum günü ve etkinlikler için ürün çeşitlerini inceleyin. Toplu adet, güncel fiyat ve teslimat koşullarını WhatsApp üzerinden birebir görüşelim.', 'Explore our products for office catering, birthdays and events. Discuss quantities, current prices and delivery terms directly with us on WhatsApp.') : text('Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan el yapımı lezzetler.', 'Handmade treats prepared with Callebaut Belgian chocolate and 100% churned butter.');
 
   if (mode === 'product' && product) {
-    const productHref = productPath(product);
+    const detailPrice = campaign ? (product.id.startsWith('share-cookie-') || product.id.startsWith('cup-cookie-') ? sharingCampaignPrice(product) : config.singleItemPrice) : product.price;
     return (
       <div className="min-h-screen bg-[#fff9fc] text-[#5b102d]">
-        <Header catalog={catalog} language={language} onLanguage={setLanguage}/>
+        <Header catalog={catalog} campaign={campaign} language={language} onLanguage={setLanguage}/>
         <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
-          <Link href="/kurabiyeler" className="text-sm font-semibold text-[#a80000] underline">← {text('Tüm ürünler', 'All products')}</Link>
+          {campaign?.slug === 'vestel' ? <Link href={'/kampanya/' + campaign.slug} className="text-sm font-semibold text-[#a80000] underline">← {text('Vestel kampanyasına dön', 'Back to the Vestel offer')}</Link> : <Link href="/kurabiyeler" className="text-sm font-semibold text-[#a80000] underline">← {text('Tüm ürünler', 'All products')}</Link>}
           <div className="mt-5 grid gap-8 md:grid-cols-2">
             <div className="grid gap-3 sm:grid-cols-2">
               {product.image && <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#fff2f7] sm:col-span-2"><StorefrontImage src={product.image} alt={content(product, 'name', product.name)} width={1000} height={1250} sizes="(max-width: 700px) 100vw, 50vw" loading="eager"/></div>}
@@ -140,11 +152,10 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
               <FlavourNotes product={product} language={language}/>
               <ProductLabels product={product} language={language}/>
               <p className="mt-4 leading-7 text-[#80556a]">{content(product, 'description', product.description)}</p>
-              <div className="mt-5 flex flex-wrap items-baseline gap-3"><strong className="text-3xl text-[#a80000]">{displayMoney(product.price)}</strong>{product.weight && <span className="text-sm text-[#80556a]">{product.weight}</span>}</div>
+              <div className="mt-5 flex flex-wrap items-baseline gap-3"><strong className="text-3xl text-[#a80000]">{displayMoney(detailPrice)}</strong>{campaign && detailPrice < product.price && <del className="text-sm text-[#9b647b]">{displayMoney(product.price)}</del>}{product.weight && <span className="text-sm text-[#80556a]">{product.weight}</span>}</div>
               <div className="mt-3"><ProductNutrition product={product} english={language === 'en'} detail/></div>
-              <a href={inquiry} target="_blank" rel="noreferrer" className="mt-6 inline-flex rounded-full bg-[#a80000] px-6 py-3 font-bold text-white" >{text('WhatsApp’tan bilgi al', 'Ask on WhatsApp')}</a>
+              <a href={inquiry} target="_blank" rel="noreferrer" className="mt-6 inline-flex min-h-12 items-center rounded-full bg-[#a80000] px-6 py-3 font-bold text-white" >{text('WhatsApp’tan bilgi al', 'Ask on WhatsApp')}</a>
               <p className="mt-3 text-xs leading-5 text-[#80556a]">{text('Bu sayfa ürün tanıtım kataloğudur. Web sitesi üzerinden sepet, sipariş veya ödeme işlemi yapılmaz. Ürün ve teslimat koşulları bireysel WhatsApp iletişimiyle görüşülür.', 'This page is a product catalogue only. No basket, online order or payment is available on the website. Product and delivery terms are discussed directly via WhatsApp.')}</p>
-              <Link href={productHref} className="sr-only">{product.name}</Link>
             </section>
           </div>
           <ProductInformation product={product} language={language}/>
@@ -166,6 +177,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
           {mode === 'home' && <div className="mt-7"><Link href="/kurabiyeler" className="inline-flex rounded-full bg-[#a80000] px-7 py-3 font-bold text-white">{text('Ürün kataloğunu incele', 'Explore the catalogue')}</Link></div>}
           {mode === 'events' && <div className="mt-7"><a href={inquiry} target="_blank" rel="noreferrer" className="inline-flex rounded-full bg-[#a80000] px-7 py-3 font-bold text-white">{text('Toplu talepler için WhatsApp’tan bilgi al', 'Ask about group orders on WhatsApp')}</a></div>}
           {mode === 'campaign' && <div className="mt-6 inline-flex rounded-full bg-[#ffd8ea] px-5 py-2 text-sm font-bold text-[#a80000]">{text('Vestel çalışanlarına özel fiyatlar', 'Special prices for Vestel employees')}</div>}
+          {mode === 'cookies' && variantOnly && campaign?.slug === 'vestel' && <div className="mt-5"><Link href={'/kampanya/' + campaign.slug} className="inline-flex min-h-11 items-center font-bold text-[#a80000] underline underline-offset-4">← {text('Vestel kampanyasına dön', 'Back to the Vestel offer')}</Link></div>}
         </section>
         {mode === 'campaign' && (
           <section className="mx-auto mb-8 max-w-6xl px-4">
@@ -176,6 +188,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
                 <div className="col-span-2 min-h-20 border border-[#f1d3e0] bg-[#fff7fa] p-3 text-center sm:col-span-1"><p className="text-[13px] leading-5 text-[#80556a]">{text('Tek ürün', 'Single item')}</p><strong className="text-base sm:text-lg">{displayMoney(config.singleItemPrice)}</strong></div>
               </div>
               <p className="mt-3 text-base leading-6 text-[#80556a]">{text('Bu sayfa ürün ve kampanya fiyatlarını tanıtan katalogdur; web üzerinden sipariş veya ödeme alınmaz. Satış koşulları WhatsApp üzerinden birebir teyit edilir. ', 'This page is a product and campaign price catalogue only; no online order or payment is accepted. Sales terms are confirmed individually via WhatsApp. ')}{text('Etkinlik fiyatı', 'Event price')}: {displayMoney(config.eventUnitPrice)} / {text('adet', 'item')}, {text('en az', 'minimum')} {config.eventMinQty} {text('adet', 'items')}. {text('Ücretsiz elden teslimat; teslim noktası ve saat bireysel WhatsApp iletişiminde netleştirilir.', 'Free hand delivery; the handover point and time are arranged directly via WhatsApp.')}</p>
+              <a href={campaignInquiry} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#a80000] px-5 py-3 text-center text-sm font-bold text-white sm:w-fit">{text('Kampanya fiyatı, stok ve teslimat için WhatsApp’tan bilgi al', 'Ask on WhatsApp about campaign prices, stock and delivery')}</a>
             </div>
           </section>
         )}
@@ -183,8 +196,9 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
           <div className="grid auto-rows-fr grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {shownProducts.map(p => {
               const isShare = p.id.startsWith('share-cookie-') || p.id.startsWith('cup-cookie-');
-              const price = mode === 'campaign' ? (isShare ? sharingCampaignPrice(p) : config.singleItemPrice) : p.price;
-              return <ProductCard key={p.id} product={p} campaign={mode === 'campaign' || variantOnly} campaignPrice={price} language={language}/>;
+              const useCampaignPrice = mode === 'campaign' || (campaign?.slug === 'vestel' && variantOnly);
+              const price = useCampaignPrice ? (isShare ? sharingCampaignPrice(p) : config.singleItemPrice) : p.price;
+              return <ProductCard key={p.id} product={p} campaign={mode === 'campaign' || variantOnly} campaignPrice={price} campaignSlug={campaign?.slug === 'vestel' ? campaign.slug : undefined} language={language}/>;
             })}
           </div>
           {mode !== 'campaign' && <div className="mt-10 rounded-2xl bg-[#fff2f7] p-5 text-center"><h2 className="text-xl font-bold">{text('Ürünler hakkında bilgi', 'Product information')}</h2><p className="mt-2 text-sm text-[#80556a]">{text('Ürün içeriği, stok durumu, hazırlık süresi ve teslimat koşulları için WhatsApp üzerinden birebir iletişim kurabilirsiniz.', 'Contact us directly via WhatsApp for ingredients, availability, preparation time and delivery terms.')}</p><a href={inquiry} target="_blank" rel="noreferrer" className="mt-4 inline-flex rounded-full bg-[#a80000] px-6 py-3 font-bold text-white">{text('WhatsApp’tan bilgi al', 'Ask on WhatsApp')}</a></div>}
