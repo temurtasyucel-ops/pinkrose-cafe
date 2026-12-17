@@ -15,10 +15,12 @@ const insightsApi = read('app/api/insights/route.ts');
 const boxRoute = read('app/kutunu-olustur/page.tsx');
 const sitemap = read('app/sitemap.ts');
 
-for (const [name, source] of [['home', home], ['listing', listing], ['product', product], ['campaign', campaign], ['events', events], ['story', story]]) {
+for (const [name, source] of [['home', home], ['listing', listing], ['product', product], ['campaign', campaign], ['events', events]]) {
   assert.match(source, /CatalogStorefront/, name + ' must use the read-only catalogue');
   assert.doesNotMatch(source, /<Storefront\b|CampaignStorefront|SharingCookieBuilder|CupCookieBuilder/, name + ' must not mount ordering UI');
 }
+assert.doesNotMatch(story, /Storefront|CampaignStorefront|<form\\b|Sepete ekle|Siparişi tamamla/, 'story page must remain informational only');
+assert.match(story, /ürün tanıtım kataloğudur/, 'story page must identify the site as a catalogue');
 assert.doesNotMatch(storefront, /add to basket|Add to basket|Sepete ekle|Siparişi tamamla|Sipariş talebini oluştur|<form\b|\/api\/orders/, 'catalog UI must not expose checkout or order submission');
 assert.match(orderApi, /status:\s*410/, 'website order API must be permanently disabled');
 assert.match(inquiryApi, /status:\s*410/, 'website inquiry API must be permanently disabled');
