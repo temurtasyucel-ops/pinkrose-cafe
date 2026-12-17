@@ -85,13 +85,13 @@ function ProductInformation({ product, language }: { product: Product; language:
   return (
     <div className="mt-8 grid gap-4 sm:grid-cols-2">
       <section className="rounded-2xl border border-[#edc7d9] bg-white p-5">
-        <h2 className="mb-2 text-lg font-bold text-[#5b102d]">{language === 'en' ? 'Ingredients' : 'İçindekiler'}</h2>
+        <h2 className="mb-2 text-lg font-bold text-[#5b102d]">{language === 'en' ? 'Featured ingredients' : 'Öne çıkan içerikler'}</h2>
         <p className="text-sm leading-6 text-[#80556a]">{ingredients}</p>
+        <p className="mt-3 text-xs leading-5 text-[#80556a]">{language === 'en' ? 'This is a flavour overview, not a complete ingredient list. Please confirm the full ingredient details with us on WhatsApp before ordering.' : 'Bu bölüm ürünün öne çıkan lezzet bileşenlerini tanıtır; tam bileşen listesi değildir. Sipariş öncesinde tam içerik bilgisini WhatsApp üzerinden teyit edin.'}</p>
       </section>
       <section className="rounded-2xl border border-[#edc7d9] bg-white p-5">
         <h2 className="mb-2 text-lg font-bold text-[#5b102d]">{language === 'en' ? 'Allergen information' : 'Alerjen bilgisi'}</h2>
         <p className="text-sm leading-6 text-[#80556a]">{allergens}</p>
-        <p className="mt-3 text-xs leading-5 text-[#80556a]">{language === 'en' ? 'Cross-contact may occur due to shared production areas and equipment. If you have an allergy, confirm the product-specific ingredients and cross-contact risk in writing before consuming.' : 'Üretim alanı ve ekipman ortak kullanımı nedeniyle çapraz bulaşma riski olabilir. Alerjiniz varsa tüketmeden önce ürün özelindeki içerik ve çapraz bulaşma durumunu yazılı olarak teyit edin.'}</p>
       </section>
     </div>
   );
