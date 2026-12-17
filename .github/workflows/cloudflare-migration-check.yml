@@ -36,6 +36,8 @@ jobs:
         run: npm run build:vinext
       - name: Type-check generated Worker bindings
         run: npm run typecheck
+      - name: Validate Cloudflare deployment metadata
+        run: npm run deploy:vinext -- --dry-run
       - name: Smoke-test local Worker runtime
         run: |
           npm run dev:vinext -- --host 127.0.0.1 > /tmp/vinext-dev.log 2>&1 &
