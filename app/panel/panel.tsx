@@ -49,14 +49,14 @@ function editCampaign(c:Campaign){setSaved(s=>({...s,campaign:json(c)}));setCamp
 function changeTab(next:string){if(next===tab)return;if(!allowLeave())return;if(data){setSettings(data.settings);setData({...data,...JSON.parse(saved.packages)});}setCategory('');setTab(next);}
 useEffect(()=>{if(!dirty)return;const leave=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};const click=(e:MouseEvent)=>{const a=(e.target as Element).closest?.('a[href]') as HTMLAnchorElement|null;if(a&&a.target!=='_blank'&&!allowLeave(true))e.preventDefault();};window.addEventListener('beforeunload',leave);document.addEventListener('click',click,true);return()=>{window.removeEventListener('beforeunload',leave);document.removeEventListener('click',click,true);};},[dirty]);
 async function refresh(){if(!allowLeave())return;if(await load()){setProduct(null);setCampaign(null);setCategory('');setOrder(null);}}
-async function load(){try{const r=await fetch('/api/admin');if(r.status===401){window.location.assign('/panel/login');return false;}const d=await readJson(r) as Catalog&{orders:Order[];shop:ShopManagementData};setSaved(s=>({...s,settings:json(d.settings),packages:json({packages:d.packages,bulkPricing:d.bulkPricing})}));setData(d);setSettings(d.settings);setUpdatedAt(new Date().toISOString());setError('');return true;}catch(e){setError((e as Error).message);return false;}}
+async function load(){try{const r=await fetch('/api/admin');if(r.status===401){window.location.assign('/panel/login');return false;}const d=await readJson<Catalog&{orders:Order[];shop:ShopManagementData}>(r);setSaved(s=>({...s,settings:json(d.settings),packages:json({packages:d.packages,bulkPricing:d.bulkPricing})}));setData(d);setSettings(d.settings);setUpdatedAt(new Date().toISOString());setError('');return true;}catch(e){setError((e as Error).message);return false;}}
 useEffect(()=>{load();},[]);
 useEffect(()=>{
  if(!['overview','orders'].includes(tab)||busy)return;
  const controller=new AbortController();
  const timer=setInterval(async()=>{
   if(document.visibilityState!=='visible')return;
-  try{const response=await fetch('/api/admin',{signal:controller.signal});if(response.status===401){window.location.assign('/panel/login');return;}const fresh=await readJson(response);setData(current=>current?{...current,orders:fresh.orders}:current);setUpdatedAt(new Date().toISOString());setError('');}
+  try{const response=await fetch('/api/admin',{signal:controller.signal});if(response.status===401){window.location.assign('/panel/login');return;}const fresh=await readJson<{orders:Order[]}>(response);setData(current=>current?{...current,orders:fresh.orders}:current);setUpdatedAt(new Date().toISOString());setError('');}
   catch{if(!controller.signal.aborted)setError('Sipariş listesi yenilenemedi. Yenile düğmesini kullanın.');}
  },30000);
  return()=>{clearInterval(timer);controller.abort();};
