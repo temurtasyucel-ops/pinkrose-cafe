@@ -113,7 +113,7 @@ try:
  legacy_box=call('/kutunu-olustur')
  assert legacy_box[0]==200 and b'https://www.pinkrosecafe.com.tr/kurabiyeler' in legacy_box[1]
  home=call('/')[1]
- assert b'Ürün kataloğunu incele'.decode('utf-8').encode() in home and b'WhatsApp' in home
+ assert 'Ürün kataloğunu incele'.encode() in home and b'WhatsApp' in home
  assert home.count(b'<article class="overflow-hidden rounded-2xl border')==5
  menu=call('/kurabiyeler')[1]
  assert menu.count(b'<article class="overflow-hidden rounded-2xl border')==11
