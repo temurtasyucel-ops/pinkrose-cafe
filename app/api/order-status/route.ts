@@ -8,7 +8,9 @@ export async function POST(req:Request){try{
  sameOrigin(req);
  if(Number(req.headers.get('content-length')||0)>512)return Response.json({error:'Geçersiz istek.'},{status:400,headers});
  if(!await rateLimit(req,'order-status',40))return Response.json({error:'Lütfen biraz sonra tekrar deneyin.'},{status:429,headers});
- const {token}=await req.json();
+ const payload:unknown=await req.json();
+ const body=payload&&typeof payload==='object'&&!Array.isArray(payload)?payload as Record<string,unknown>:{};
+ const {token}=body;
  if(typeof token!=='string'||!trackingPath(token))return Response.json({error:'Sipariş bağlantısı bulunamadı.'},{status:404,headers});
  const {data,error}=await service().from('orders').select('data').eq('data->>trackingToken',token).maybeSingle();
  if(error){console.error('Tracking lookup unavailable');return Response.json({error:'Sipariş durumu şu an yüklenemiyor.'},{status:503,headers});}
