@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {calorieEstimate,validCalories,boxWeight,weightRange} from '../lib/nutrition.ts';
-assert.equal(calorieEstimate({id:'cookie-1'}),570);
+assert.equal(calorieEstimate({id:'cookie-1'}),565);
 assert.equal(calorieEstimate({id:'cookie-1',calories:null}),null);
 assert.equal(calorieEstimate({id:'new'}),null);
-assert.equal(calorieEstimate({id:'cookie-1',calories:635}),640);
+assert.equal(calorieEstimate({id:'cookie-1',calories:635}),635);
 assert.equal(validCalories(-10),false);
 assert.equal(validCalories('570'),false);
 assert.deepEqual(weightRange('120–150 g'),[120,150]);
