@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
 import CatalogStorefront from '@/components/catalog-storefront';
 import { catalog } from '@/db/store';
-import { findProduct } from '@/lib/storefront-pages';
+import { findProduct, productSlug, productPath } from '@/lib/storefront-pages';
 import { buildPageMetadata } from '@/lib/seo';
 
 const readCatalog = cache(catalog);
@@ -31,5 +31,6 @@ export default async function Page({ params }: Props) {
   }
   const product = findProduct(c.products, slug);
   if (!product) notFound();
+  if (slug !== productSlug(product)) permanentRedirect(productPath(product));
   return <CatalogStorefront catalog={c} mode="product" product={product}/>;
 }
