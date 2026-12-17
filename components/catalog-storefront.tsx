@@ -73,7 +73,7 @@ function ProductCard({ product, campaign, campaignPrice, language }: { product: 
           <strong className="text-xl text-[#a80000]">{priceText}</strong>
           {campaign && shownPrice < product.price && <del className="text-xs text-[#9b647b]">{originalPriceText}</del>}
         </div>
-        {product.weight && <p className="text-xs text-[#80556a]">{product.weight}{product.calories ? ' · ' + product.calories + ' kcal' : ''}</p>}
+        {product.weight && <p className="text-xs text-[#80556a]">{product.weight}{product.calories ? ' · ≈' + product.calories + ' kcal' : ''}</p>}
         <details className="rounded-lg bg-[#fff7fa] px-3 py-2 text-xs text-[#80556a]">
           <summary className="cursor-pointer font-semibold text-[#5b102d]">{language === 'en' ? 'Allergen information' : 'Alerjen bilgisi'}</summary>
           <p className="mt-2 leading-5">{allergens}</p>
