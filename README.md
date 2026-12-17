@@ -1,6 +1,6 @@
 # Pink Rose Cafe
 
-Pink Rose Cafe is a Next.js product catalogue for handmade cookies, connected to Supabase and deployed through Vercel.
+Pink Rose Cafe is a Next.js product catalogue for handmade cookies, connected to Supabase and deployed on Cloudflare Workers through vinext.
 
 **Current public sales model:** the website is a read-only catalogue. It does not accept web orders, basket submissions, event enquiry forms or online payments. Product, availability, price, delivery and payment terms are confirmed individually through WhatsApp. Payment is by EFT/bank transfer after confirmation.
 
@@ -20,12 +20,12 @@ The public endpoints `POST /api/orders`, `POST /api/inquiries` and the legacy st
 
 - Next.js / React / TypeScript
 - Supabase Postgres, Auth and private Storage
-- Vercel hosting
+- Cloudflare Workers hosting through vinext
 - GitHub Actions for type-checking, tests, production build, CodeQL and the manual backup workflow
 
 The Supabase project uses the `public.records` table for catalogue, campaign and settings data, with separate tables for historical orders, admin users and rate limits. Row-level security is enabled; public client policies are intentionally absent. Server-side data access uses the Supabase secret/service-role key. Never expose that key through a `NEXT_PUBLIC_*` variable or commit it to Git.
 
-The current Supabase project is on the Free plan. Confirm the correct project and environment before running any database migration or destructive operation. Set PINKROSE_LEGAL_NAME in Vercel Production to the exact natural-person name shown on the tax-exemption certificate; it is rendered on the public KVKK notice. Do not set or publish the residential address in this variable.
+The current Supabase project is on the Free plan. Confirm the correct project and environment before running any database migration or destructive operation. Set PINKROSE_LEGAL_NAME as a Cloudflare Production build secret to the exact natural-person name shown on the tax-exemption certificate; it is bound as a Worker secret and rendered on the public KVKK notice. Do not set or publish the residential address in this variable.
 
 ## Local development
 
@@ -82,8 +82,8 @@ Internal open items are tracked in `docs/compliance-readiness.md`.
 - Supabase Security Advisor currently reports leaked-password protection as disabled. Review Supabase Auth password security settings and enable the protection if available on the current plan.
 - RLS-without-policy findings on the public tables are expected for this architecture: direct anon/authenticated access is blocked and the server uses the secret key. Do not add public table policies merely to silence the lint.
 - The transitive `semver` dependencies were patched to 6.3.2 and 7.8.6. GitHub Actions `npm audit` subsequently reported 0 vulnerabilities; keep the lockfile audit in CI.
-- After each production release, verify the homepage, product listing, representative product pages, Vestel campaign, legal pages, WhatsApp links, `/robots.txt` and `/sitemap.xml` on desktop and mobile.
-- Confirm the production deployment is Ready in Vercel before treating a GitHub merge as live.
+- After each Cloudflare production release, verify the homepage, product listing, representative product pages, Vestel campaign, legal pages, WhatsApp links, `/robots.txt` and `/sitemap.xml` on desktop and mobile.
+- Confirm the Cloudflare Workers production build is Ready before treating a GitHub merge as live.
 
 ## Backups — not yet operational
 
