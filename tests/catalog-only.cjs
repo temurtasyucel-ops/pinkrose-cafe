@@ -31,5 +31,5 @@ assert.match(boxRoute, /redirect\('\/kurabiyeler'\)/, 'online box builder route 
 assert.doesNotMatch(sitemap, /kutunu-olustur/, 'redirected box builder must not remain in the sitemap');
 assert.ok(!robots.includes('/kampanya/'), 'noindex campaign pages must remain crawlable so search engines can read the noindex directive');
 assert.ok(robots.includes("sitemap:'https://www.pinkrosecafe.com.tr/sitemap.xml'"), 'robots.txt must declare the canonical sitemap');
-assert.match(read('app/kampanya/[slug]/page.tsx'), /robots:\\{index:false,follow:false\\}/, 'campaign pages must stay noindex');
+assert.ok(read('app/kampanya/[slug]/page.tsx').includes('robots:{index:false,follow:false}'), 'campaign pages must stay noindex');
 console.log('PASS: storefront routes are read-only, legacy box builder redirects, and website order API returns 410.');
