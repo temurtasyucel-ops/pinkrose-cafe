@@ -50,6 +50,16 @@ Merhaba, Pink Rose Cafe siparişiniz için satış öncesi bilgilendirme:
 
 Sipariş koşullarını kabul ediyorsanız lütfen “Bilgilendirmeyi aldım ve yukarıdaki sipariş koşullarını kabul ediyorum” şeklinde yanıtlayın. Bu mesajı ve kabul yanıtını sipariş kaydıyla birlikte saklayın.
 
+## KVKK başvuru adresi talep edildiğinde kullanılacak yanıt
+
+Merhaba, 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamındaki başvurunuzu yazılı olarak iletebilmeniz için tebligata esas posta adresimiz:
+
+**[VERİ SORUMLUSUNUN TEBLİGATA ESAS POSTA ADRESİ]**
+
+Başvurunuzda ad-soyad, imza, T.C. kimlik numarası (yabancı başvurucular için uyruğu ve varsa kimlik/pasaport numarası), tebligata esas adresiniz, varsa iletişim bilgileriniz ve talep konusunu belirtin. Yalnızca başvurunun kimliğinizi ve talebinizi doğrulamak için gerekli bilgileri ekleyin. Yazılı başvurunun veri sorumlusuna veya temsilcisine tebliğ edildiği tarih başvuru tarihi kabul edilir. Talebiniz en kısa sürede ve en geç 30 gün içinde ücretsiz olarak yanıtlanır.
+
+WhatsApp mesajı bu süreçte adres ve usul bilgisi almak için kullanılır; resmî yazılı başvurunun yerine geçmez. Gelen başvuruyu tarih/saat bilgisiyle kaydedin, kimlik ve başvuru unsurlarını kontrol edin, 30 günlük süreyi takip edin ve yanıtın gönderildiğine ilişkin kanıtı saklayın.
+
 ## İşletme kontrolü
 
 1. Köşeli parantezli alanların tamamını doldur.
