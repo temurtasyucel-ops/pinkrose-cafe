@@ -26,7 +26,7 @@ export function productAllergenDeclaration(id: string, language: AllergenLanguag
   const declaration = declarations[id];
   if (!declaration) return null;
   const crossContact = language === 'en'
-    ? 'Cross-contact with other allergens is possible because shared production areas and equipment are used.'
+    ? 'There is always a risk of cross-contact with other allergens because shared production areas and equipment are used.'
     : 'Ortak üretim alanı ve ekipman kullanımı nedeniyle diğer alerjenlerle çapraz bulaşma riski her zaman vardır.';
   return declaration[language] + ' ' + crossContact;
 }

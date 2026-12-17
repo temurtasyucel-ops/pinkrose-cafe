@@ -57,6 +57,7 @@ function ProductCard({ product, campaign, campaignPrice, language }: { product: 
   const name = campaign ? localContent(product, 'name', product.name, language) : product.id.startsWith('share-cookie-') ? 'Kaşıkta Aşk' : product.id.startsWith('cup-cookie-') ? 'Bir Bardak Aşk' : localContent(product, 'name', product.name, language);
   const category = localContent(product, 'category', product.category, language);
   const description = localContent(product, 'description', product.description, language);
+  const allergens = localContent(product, 'allergens', productAllergenDeclaration(product.id, language) || (language === 'en' ? 'Ask us for allergen information.' : 'Alerjen bilgisi için WhatsApp üzerinden bilgi alınız.'), language);
   return (
     <article className="overflow-hidden rounded-2xl border border-[#edc7d9] bg-white shadow-sm">
       <Link href={href} className="block">
@@ -72,7 +73,11 @@ function ProductCard({ product, campaign, campaignPrice, language }: { product: 
           <strong className="text-xl text-[#a80000]">{priceText}</strong>
           {campaign && shownPrice < product.price && <del className="text-xs text-[#9b647b]">{originalPriceText}</del>}
         </div>
-        {product.weight && <p className="text-xs text-[#80556a]">{product.weight}{product.calories ? ' · ' + product.calories + ' kcal' : ''}</p>}
+        {product.weight && <p className="text-xs text-[#80556a]">{product.weight}{product.calories ? ' · ≈' + product.calories + ' kcal' : ''}</p>}
+        <details className="rounded-lg bg-[#fff7fa] px-3 py-2 text-xs text-[#80556a]">
+          <summary className="cursor-pointer font-semibold text-[#5b102d]">{language === 'en' ? 'Allergen information' : 'Alerjen bilgisi'}</summary>
+          <p className="mt-2 leading-5">{allergens}</p>
+        </details>
         <Link href={href} className="inline-flex pt-1 text-sm font-bold text-[#a80000] underline underline-offset-4" >{language === 'en' ? 'Product details' : 'Ürün detayları'}</Link>
       </div>
     </article>
@@ -81,17 +86,17 @@ function ProductCard({ product, campaign, campaignPrice, language }: { product: 
 
 function ProductInformation({ product, language }: { product: Product; language: Language }) {
   const ingredients = localContent(product, 'ingredients', product.ingredients || product.description, language);
-  const allergens = productAllergenDeclaration(product.id, language) || localContent(product, 'allergens', product.allergens || (language === 'en' ? 'Ask us for allergen information.' : 'Alerjen bilgisi için WhatsApp üzerinden bilgi alınız.'), language);
+  const allergens = localContent(product, 'allergens', productAllergenDeclaration(product.id, language) || (language === 'en' ? 'Ask us for allergen information.' : 'Alerjen bilgisi için WhatsApp üzerinden bilgi alınız.'), language);
   return (
     <div className="mt-8 grid gap-4 sm:grid-cols-2">
       <section className="rounded-2xl border border-[#edc7d9] bg-white p-5">
-        <h2 className="mb-2 text-lg font-bold text-[#5b102d]">{language === 'en' ? 'Ingredients' : 'İçindekiler'}</h2>
+        <h2 className="mb-2 text-lg font-bold text-[#5b102d]">{language === 'en' ? 'Featured ingredients' : 'Öne çıkan içerikler'}</h2>
         <p className="text-sm leading-6 text-[#80556a]">{ingredients}</p>
+        <p className="mt-3 text-xs leading-5 text-[#80556a]">{language === 'en' ? 'This is a flavour overview, not a complete ingredient list. Please confirm the full ingredient details with us on WhatsApp before ordering.' : 'Bu bölüm ürünün öne çıkan lezzet bileşenlerini tanıtır; tam bileşen listesi değildir. Sipariş öncesinde tam içerik bilgisini WhatsApp üzerinden teyit edin.'}</p>
       </section>
       <section className="rounded-2xl border border-[#edc7d9] bg-white p-5">
         <h2 className="mb-2 text-lg font-bold text-[#5b102d]">{language === 'en' ? 'Allergen information' : 'Alerjen bilgisi'}</h2>
         <p className="text-sm leading-6 text-[#80556a]">{allergens}</p>
-        <p className="mt-3 text-xs leading-5 text-[#80556a]">{language === 'en' ? 'Cross-contact may occur due to shared production areas and equipment. If you have an allergy, confirm the product-specific ingredients and cross-contact risk in writing before consuming.' : 'Üretim alanı ve ekipman ortak kullanımı nedeniyle çapraz bulaşma riski olabilir. Alerjiniz varsa tüketmeden önce ürün özelindeki içerik ve çapraz bulaşma durumunu yazılı olarak teyit edin.'}</p>
       </section>
     </div>
   );
@@ -192,5 +197,5 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
 
 function Footer({ catalog, language }: { catalog: Catalog; language: Language }) {
   const text = (tr: string, en: string) => language === 'en' ? en : tr;
-  return <footer className="border-t border-[#f0cbdc] bg-white px-4 py-8 text-sm text-[#80556a]"><div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 sm:flex-row"><div><strong className="text-[#5b102d]">Pink Rose Cafe</strong><p className="mt-1">{text('El yapımı cookie & kurabiye', 'Handmade cookies')}</p></div><nav className="flex flex-wrap gap-4"><Link href="/iletisim">{text('İletişim', 'Contact')}</Link><Link href="/yasal/gizlilik">{text('Gizlilik', 'Privacy')}</Link><Link href="/yasal/kvkk">KVKK</Link><Link href="/yasal/iptal-iade">{text('İptal ve iade', 'Cancellation & returns')}</Link></nav></div></footer>;
+  return <footer className="border-t border-[#f0cbdc] bg-white px-4 py-8 text-sm text-[#80556a]"><div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 sm:flex-row"><div><strong className="text-[#5b102d]">Pink Rose Cafe</strong><p className="mt-1">{text('El yapımı cookie & kurabiye', 'Handmade cookies')}</p></div><nav aria-label={text('Yasal ve iletişim bağlantıları', 'Legal and contact links')} className="flex max-w-3xl flex-wrap gap-x-4 gap-y-2"><Link href="/iletisim">{text('İletişim', 'Contact')}</Link><Link href="/yasal/gizlilik">{text('Gizlilik', 'Privacy')}</Link><Link href="/yasal/kvkk">KVKK</Link><Link href="/yasal/cerezler">{text('Çerez politikası', 'Cookie policy')}</Link><Link href="/yasal/iptal-iade">{text('İptal ve iade', 'Cancellation & returns')}</Link><Link href="/yasal/teslimat-odeme">{text('Teslimat ve ödeme', 'Delivery & payment')}</Link><Link href="/yasal/on-bilgilendirme">{text('Ön bilgilendirme', 'Pre-contract information')}</Link><Link href="/yasal/mesafeli-satis">{text('Mesafeli satış', 'Distance sales')}</Link><Link href="/yasal/ticari-ileti">{text('Ticari ileti', 'Commercial messages')}</Link><Link href="/yasal/kullanim">{text('Kullanım koşulları', 'Terms of use')}</Link></nav></div></footer>;
 }

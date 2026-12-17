@@ -1,10 +1,10 @@
 import type {Product} from './types';
 import {boxEligible} from './pricing.ts';
-const originalCalories:Record<string,number>={'cookie-1':570,'cookie-2':490,'cookie-3':460,'cookie-4':510,'cookie-5':570,'cookie-6':620,'cookie-7':570};
+const originalCalories:Record<string,number>={'cookie-1':565,'cookie-2':490,'cookie-3':463,'cookie-4':506,'cookie-5':573,'cookie-6':618,'cookie-7':573};
 export function validCalories(value:unknown):value is number{return typeof value==='number'&&Number.isInteger(value)&&value>0&&value<=10000;}
 export function calorieEstimate(product:Pick<Product,'id'|'calories'>):number|null{
  const value=product.calories===undefined?originalCalories[product.id]:product.calories;
- return validCalories(value)?Math.max(10,Math.round(value/10)*10):null;
+ return validCalories(value)?value:null;
 }
 export function weightRange(weight:string|undefined):[number,number]|null{
  const match=weight?.trim().match(/^(\d+(?:[.,]\d+)?)\s*(?:[–—-]\s*(\d+(?:[.,]\d+)?))?\s*g$/i);
