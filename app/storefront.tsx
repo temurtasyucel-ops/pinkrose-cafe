@@ -134,7 +134,7 @@ useEffect(()=>{cartRuntime.current.cart=cart;cartRuntime.current.busy=busy;},[ca
 function load():Promise<Catalog|null>{
  if(catalogRequest.current)return catalogRequest.current;
  catalogRequest.current=(async()=>{try{
-  setError('');const r=await fetch('/api/catalog',{cache:'no-store'});const c=await readJson(r) as Catalog;
+  setError('');const r=await fetch('/api/catalog',{cache:'no-store'});const c=await readJson<Catalog>(r);
   const review=reconcileCart(c,cartRuntime.current.cart,cartRuntime.current.snapshot);
   cartRuntime.current.checked=true;cartRuntime.current.snapshot=review.snapshot;cartRuntime.current.cart=review.cart;
   noteCartChanges(review.changes);setData(c);setCart(review.cart);setReady(true);return c;
@@ -201,7 +201,7 @@ async function order(e:FormEvent<HTMLFormElement>){
   // Quote is deliberately excluded from retry identity: an uncertain saved order must keep its original request key.
   submission.current=submissionKey(submission.current,payload,()=>crypto.randomUUID());
   const response=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...JSON.parse(payload),language,key:submission.current.key,quote})});
-  const o=await readJson(response);const last=Object.fromEntries(fresh.products.filter(p=>boxEligible(p)&&currentCart[p.id]>0).map(p=>[p.id,currentCart[p.id]]));if(fresh.packages.some(p=>p.qty===Object.values(last).reduce((n,q)=>n+q,0)))rememberBox(last);setSuccess(o);setCart({});cartRuntime.current.cart={};acceptCartChanges();setGift(false);setFulfilmentChosen(false);setFulfilmentError(false);changeCheckout(false,true);submission.current=null;
+  const o=await readJson<{number:string;total:number;deliveryFeePending?:boolean;demo:boolean;whatsappMessage?:string;trackingPath?:string}>(response);const last=Object.fromEntries(fresh.products.filter(p=>boxEligible(p)&&currentCart[p.id]>0).map(p=>[p.id,currentCart[p.id]]));if(fresh.packages.some(p=>p.qty===Object.values(last).reduce((n,q)=>n+q,0)))rememberBox(last);setSuccess(o);setCart({});cartRuntime.current.cart={};acceptCartChanges();setGift(false);setFulfilmentChosen(false);setFulfilmentError(false);changeCheckout(false,true);submission.current=null;
  }catch(e){toast.error(t((e as Error).message));await load();}finally{setBusy(false);}
 }
 
