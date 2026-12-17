@@ -1,5 +1,5 @@
-import { productAllergenDeclaration } from '@/lib/allergens';
 'use client';
+import { productAllergenDeclaration } from '@/lib/allergens';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import StorefrontImage from '@/components/storefront-image';
