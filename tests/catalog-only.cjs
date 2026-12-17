@@ -33,6 +33,10 @@ assert.ok(legal.includes('PINKROSE_LEGAL_NAME'), 'KVKK page must require the con
 assert.ok(legal.includes('6698 sayılı Kanun’un 9. maddesindeki şartlardan biri'), 'KVKK notice must state the Article 9 transfer condition');
 assert.ok(legal.includes('en geç 30 gün içinde'), 'KVKK notice must state the statutory response deadline');
 assert.ok(legal.includes('Münhasıran otomatik sistemlerle analiz'), 'KVKK notice must list the complete Article 11 rights');
+assert.ok(legal.includes('EU West (İrlanda)'), 'KVKK notice must identify the configured Supabase primary region');
+assert.ok(legal.includes('Vercel’in yayımladığı veri işleme ekinde birincil işleme tesislerinin ABD’de'), 'KVKK notice must describe Vercel processing locations');
+assert.ok(legal.includes('WhatsApp mesajı tek başına Tebliğ’de sayılan resmî başvuru yöntemlerinden biri olarak sunulmamaktadır'), 'KVKK notice must not misrepresent WhatsApp as a formal application method');
+assert.ok(legal.includes('T.C. kimlik numarası'), 'KVKK notice must describe identity data collected for formal applications');
 assert.ok(faq.includes('14 günlük cayma hakkı'), 'FAQ must accurately describe the general withdrawal period');
 assert.match(orderApi, /status:\s*410/, 'website order API must be permanently disabled');
 assert.match(inquiryApi, /status:\s*410/, 'website inquiry API must be permanently disabled');
