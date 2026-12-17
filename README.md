@@ -1,6 +1,6 @@
 # Pink Rose Cafe
 
-Next.js uygulaması; GitHub kaynak deposu, Supabase veri/görsel/yönetici girişi ve Vercel yayını için hazırlanmıştır. Kurabiye dış/iç görünüm kaydırmaları, ürün ve paket fiyatları, kampanyalar, sipariş paneli ve Manisa/İzmir adres bazlı teslimat akışı korunur.
+Next.js tabanlı Pink Rose Cafe ürün kataloğu; GitHub, Supabase ve Vercel üzerinde çalışır. Site yalnızca ürün ve kampanya kataloğudur. Web üzerinden sipariş, etkinlik talep formu, sepet ve ödeme kapalıdır; ürün ve satış görüşmeleri WhatsApp üzerinden yürütülür.
 
 ## Kurulum
 
@@ -56,16 +56,15 @@ Uygulama <code>@supabase/supabase-js</code> ile Supabase'in HTTPS REST API'sini 
 3. <code>/api/health</code> ve vitrin sayfalarını kontrol edin; mümkünse deneme sipariş akışını da doğrulayın.
 4. Geri alma yalnızca uygulama kodunu/dağıtımını geri alır. Supabase verilerini, fiyatları, siparişleri veya Storage dosyalarını otomatik olarak geri almaz. Veritabanı değişiklikleri ayrı bir geri dönüş planı gerektirir.
 
-### Supabase yedekleme — yapılması gereken manuel işlem
+### Supabase yedekleme — yapılandırma bekliyor
 
-Bu Supabase projesi Free planda. Supabase dokümantasyonuna göre günlük otomatik veritabanı yedekleri Pro, Team ve Enterprise planlarında sunulur; Free projeler düzenli dışa aktarma ve site dışı yedek tutmalıdır. **Bu depoda otomatik yedekleme görevi veya doğrulanmış bir geri yükleme kopyası yoktur.**
+Bu Supabase projesi Free plandadır; günlük otomatik yedekleme planı bulunmaz. Depoda `.github/workflows/backup.yml` adlı bir GitHub Actions yedekleme iş akışı vardır; ancak yalnızca manuel `workflow_dispatch` ile başlatılır, zamanlanmış değildir ve gerekli GitHub Secrets/AWS S3 OIDC yapılandırması tamamlanmadan çalışmaz.
 
-Bir yönetici bilgisayarında Supabase CLI kurulu ve <code>SUPABASE_DB_URL</code> güvenli şekilde tanımlı olduktan sonra veritabanı mantıksal yedeği şu şekilde alınabilir:
+Gerekli secrets: `SUPABASE_DB_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `AWS_BACKUP_ROLE_ARN`, `AWS_REGION`, `AWS_S3_BACKUP_BUCKET`. İş akışı PostgreSQL dump ve Storage `product-images` nesnelerini alır, S3 bucket public-access block ve versioning ayarlarını doğrular, sunucu tarafı AES-256 şifreleme ile yükler ve nesne varlığını kontrol eder.
 
-<pre><code>mkdir -p "$HOME/pinkrose-backups"
-supabase db dump --db-url "$SUPABASE_DB_URL" -f "$HOME/pinkrose-backups/pinkrose-$(date +%F).sql"</code></pre>
+**Mevcut durum:** Bu iş akışının gerekli secrets ile başarıyla çalıştırıldığına veya geri yükleme testinin yapıldığına dair doğrulanmış kanıt yoktur. Bu nedenle yedekleme henüz operasyonel kabul edilmemelidir. Secrets/AWS ayarları tamamlandıktan sonra manuel çalıştırma yapılmalı, dump ve Storage nesneleri kontrol edilmeli ve izole bir ortamda geri yükleme testi gerçekleştirilmelidir. Ardından günlük/haftalık zamanlama ve saklama politikası ayrıca kararlaştırılabilir.
 
-Yedek dosyasını Git deposuna veya herkese açık bir yere koymayın; şifreli ve site dışı bir konumda saklayın. Supabase Storage'daki <code>product-images</code> nesneleri veritabanı dökümünün içine girmez; bunları ayrıca dışa aktarıp aynı yedekleme düzenine dahil edin. Düzenli aralıklarla yedekten geri yükleme testi yapın. Yedek alma ve geri yükleme henüz bu işlem sırasında çalıştırılmadı; yalnızca prosedür belgelendi.
+Yedek dosyalarını Git deposuna veya herkese açık bir yere koymayın. Supabase Storage nesneleri veritabanı dump'ına dahil değildir; ayrı yedeklenmelidir.
 
 Kaynaklar: Supabase [Database Backups](https://supabase.com/docs/guides/platform/backups), [CLI db dump](https://supabase.com/docs/reference/cli/supabase-db-dump).
 
