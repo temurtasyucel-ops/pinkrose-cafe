@@ -52,6 +52,7 @@ function Header({ catalog, campaign, language, onLanguage }: { catalog: Catalog;
 function ProductCard({ product, campaign, campaignPrice, campaignSlug, language }: { product: Product; campaign?: boolean; campaignPrice?: number; campaignSlug?: string; language: Language }) {
   const productHref = product.id.startsWith('share-cookie-') ? '/kurabiyeler/kasikta-ask' : product.id.startsWith('cup-cookie-') ? '/kurabiyeler/bir-bardak-ask' : productPath(product);
   const href = campaignSlug ? productHref + '?kampanya=' + encodeURIComponent(campaignSlug) : productHref;
+  const detailHref = campaignSlug ? productPath(product) + '?kampanya=' + encodeURIComponent(campaignSlug) : productPath(product);
   const shownPrice = campaignPrice ?? product.price;
   const priceText = language === 'en' ? new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'TRY' }).format(shownPrice / 100) : money(shownPrice);
   const originalPriceText = language === 'en' ? new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'TRY' }).format(product.price / 100) : money(product.price);
@@ -79,7 +80,7 @@ function ProductCard({ product, campaign, campaignPrice, campaignSlug, language 
           <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-[#5b102d]">{language === 'en' ? 'Allergen information' : 'Alerjen bilgisi'}</summary>
           <p className="pb-2 leading-5">{allergens}</p>
         </details>
-        <Link href={href} className="mt-auto inline-flex min-h-11 items-center pt-1 text-sm font-bold text-[#a80000] underline underline-offset-4" >{language === 'en' ? 'Product details' : 'Ürün detayları'}</Link>
+        <Link href={detailHref} className="mt-auto inline-flex min-h-11 items-center pt-1 text-sm font-bold text-[#a80000] underline underline-offset-4" >{language === 'en' ? 'Product details' : 'Ürün detayları'}</Link>
       </div>
     </article>
   );

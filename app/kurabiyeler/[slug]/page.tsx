@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params, searchParams }: Props) {
   const { slug } = await params;
-  const query = searchParams ? await searchParams : {};
+  const query: { kampanya?: string | string[] } = searchParams ? await searchParams : {};
   const campaignSlug = Array.isArray(query.kampanya) ? query.kampanya[0] : query.kampanya;
   const c = await readCatalog();
   const campaign = campaignSlug === 'vestel' ? c.campaigns.find(value => value.slug === 'vestel' && liveCampaign(value)) : undefined;
