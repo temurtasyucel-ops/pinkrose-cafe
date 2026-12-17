@@ -10,7 +10,7 @@ import { localContent, type Language } from '@/lib/i18n';
 import { productPath, homeSelection } from '@/lib/storefront-pages';
 import { sharingCampaignPrice, vestelCampaignDefaults, validCampaignPricing } from '@/lib/campaign-pricing';
 
-type Mode = 'home' | 'cookies' | 'product' | 'campaign';
+type Mode = 'home' | 'cookies' | 'product' | 'campaign' | 'events';
 type Props = {
   catalog: Catalog;
   mode?: Mode;
@@ -111,9 +111,9 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
   const shareProducts = active.filter(p => p.id.startsWith('share-cookie-'));
   const cupProducts = active.filter(p => p.id.startsWith('cup-cookie-'));
   const variantOnly = active.length > 0 && active.every(p => p.id.startsWith('share-cookie-') || p.id.startsWith('cup-cookie-'));
-  const shownProducts = mode === 'campaign' ? products : mode === 'home' ? [...homeSelection(standardProducts), ...shareProducts.slice(0, 1), ...cupProducts.slice(0, 1)] : mode === 'cookies' && !variantOnly ? [...standardProducts, ...shareProducts.slice(0, 1), ...cupProducts.slice(0, 1)] : active;
-  const title = mode === 'home' ? text('Manisa’dan, sevgiyle hazırlanan el yapımı cookie’ler', 'Handmade cookies, made with love in Manisa') : mode === 'cookies' ? text('El yapımı cookie ve kurabiyeler', 'Handmade cookies') : mode === 'campaign' ? (campaign ? content(campaign, 'title', campaign.title || text('Vestel’e özel lezzetler', 'Special Vestel offers')) : text('Vestel’e özel lezzetler', 'Special Vestel offers')) : product ? content(product, 'name', product.name) : 'Pink Rose Cafe';
-  const description = mode === 'campaign' ? (campaign ? content(campaign, 'text', campaign.text || text('Pink Rose Cafe ürünlerini ve Vestel’e özel fiyatları inceleyin.', 'Explore Pink Rose Cafe products and special Vestel prices.')) : text('Pink Rose Cafe ürünlerini ve Vestel’e özel fiyatları inceleyin.', 'Explore Pink Rose Cafe products and special Vestel prices.')) : text('Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan el yapımı lezzetler.', 'Handmade treats prepared with Callebaut Belgian chocolate and 100% churned butter.');
+  const shownProducts = mode === 'campaign' ? products : mode === 'home' ? [...homeSelection(standardProducts), ...shareProducts.slice(0, 1), ...cupProducts.slice(0, 1)] : mode === 'cookies' && !variantOnly || mode === 'events' ? [...standardProducts, ...shareProducts.slice(0, 1), ...cupProducts.slice(0, 1)] : active;
+  const title = mode === 'home' ? text('Manisa’dan, sevgiyle hazırlanan el yapımı cookie’ler', 'Handmade cookies, made with love in Manisa') : mode === 'cookies' ? text('El yapımı cookie ve kurabiyeler', 'Handmade cookies') : mode === 'events' ? text('Kutlama, ofis ve etkinlikler için cookie', 'Handmade cookies for celebrations, offices and events') : mode === 'campaign' ? (campaign ? content(campaign, 'title', campaign.title || text('Vestel’e özel lezzetler', 'Special Vestel offers')) : text('Vestel’e özel lezzetler', 'Special Vestel offers')) : product ? content(product, 'name', product.name) : 'Pink Rose Cafe';
+  const description = mode === 'campaign' ? (campaign ? content(campaign, 'text', campaign.text || text('Pink Rose Cafe ürünlerini ve Vestel’e özel fiyatları inceleyin.', 'Explore Pink Rose Cafe products and special Vestel prices.')) : text('Pink Rose Cafe ürünlerini ve Vestel’e özel fiyatları inceleyin.', 'Explore Pink Rose Cafe products and special Vestel prices.')) : mode === 'events' ? text('Kurumsal ikram, doğum günü ve etkinlikler için ürün çeşitlerini inceleyin. Toplu adet, güncel fiyat ve teslimat koşullarını WhatsApp üzerinden birebir görüşelim.', 'Explore our products for office catering, birthdays and events. Discuss quantities, current prices and delivery terms directly with us on WhatsApp.') : text('Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan el yapımı lezzetler.', 'Handmade treats prepared with Callebaut Belgian chocolate and 100% churned butter.');
 
   if (mode === 'product' && product) {
     const productHref = productPath(product);
@@ -156,7 +156,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
           <h1 className="mx-auto mt-3 max-w-3xl text-3xl font-black leading-tight sm:text-5xl">{title}</h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[#80556a] sm:text-base">{description}</p>
           {mode !== 'campaign' && <><p className="mt-3 text-sm font-semibold text-[#5b102d]">{text('Callebaut Belçika çikolatası · %100 yayık tereyağı', 'Callebaut Belgian chocolate · 100% churned butter')}</p><p className="mx-auto mt-3 max-w-2xl text-xs leading-5 text-[#80556a]">{text('Bu site ürün tanıtım kataloğudur; web sitesi üzerinden sepet, sipariş veya ödeme işlemi yapılmaz. Ürün ve teslimat koşulları bireysel WhatsApp iletişimiyle görüşülür.', 'This website is a product catalogue only. No basket, online order or payment is available. Product and delivery terms are discussed directly via WhatsApp.')}</p></>}
-          {mode === 'home' && <div className="mt-7"><Link href="/kurabiyeler" className="inline-flex rounded-full bg-[#a80000] px-7 py-3 font-bold text-white">{text('Ürün kataloğunu incele', 'Explore the catalogue')}</Link></div>}
+          {(mode === 'home' || mode === 'events') && <div className="mt-7"><a href={inquiry} target="_blank" rel="noreferrer" className="inline-flex rounded-full bg-[#a80000] px-7 py-3 font-bold text-white">{mode === 'events' ? text('Toplu talepler için WhatsApp’tan bilgi al', 'Ask about group orders on WhatsApp') : text('Ürün kataloğunu incele', 'Explore the catalogue')}</a></div>}
           {mode === 'campaign' && <div className="mt-6 inline-flex rounded-full bg-[#ffd8ea] px-5 py-2 text-sm font-bold text-[#a80000]">{text('Vestel çalışanlarına özel fiyatlar', 'Special prices for Vestel employees')}</div>}
         </section>
         {mode === 'campaign' && (
