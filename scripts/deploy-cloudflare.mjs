@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { rmSync, writeFileSync } from "node:fs";
+import { existsSync, rmSync, writeFileSync } from "node:fs";
 
 const required = [
   "NEXT_PUBLIC_SUPABASE_URL",
@@ -12,12 +12,9 @@ if (missing.length) {
   throw new Error(`Cloudflare deployment is missing required environment variables: ${missing.join(", ")}`);
 }
 
+const dryRun = process.argv.includes("--dry-run");
+const outputDirectory = ".cloudflare/output/v1";
 const secretsFile = ".worker-secrets.json";
-writeFileSync(
-  secretsFile,
-  JSON.stringify({ SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY }),
-  { mode: 0o600 },
-);
 
 function run(command, args) {
   const result = spawnSync(command, args, { stdio: "inherit", env: process.env });
@@ -27,9 +24,17 @@ function run(command, args) {
   }
 }
 
+writeFileSync(
+  secretsFile,
+  JSON.stringify({ SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY }),
+  { mode: 0o600 },
+);
+
 try {
-  run("npm", ["run", "build:vinext"]);
-  run("npx", ["cf", "deploy", "--prebuilt", "--mode", "production", "--secrets-file", secretsFile]);
+  if (!existsSync(outputDirectory)) run("npm", ["run", "build:vinext"]);
+  const args = ["cf", "deploy", "--prebuilt", "--mode", "production", "--secrets-file", secretsFile];
+  if (dryRun) args.push("--dry-run");
+  run("npx", args);
 } finally {
   rmSync(secretsFile, { force: true });
 }
