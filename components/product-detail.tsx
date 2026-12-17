@@ -1,5 +1,5 @@
-import { productAllergenDeclaration } from '@/lib/allergens';
 'use client';
+import { productAllergenDeclaration } from '@/lib/allergens';
 import Link from 'next/link';
 import EarliestDate from './earliest-date';
 import type {Catalog,Product} from '@/lib/types';
