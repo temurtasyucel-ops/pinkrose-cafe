@@ -46,6 +46,10 @@ This is an internal operating checklist, not a legal opinion. It distinguishes i
 
 The Ministry of Trade's current FAQ states that ETBİS registration/reporting does not apply to providers whose contracts are carried out exclusively through individual direct communication tools such as email, telephone, SMS or similar, and that social-media sellers are not required to register. The catalogue-only site and individual WhatsApp sales flow are designed to remain within that model. Reassess immediately if the site begins accepting online orders/payments or otherwise operates as an electronic-commerce environment. This ETBİS point does not remove consumer-law duties that may apply to WhatsApp distance contracts.
 
+## Explicitly outside the current scope
+
+- ESBİS, chamber registration and food-business registration were deliberately excluded from this website task at the owner's request. Their exclusion here is not a finding that the business is legally exempt. Before expanding production, distribution or sales channels, confirm the applicable requirements with Manisa İl/İlçe Tarım ve Orman Müdürlüğü and the relevant tax/commerce authority.
+
 ## Official references
 
 - Ministry of Trade — Distance contracts: https://tuketici.ticaret.gov.tr/yayinlar/tuketici-bilgi-rehberi/mesafeli-sozlesmeler-hakkinda-bilgilendirme
