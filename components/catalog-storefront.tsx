@@ -33,7 +33,7 @@ function Header({ catalog, campaign, language, onLanguage }: { catalog: Catalog;
     <header className="sticky top-0 z-30 border-b border-[#f0cbdc] bg-[#fff9fc] px-3 py-2.5 sm:px-4 sm:py-3">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2">
         <Link href="/" aria-label="Pink Rose Cafe ana sayfa" className="leading-tight">
-          <span className="block text-lg font-black tracking-tight text-[#5b102d] sm:text-xl">PINK ROSE <span className="text-[#a80000]">CAFE</span></span>
+          <span className="block text-base font-black tracking-tight text-[#5b102d] min-[360px]:text-lg sm:text-xl">PINK ROSE <span className="text-[#a80000]">CAFE</span></span>
           <span className="block text-[8px] text-[#9b647b] sm:text-[9px]">El yapımı cookie & kurabiye</span>
         </Link>
         <nav className="flex items-center gap-1.5 text-[11px] font-semibold text-[#5b102d] sm:gap-5 sm:text-sm">
@@ -41,7 +41,7 @@ function Header({ catalog, campaign, language, onLanguage }: { catalog: Catalog;
           <Link className="hidden md:inline" href="/kutlama-etkinlik">{language === 'en' ? 'Events' : 'Etkinlik'}</Link>
           <a className="hidden sm:inline" href="https://www.instagram.com/pinkrosecafe.tr/" target="_blank" rel="noreferrer">Instagram</a>
           <div role="group" className="flex items-center gap-2" aria-label={language === 'en' ? 'Language' : 'Dil'}><button type="button" onClick={() => onLanguage('tr')} aria-pressed={language === 'tr'} className="grid min-h-11 min-w-9 place-items-center rounded px-1 py-1 text-xs font-bold">TR</button><button type="button" onClick={() => onLanguage('en')} aria-pressed={language === 'en'} className="grid min-h-11 min-w-9 place-items-center rounded px-1 py-1 text-xs font-bold">EN</button></div>
-          <a href={whatsappLink(phone, language === 'en' ? 'Hello, I would like information about Pink Rose Cafe products.' : 'Merhaba, Pink Rose Cafe ürünleri hakkında bilgi almak istiyorum.')} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-[#a80000] px-2.5 py-2 text-[10px] text-white sm:px-4 sm:text-sm">WhatsApp</a>
+          <a href={whatsappLink(phone, language === 'en' ? 'Hello, I would like information about Pink Rose Cafe products.' : 'Merhaba, Pink Rose Cafe ürünleri hakkında bilgi almak istiyorum.')} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-[#a80000] px-2 py-2 text-xs text-white sm:px-4 sm:text-sm">WhatsApp</a>
         </nav>
       </div>
       {campaign && <div className="mx-auto mt-2 max-w-6xl text-center text-xs font-semibold text-[#a80000]">Vestel’e özel ürün kataloğu</div>}
