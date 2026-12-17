@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   vinext-compatibility:
@@ -25,9 +25,41 @@ jobs:
         run: npm ci
       - name: Check vinext compatibility
         run: npx --yes vinext check
-      - name: Initialize Cloudflare Workers adapter (CI only)
+      - name: Initialize Cloudflare Workers adapter
         run: npx --yes vinext init --platform=cloudflare --cdn-cache=none --data-cache=none --image-optimization=none --no-prerender
+      - name: Set supported Node engine and generated types
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          pkg.engines = { ...pkg.engines, node: '>=22.23.0' };
+          fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+          const ts = JSON.parse(fs.readFileSync('tsconfig.json', 'utf8'));
+          ts.include ??= [];
+          if (!ts.include.includes('.cloudflare/types/**/*.ts')) ts.include.push('.cloudflare/types/**/*.ts');
+          fs.writeFileSync('tsconfig.json', JSON.stringify(ts, null, 2) + '\n');
+          fs.writeFileSync('.node-version', '22.23.0\n');
+          NODE
+          npm install --package-lock-only --ignore-scripts
+      - name: Show generated Cloudflare configuration
+        run: |
+          echo '--- vite.config.ts ---'
+          cat vite.config.ts
+          echo '--- cloudflare.config.ts ---'
+          cat cloudflare.config.ts
       - name: Build with vinext
         run: npm run build:vinext
       - name: Run project regression tests
         run: npm test
+      - name: Commit migration setup
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json vite.config.ts cloudflare.config.ts tsconfig.json .gitignore .node-version
+          if git diff --cached --quiet; then
+            echo "No generated migration changes to commit."
+          else
+            git commit -m "build: configure Cloudflare Workers with vinext [skip ci]"
+            git push origin HEAD:refs/heads/migration/cloudflare-workers
+          fi
