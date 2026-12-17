@@ -10,7 +10,7 @@ export default function Login(){
     const form=new FormData(event.currentTarget);
     try{
       const response=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:form.get('email'),password:form.get('password')})});
-      const data=await response.json().catch(()=>({error:'Giriş tamamlanamadı. Lütfen tekrar deneyin.'}));
+      const data=await response.json().catch(()=>({error:'Giriş tamamlanamadı. Lütfen tekrar deneyin.'})) as {error?:string};
       if(!response.ok)throw Error(data.error || 'Giriş yapılamadı.');
       window.location.assign('/panel');
     }catch(e){setError((e as Error).message);setBusy(false);}
