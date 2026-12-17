@@ -25,7 +25,7 @@ The public endpoints `POST /api/orders`, `POST /api/inquiries` and the legacy st
 
 The Supabase project uses the `public.records` table for catalogue, campaign and settings data, with separate tables for historical orders, admin users and rate limits. Row-level security is enabled; public client policies are intentionally absent. Server-side data access uses the Supabase secret/service-role key. Never expose that key through a `NEXT_PUBLIC_*` variable or commit it to Git.
 
-The current Supabase project is on the Free plan. Confirm the correct project and environment before running any database migration or destructive operation.
+The current Supabase project is on the Free plan. Confirm the correct project and environment before running any database migration or destructive operation. Set PINKROSE_LEGAL_NAME in Vercel Production to the exact natural-person name shown on the tax-exemption certificate; it is rendered on the public KVKK notice. Do not set or publish the residential address in this variable.
 
 ## Local development
 
