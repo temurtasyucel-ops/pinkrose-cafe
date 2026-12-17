@@ -5,7 +5,7 @@ export type ShopInsight={event:InsightEvent;productId?:string;quantity:number;da
 export type ShopReview={id:string;orderId:string;name:string;text:string;rating:number;published:boolean;consent:boolean;created:string};
 export type PublicReview=Pick<ShopReview,'id'|'name'|'text'|'rating'>;
 export type GroupInquiry={id:string;customer:string;phone:string;occasion:string;quantity:number;date:string;note:string;status:'Yeni'|'Görüşülüyor'|'Tamamlandı';created:string};
-export function publicReview(r:ShopReview,deliveredOrderIds:ReadonlySet<string>):PublicReview|null{
+export function publicReview(r:ShopReview,deliveredOrderIds:ReadonlySet<string>=new Set()):PublicReview|null{
  const validOrderId=typeof r.orderId==='string'&&deliveredOrderIds.has(r.orderId);
  const validRating=Number.isInteger(r.rating)&&r.rating>=1&&r.rating<=5;
  const validText=typeof r.text==='string'&&r.text.trim().length>=3&&r.text.length<=2000;
