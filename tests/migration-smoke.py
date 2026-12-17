@@ -117,7 +117,7 @@ try:
  assert home.count(b'<article class="overflow-hidden rounded-2xl border')==5
  menu=call('/kurabiyeler')[1]
  assert menu.count(b'<article class="overflow-hidden rounded-2xl border')==11
- assert b'Kaşıkta Aşk' in menu and b'Bir Bardak Aşk' in menu
+ assert 'Kaşıkta Aşk'.encode() in menu and 'Bir Bardak Aşk'.encode() in menu
  sharing=call('/kurabiyeler/kasikta-ask')[1]
  assert sharing.count(b'<article class="overflow-hidden rounded-2xl border')==6
  assert 'Kaşıkta Aşk'.encode() in sharing and '480–600 g'.encode() in sharing and '1.000–1.200 g'.encode() in sharing
