@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript');
 const cache=new Map();
-function load(file){file=path.resolve(__dirname,'..',file);if(cache.has(file))return cache.get(file).exports;const module={exports:{}};cache.set(file,module);const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;const localRequire=name=>name.startsWith('.')?load(path.relative(path.resolve(__dirname,'..'),path.resolve(path.dirname(file),name.endsWith('.ts')?name:name+'.ts'))):require(name);vm.runInThisContext('(function(require,module,exports){'+code+'\n})',{filename:file})(localRequire,module,module.exports);return module.exports;}
+function load(file){file=path.resolve(__dirname,'..',file);if(cache.has(file))return cache.get(file).exports;const module={exports:{}};cache.set(file,module);const code=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;const localRequire=name=>name.startsWith('.')?load(path.relative(path.resolve(__dirname,'..'),path.resolve(path.dirname(file),name.endsWith('.ts')?name:name+'.ts'))):require(name);vm.runInThisContext('(function(require,module,exports){'+code+'
+})',{filename:file})(localRequire,module,module.exports);return module.exports;}
 const {boxSelection,cleanGift,productAvailable,validLastOrderDate}=load('lib/shop-experience.ts');
 const {orderSummary,customerOrderMessage}=load('lib/types.ts');
 const {publicReview,insightSummary}=load('lib/shop-insights.ts');
@@ -22,7 +23,9 @@ const gift=cleanGift({recipient:' İpek Ş. ',phone:'0506 058 47 05',message:' �
 const order={gift,number:'PR-TEST',customer:'Yücel',phone:'05060584705',type:'Gel-al',items:[],subtotal:30000,discount:0,deliveryFee:0,total:30000,status:'Onay bekliyor',demo:false};
 assert.ok(orderSummary(order).includes('Alıcı: İpek Ş.'));assert.ok(customerOrderMessage({...order,language:'en'}).includes('Gift note: İyi ki doğdun!'));
 assert.equal(publicReview({published:true,consent:false}),null);
-assert.equal(publicReview({id:'r1',name:'İpek Ş.',text:'Harika!',rating:5,published:true,consent:true,orderId:'secret'}),null);\nassert.equal(publicReview({id:'r1',name:'İpek Ş.',text:'Harika!',rating:5,published:true,consent:true,orderId:'secret'},new Set(['other-order'])),null);\nassert.deepEqual(publicReview({id:'r1',name:'İpek Ş.',text:'Harika!',rating:5,published:true,consent:true,orderId:'secret',phone:'secret'},new Set(['secret'])),{id:'r1',name:'İpek Ş.',text:'Harika!',rating:5});
+assert.equal(publicReview({id:'r1',name:'İpek Ş.',text:'Harika!',rating:5,published:true,consent:true,orderId:'secret'}),null);
+assert.equal(publicReview({id:'r1',name:'İpek Ş.',text:'Harika!',rating:5,published:true,consent:true,orderId:'secret'},new Set(['other-order'])),null);
+assert.deepEqual(publicReview({id:'r1',name:'İpek Ş.',text:'Harika!',rating:5,published:true,consent:true,orderId:'secret',phone:'secret'},new Set(['secret'])),{id:'r1',name:'İpek Ş.',text:'Harika!',rating:5});
 const stats=insightSummary([{event:'product_view',productId:'cookie-1',quantity:1},{event:'cart_add',productId:'cookie-1',quantity:4},{event:'box_complete',quantity:4}]);
 assert.equal(stats.counts.cart_add,1);assert.equal(stats.products['cookie-1'].quantity,4);assert.equal(stats.counts.box_complete,1);
 console.log('PASS: mixed/cheaper box prices, changed thresholds, unavailable/non-box items, Istanbul date cutoff, optional gift and full summaries, review privacy and action-vs-quantity measurement.');
