@@ -5,7 +5,7 @@ import { FlavourNotes, ProductLabels } from '@/components/shop-experience';
 import type { Campaign, Catalog, Product } from '@/lib/types';
 import { money } from '@/lib/types';
 import { productPath } from '@/lib/storefront-pages';
-import { sharingCampaignPrice, vestelCampaignDefaults } from '@/lib/campaign-pricing';
+import { sharingCampaignPrice, vestelCampaignDefaults, validCampaignPricing } from '@/lib/campaign-pricing';
 
 type Mode = 'home' | 'cookies' | 'product' | 'campaign';
 type Props = {
@@ -89,7 +89,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
   const products = (campaignProducts || active).filter(p => p.active);
   const phone = catalog.settings.whatsapp || '905075738349';
   const inquiry = whatsappLink(phone, product ? 'Merhaba, ' + product.name + ' ürününün içeriği ve güncel durumu hakkında bilgi almak istiyorum.' : 'Merhaba, Pink Rose Cafe ürünleri hakkında bilgi almak istiyorum.');
-  const config = campaign?.pricing || vestelCampaignDefaults;
+  const config = campaign?.pricing && validCampaignPricing(campaign.pricing) ? campaign.pricing : vestelCampaignDefaults;
   const shownProducts = mode === 'campaign' ? products : active;
   const title = mode === 'home' ? 'Manisa’dan, sevgiyle hazırlanan el yapımı cookie’ler' : mode === 'cookies' ? 'El yapımı cookie ve kurabiyeler' : mode === 'campaign' ? (campaign?.title || 'Vestel’e özel lezzetler') : product?.name || 'Pink Rose Cafe';
   const description = mode === 'campaign' ? (campaign?.text || 'Pink Rose Cafe ürünlerini ve Vestel’e özel fiyatları inceleyin.') : 'Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan el yapımı lezzetler.';
