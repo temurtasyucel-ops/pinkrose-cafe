@@ -1,0 +1,20 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const read = path => fs.readFileSync(require('node:path').join(__dirname, '..', path), 'utf8');
+
+const home = read('app/page.tsx');
+const listing = read('app/kurabiyeler/page.tsx');
+const product = read('app/kurabiyeler/[slug]/page.tsx');
+const campaign = read('app/kampanya/[slug]/page.tsx');
+const storefront = read('components/catalog-storefront.tsx');
+const orderApi = read('app/api/orders/route.ts');
+const boxRoute = read('app/kutunu-olustur/page.tsx');
+
+for (const [name, source] of [['home', home], ['listing', listing], ['product', product], ['campaign', campaign]]) {
+  assert.match(source, /CatalogStorefront/, name + ' must use the read-only catalogue');
+  assert.doesNotMatch(source, /<Storefront\b|CampaignStorefront|SharingCookieBuilder|CupCookieBuilder/, name + ' must not mount ordering UI');
+}
+assert.doesNotMatch(storefront, /add to basket|Add to basket|Sepete ekle|Siparişi tamamla|Sipariş talebini oluştur|<form\b|/api/orders/, 'catalog UI must not expose checkout or order submission');
+assert.match(orderApi, /status:\s*410/, 'website order API must be permanently disabled');
+assert.match(boxRoute, /redirect\('\/kurabiyeler'\)/, 'online box builder route must redirect to catalogue');
+console.log('PASS: storefront routes are read-only, legacy box builder redirects, and website order API returns 410.');
