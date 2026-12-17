@@ -30,7 +30,7 @@ This is an internal operating checklist, not a legal opinion. It distinguishes i
 
 ## KVKK, cookies and international processing
 
-- The public KVKK notice must identify the actual natural-person data controller by the exact name required for the business. The current generic “tax-exemption certificate holder” description is not a substitute for that identity.
+- The public KVKK notice must identify the actual natural-person data controller by the exact name required for the business. Set Vercel Production environment variable PINKROSE_LEGAL_NAME to the exact name shown on the exemption certificate; the public KVKK page renders it. The current generic “tax-exemption certificate holder” description is not a substitute for that identity.
 - Confirm the data categories, retention periods, access controls and data processor terms for Supabase, Vercel and WhatsApp/Meta.
 - Supabase is hosted in the EU region; Vercel and WhatsApp/Meta may also involve processing or access outside Türkiye. Verify the applicable KVKK Article 9 transfer mechanism and any required standard-contract notification before relying on the current provider stack.
 - The active catalogue code uses local browser storage for the language preference and necessary admin-session cookies; no analytics or advertising pixel was identified in the public catalogue source. If non-essential analytics or marketing tags are added later, implement prior opt-in consent and update the cookie notice before enabling them.
