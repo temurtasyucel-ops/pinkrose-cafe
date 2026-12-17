@@ -7,7 +7,7 @@ import { FlavourNotes, ProductLabels } from '@/components/shop-experience';
 import type { Campaign, Catalog, Product } from '@/lib/types';
 import { money } from '@/lib/types';
 import { localContent, type Language } from '@/lib/i18n';
-import { productPath } from '@/lib/storefront-pages';
+import { productPath, homeSelection } from '@/lib/storefront-pages';
 import { sharingCampaignPrice, vestelCampaignDefaults, validCampaignPricing } from '@/lib/campaign-pricing';
 
 type Mode = 'home' | 'cookies' | 'product' | 'campaign';
@@ -52,7 +52,7 @@ function ProductCard({ product, campaign, campaignPrice, language }: { product: 
   const shownPrice = campaignPrice ?? product.price;
   const priceText = language === 'en' ? new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'TRY' }).format(shownPrice / 100) : money(shownPrice);
   const originalPriceText = language === 'en' ? new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'TRY' }).format(product.price / 100) : money(product.price);
-  const name = localContent(product, 'name', product.name, language);
+  const name = product.id.startsWith('share-cookie-') ? 'Kaşıkta Aşk' : product.id.startsWith('cup-cookie-') ? 'Bir Bardak Aşk' : localContent(product, 'name', product.name, language);
   const category = localContent(product, 'category', product.category, language);
   const description = localContent(product, 'description', product.description, language);
   return (
@@ -107,7 +107,11 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
   const phone = catalog.settings.whatsapp || '905075738349';
   const inquiry = whatsappLink(phone, product ? (language === 'en' ? 'Hello, I would like information about the ingredients and current availability of ' + product.name + '.' : 'Merhaba, ' + product.name + ' ürününün içeriği ve güncel durumu hakkında bilgi almak istiyorum.') : (language === 'en' ? 'Hello, I would like information about Pink Rose Cafe products.' : 'Merhaba, Pink Rose Cafe ürünleri hakkında bilgi almak istiyorum.'));
   const config = campaign?.pricing && validCampaignPricing(campaign.pricing) ? campaign.pricing : vestelCampaignDefaults;
-  const shownProducts = mode === 'campaign' ? products : active;
+  const standardProducts = active.filter(p => !p.id.startsWith('share-cookie-') && !p.id.startsWith('cup-cookie-'));
+  const shareProducts = active.filter(p => p.id.startsWith('share-cookie-'));
+  const cupProducts = active.filter(p => p.id.startsWith('cup-cookie-'));
+  const variantOnly = active.length > 0 && active.every(p => p.id.startsWith('share-cookie-') || p.id.startsWith('cup-cookie-'));
+  const shownProducts = mode === 'campaign' ? products : mode === 'home' ? [...homeSelection(standardProducts), ...shareProducts.slice(0, 1), ...cupProducts.slice(0, 1)] : mode === 'cookies' && !variantOnly ? [...standardProducts, ...shareProducts.slice(0, 1), ...cupProducts.slice(0, 1)] : active;
   const title = mode === 'home' ? text('Manisa’dan, sevgiyle hazırlanan el yapımı cookie’ler', 'Handmade cookies, made with love in Manisa') : mode === 'cookies' ? text('El yapımı cookie ve kurabiyeler', 'Handmade cookies') : mode === 'campaign' ? (campaign ? content(campaign, 'title', campaign.title || text('Vestel’e özel lezzetler', 'Special Vestel offers')) : text('Vestel’e özel lezzetler', 'Special Vestel offers')) : product ? content(product, 'name', product.name) : 'Pink Rose Cafe';
   const description = mode === 'campaign' ? (campaign ? content(campaign, 'text', campaign.text || text('Pink Rose Cafe ürünlerini ve Vestel’e özel fiyatları inceleyin.', 'Explore Pink Rose Cafe products and special Vestel prices.')) : text('Pink Rose Cafe ürünlerini ve Vestel’e özel fiyatları inceleyin.', 'Explore Pink Rose Cafe products and special Vestel prices.')) : text('Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan el yapımı lezzetler.', 'Handmade treats prepared with Callebaut Belgian chocolate and 100% churned butter.');
 
