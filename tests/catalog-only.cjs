@@ -35,7 +35,7 @@ assert.ok(legal.includes('6698 sayılı Kanun’un 9. maddesinde öngörülen ye
 assert.ok(legal.includes('en geç 30 gün içinde'), 'KVKK notice must state the statutory response deadline');
 assert.ok(legal.includes('Münhasıran otomatik sistemlerle analiz'), 'KVKK notice must list the complete Article 11 rights');
 assert.ok(legal.includes('EU West (İrlanda)'), 'KVKK notice must identify the configured Supabase primary region');
-assert.ok(legal.includes('Vercel’in yayımladığı veri işleme ekinde birincil işleme tesislerinin ABD’de'), 'KVKK notice must describe Vercel processing locations');
+assert.ok(legal.includes('Cloudflare Workers üzerinde barındırılır; Cloudflare site trafiğini ve hizmetin işletilmesi için gerekli teknik güvenlik kayıtlarını işleyebilir'), 'KVKK notice must describe Cloudflare hosting and technical processing');
 assert.ok(legal.includes('WhatsApp mesajı tek başına Tebliğ’de sayılan resmî başvuru yöntemlerinden biri olarak sunulmamaktadır'), 'KVKK notice must not misrepresent WhatsApp as a formal application method');
 assert.ok(legal.includes('T.C. kimlik numarası'), 'KVKK notice must describe identity data collected for formal applications');
 assert.ok(contact.includes('tebligata esas posta adresini ve başvuru usulünü WhatsApp üzerinden talep edebilirsiniz'), 'contact page must explain how to obtain the formal KVKK postal application route');
