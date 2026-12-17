@@ -37,8 +37,8 @@ function Header({ catalog, campaign, language, onLanguage }: { catalog: Catalog;
         </Link>
         <nav className="flex items-center gap-3 text-xs font-semibold text-[#5b102d] sm:gap-5 sm:text-sm">
           <Link href="/kurabiyeler">{language === 'en' ? 'Products' : 'Ürünler'}</Link>
-          <Link href="/kutlama-etkinlik">{language === 'en' ? 'Events' : 'Etkinlik'}</Link>
-          <a href="https://www.instagram.com/pinkrosecafe.tr/" target="_blank" rel="noreferrer">Instagram</a>
+          <Link className="hidden md:inline" href="/kutlama-etkinlik">{language === 'en' ? 'Events' : 'Etkinlik'}</Link>
+          <a className="hidden sm:inline" href="https://www.instagram.com/pinkrosecafe.tr/" target="_blank" rel="noreferrer">Instagram</a>
           <div className="flex items-center gap-1" aria-label={language === 'en' ? 'Language' : 'Dil'}><button type="button" onClick={() => onLanguage('tr')} aria-pressed={language === 'tr'} className="rounded px-1.5 py-1 text-[11px] font-bold">TR</button><button type="button" onClick={() => onLanguage('en')} aria-pressed={language === 'en'} className="rounded px-1.5 py-1 text-[11px] font-bold">EN</button></div>
           <a href={whatsappLink(phone, language === 'en' ? 'Hello, I would like information about Pink Rose Cafe products.' : 'Merhaba, Pink Rose Cafe ürünleri hakkında bilgi almak istiyorum.')} target="_blank" rel="noreferrer" className="rounded-full bg-[#a80000] px-3 py-2 text-white sm:px-4">WhatsApp</a>
         </nav>
