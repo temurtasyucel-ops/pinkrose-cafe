@@ -10,7 +10,6 @@ export const metadata: Metadata = buildPageMetadata({ title, description, path: 
 export const dynamic = 'force-dynamic';
 
 export default async function Page() {
-  let source;
-  try { source = await catalog(); } catch { source = seed; }
+  const source = await catalog().catch(() => seed);
   return <CatalogStorefront catalog={source} mode="events"/>;
 }
