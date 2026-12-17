@@ -17,7 +17,9 @@ type Props = {
 };
 
 const whatsappLink = (phone: string, message: string) => {
-  const digits = phone.replace(/\\D/g, '');
+  let digits = phone.replace(/\\D/g, '');
+  if (digits.length === 11 && digits.startsWith('0')) digits = '90' + digits.slice(1);
+  if (digits.length === 10 && digits.startsWith('5')) digits = '90' + digits;
   return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(message);
 };
 
@@ -88,7 +90,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
   const phone = catalog.settings.whatsapp || '905075738349';
   const inquiry = whatsappLink(phone, product ? 'Merhaba, ' + product.name + ' ürününün içeriği ve güncel durumu hakkında bilgi almak istiyorum.' : 'Merhaba, Pink Rose Cafe ürünleri hakkında bilgi almak istiyorum.');
   const config = campaign?.pricing || vestelCampaignDefaults;
-  const shownProducts = mode === 'campaign' ? products : active.filter(p => !p.id.startsWith('share-cookie-') && !p.id.startsWith('cup-cookie-'));
+  const shownProducts = mode === 'campaign' ? products : active;
   const title = mode === 'home' ? 'Manisa’dan, sevgiyle hazırlanan el yapımı cookie’ler' : mode === 'cookies' ? 'El yapımı cookie ve kurabiyeler' : mode === 'campaign' ? (campaign?.title || 'Vestel’e özel lezzetler') : product?.name || 'Pink Rose Cafe';
   const description = mode === 'campaign' ? (campaign?.text || 'Pink Rose Cafe ürünlerini ve Vestel’e özel fiyatları inceleyin.') : 'Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan el yapımı lezzetler.';
 
@@ -132,7 +134,8 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
           <p className="text-xs font-bold tracking-[.2em] text-[#a80000]">{mode === 'campaign' ? 'VESTEL’E ÖZEL KATALOG' : 'MANİSA’DAN, SEVGİYLE'}</p>
           <h1 className="mx-auto mt-3 max-w-3xl text-3xl font-black leading-tight sm:text-5xl">{title}</h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[#80556a] sm:text-base">{description}</p>
-          {mode !== 'campaign' && <p className="mt-3 text-sm font-semibold text-[#5b102d]">Callebaut Belçika çikolatası · %100 yayık tereyağı</p>}
+          {mode !== 'campaign' && <p className="mt-3 text-sm font-semibold text-[#5b102d]">Callebaut Belçika çikolatası · %100 yayık tereyağı</p>
+          <p className="mx-auto mt-3 max-w-2xl text-xs leading-5 text-[#80556a]">Bu site ürün tanıtım kataloğudur; web sitesi üzerinden sepet, sipariş veya ödeme işlemi yapılmaz. Ürün ve teslimat koşulları bireysel WhatsApp iletişimiyle görüşülür.</p>}
           {mode === 'home' && <div className="mt-7"><Link href="/kurabiyeler" className="inline-flex rounded-full bg-[#a80000] px-7 py-3 font-bold text-white">Ürün kataloğunu incele</Link></div>}
           {mode === 'campaign' && <div className="mt-6 inline-flex rounded-full bg-[#ffd8ea] px-5 py-2 text-sm font-bold text-[#a80000]">Vestel çalışanlarına özel fiyatlar</div>}
         </section>
