@@ -6,7 +6,7 @@ import "./mobile-storefront.css";
 
 const siteTitle = "Pink Rose Cafe | Manisa El Yapımı Cookie ve Kurabiye";
 const siteDescription =
-  "Manisa'da Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan el yapımı cookie ve kurabiyeler. Gel-al ücretsiz, Manisa ve İzmir'e ücretli teslimat.";
+  "Manisa'da Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan el yapımı cookie ve kurabiyeler. Ürün kataloğunu inceleyin; ürün ve teslimat bilgileri için WhatsApp üzerinden iletişim kurun.";
 
 export const viewport: Viewport = {
   themeColor: "#fffafc",
@@ -60,7 +60,7 @@ const siteGraphSchema = {
       },
       image: `${SITE_URL}${DEFAULT_SOCIAL_IMAGE}`,
       description: siteDescription,
-      telephone: "+905060584705",
+      telephone: "+905075738349",
       priceRange: "₺₺",
       servesCuisine: ["Cookie", "Kurabiye"],
       hasMenu: `${SITE_URL}/kurabiyeler`,
@@ -77,7 +77,7 @@ const siteGraphSchema = {
       sameAs: ["https://www.instagram.com/pinkrosecafe.tr/"],
       contactPoint: {
         "@type": "ContactPoint",
-        telephone: "+905060584705",
+        telephone: "+905075738349",
         contactType: "customer service",
         areaServed: ["Manisa", "İzmir"],
         availableLanguage: ["Turkish", "English"],
