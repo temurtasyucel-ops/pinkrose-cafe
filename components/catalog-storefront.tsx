@@ -57,6 +57,7 @@ function ProductCard({ product, campaign, campaignPrice, language }: { product: 
   const name = campaign ? localContent(product, 'name', product.name, language) : product.id.startsWith('share-cookie-') ? 'Kaşıkta Aşk' : product.id.startsWith('cup-cookie-') ? 'Bir Bardak Aşk' : localContent(product, 'name', product.name, language);
   const category = localContent(product, 'category', product.category, language);
   const description = localContent(product, 'description', product.description, language);
+  const allergens = localContent(product, 'allergens', productAllergenDeclaration(product.id, language) || (language === 'en' ? 'Ask us for allergen information.' : 'Alerjen bilgisi için WhatsApp üzerinden bilgi alınız.'), language);
   return (
     <article className="overflow-hidden rounded-2xl border border-[#edc7d9] bg-white shadow-sm">
       <Link href={href} className="block">
@@ -73,6 +74,10 @@ function ProductCard({ product, campaign, campaignPrice, language }: { product: 
           {campaign && shownPrice < product.price && <del className="text-xs text-[#9b647b]">{originalPriceText}</del>}
         </div>
         {product.weight && <p className="text-xs text-[#80556a]">{product.weight}{product.calories ? ' · ' + product.calories + ' kcal' : ''}</p>}
+        <details className="rounded-lg bg-[#fff7fa] px-3 py-2 text-xs text-[#80556a]">
+          <summary className="cursor-pointer font-semibold text-[#5b102d]">{language === 'en' ? 'Allergen information' : 'Alerjen bilgisi'}</summary>
+          <p className="mt-2 leading-5">{allergens}</p>
+        </details>
         <Link href={href} className="inline-flex pt-1 text-sm font-bold text-[#a80000] underline underline-offset-4" >{language === 'en' ? 'Product details' : 'Ürün detayları'}</Link>
       </div>
     </article>
