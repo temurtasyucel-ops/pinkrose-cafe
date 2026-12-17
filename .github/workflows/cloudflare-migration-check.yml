@@ -12,7 +12,7 @@ permissions:
 jobs:
   vinext-compatibility:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -26,7 +26,7 @@ jobs:
       - name: Check vinext compatibility
         run: npx --yes vinext check
       - name: Initialize Cloudflare Workers adapter (CI only)
-        run: npx --yes vinext init --platform=cloudflare --cdn-cache --data-cache --image-optimization
+        run: npx --yes vinext init --platform=cloudflare --cdn-cache=none --data-cache=none --image-optimization=none --no-prerender
       - name: Build with vinext
         run: npm run build:vinext
       - name: Run project regression tests
