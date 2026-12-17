@@ -52,7 +52,7 @@ function ProductCard({ product, campaign, campaignPrice, language }: { product: 
   const shownPrice = campaignPrice ?? product.price;
   const priceText = language === 'en' ? new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'TRY' }).format(shownPrice / 100) : money(shownPrice);
   const originalPriceText = language === 'en' ? new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'TRY' }).format(product.price / 100) : money(product.price);
-  const name = product.id.startsWith('share-cookie-') ? 'Kaşıkta Aşk' : product.id.startsWith('cup-cookie-') ? 'Bir Bardak Aşk' : localContent(product, 'name', product.name, language);
+  const name = campaign ? localContent(product, 'name', product.name, language) : product.id.startsWith('share-cookie-') ? 'Kaşıkta Aşk' : product.id.startsWith('cup-cookie-') ? 'Bir Bardak Aşk' : localContent(product, 'name', product.name, language);
   const category = localContent(product, 'category', product.category, language);
   const description = localContent(product, 'description', product.description, language);
   return (
@@ -176,7 +176,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
             {shownProducts.map(p => {
               const isShare = p.id.startsWith('share-cookie-') || p.id.startsWith('cup-cookie-');
               const price = mode === 'campaign' ? (isShare ? sharingCampaignPrice(p) : config.singleItemPrice) : p.price;
-              return <ProductCard key={p.id} product={p} campaign={mode === 'campaign'} campaignPrice={price} language={language}/>;
+              return <ProductCard key={p.id} product={p} campaign={mode === 'campaign' || variantOnly} campaignPrice={price} language={language}/>;
             })}
           </div>
           {mode !== 'campaign' && <div className="mt-10 rounded-2xl bg-[#fff2f7] p-5 text-center"><h2 className="text-xl font-bold">{text('Ürünler hakkında bilgi', 'Product information')}</h2><p className="mt-2 text-sm text-[#80556a]">{text('Ürün içeriği, stok durumu, hazırlık süresi ve teslimat koşulları için WhatsApp üzerinden birebir iletişim kurabilirsiniz.', 'Contact us directly via WhatsApp for ingredients, availability, preparation time and delivery terms.')}</p><a href={inquiry} target="_blank" rel="noreferrer" className="mt-4 inline-flex rounded-full bg-[#a80000] px-6 py-3 font-bold text-white">{text('WhatsApp’tan bilgi al', 'Ask on WhatsApp')}</a></div>}
