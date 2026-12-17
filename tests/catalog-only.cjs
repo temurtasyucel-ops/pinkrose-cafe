@@ -14,7 +14,7 @@ for (const [name, source] of [['home', home], ['listing', listing], ['product', 
   assert.match(source, /CatalogStorefront/, name + ' must use the read-only catalogue');
   assert.doesNotMatch(source, /<Storefront\b|CampaignStorefront|SharingCookieBuilder|CupCookieBuilder/, name + ' must not mount ordering UI');
 }
-assert.doesNotMatch(storefront, /add to basket|Add to basket|Sepete ekle|Siparişi tamamla|Sipariş talebini oluştur|<form\b|\/api\/orders, 'catalog UI must not expose checkout or order submission');
+assert.doesNotMatch(storefront, /add to basket|Add to basket|Sepete ekle|Siparişi tamamla|Sipariş talebini oluştur|<form\b|\/api\/orders/, 'catalog UI must not expose checkout or order submission');
 assert.match(orderApi, /status:\s*410/, 'website order API must be permanently disabled');
 assert.match(boxRoute, /redirect\('\/kurabiyeler'\)/, 'online box builder route must redirect to catalogue');
 console.log('PASS: storefront routes are read-only, legacy box builder redirects, and website order API returns 410.');
