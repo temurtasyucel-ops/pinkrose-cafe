@@ -272,3 +272,48 @@
 @media(max-width:900px){.campaign-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}}
 @media(max-width:560px){.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;}.campaign-product-grid{grid-template-columns:minmax(0,1fr);gap:16px;}.campaign-product-grid>.campaign-quick-card{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:10px;padding:10px;}.campaign-product-grid .campaign-quick-info{padding:2px 0;}.campaign-product-grid .campaign-quick-info .product-bottom{align-items:flex-start;}.campaign-product-grid .campaign-quick-info label{font-size:12px;}}
 @media(max-width:380px){.product-grid{grid-template-columns:minmax(0,1fr);}.campaign-product-grid>.campaign-quick-card{grid-template-columns:minmax(0,1fr);}.campaign-product-grid .campaign-quick-info{padding:8px 2px 2px;}}
+
+/* Product cards answer hover and keyboard focus without moving on touch screens. */
+.catalog-product-card,
+.catalog-product-photo {
+  transition: transform 180ms ease, border-color 180ms ease;
+}
+.catalog-product-photo {
+  transition-duration: 600ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .catalog-product-card:hover {
+    transform: translateY(-2px);
+    border-color: #d9a9bf;
+  }
+  .catalog-product-photo-link:hover .catalog-product-photo {
+    transform: scale(1.02);
+  }
+  .catalog-product-card:hover .catalog-product-title {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+.catalog-product-card:focus-within {
+  transform: translateY(-2px);
+  border-color: #d9a9bf;
+}
+.catalog-product-card:focus-within .catalog-product-photo {
+  transform: scale(1.02);
+}
+.catalog-product-card:focus-within .catalog-product-title {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .catalog-product-card,
+  .catalog-product-photo {
+    transition: none;
+  }
+  .catalog-product-card:hover,
+  .catalog-product-card:focus-within,
+  .catalog-product-photo-link:hover .catalog-product-photo,
+  .catalog-product-card:focus-within .catalog-product-photo {
+    transform: none;
+  }
+}

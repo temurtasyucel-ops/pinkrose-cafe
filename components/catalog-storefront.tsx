@@ -59,15 +59,15 @@ function ProductCard({ product, campaign, campaignPrice, language }: { product: 
   const description = localContent(product, 'description', product.description, language);
   const allergens = localContent(product, 'allergens', productAllergenDeclaration(product.id, language) || (language === 'en' ? 'Ask us for allergen information.' : 'Alerjen bilgisi için WhatsApp üzerinden bilgi alınız.'), language);
   return (
-    <article className="flex h-full flex-col overflow-hidden border border-[#edc7d9] bg-white">
-      <Link href={href} className="block">
-        <div className="relative aspect-square bg-[#fff7fa] sm:aspect-[4/5]">
-          {product.image ? <StorefrontImage src={product.image} alt={name} width={720} height={900} sizes="(max-width: 700px) 50vw, 300px" className="h-full w-full object-contain p-2.5 sm:p-4" loading="lazy"/> : <div className="flex h-full items-center justify-center text-4xl text-[#a80000]">Pink Rose</div>}
+    <article className="catalog-product-card flex h-full flex-col overflow-hidden border border-[#edc7d9] bg-white">
+      <Link href={href} className="catalog-product-photo-link block">
+        <div className="catalog-product-photo-frame relative aspect-square overflow-hidden bg-[#fff7fa] sm:aspect-[4/5]">
+          {product.image ? <StorefrontImage src={product.image} alt={name} width={720} height={900} sizes="(max-width: 700px) 50vw, 300px" className="catalog-product-photo h-full w-full object-contain p-2.5 sm:p-4" loading="lazy"/> : <div className="flex h-full items-center justify-center text-4xl text-[#a80000]">Pink Rose</div>}
         </div>
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-3 sm:p-4">
         <p className="hidden text-[13px] font-semibold text-[#80556a] sm:block">{category}</p>
-        <Link href={href} className="block min-h-10 text-base font-bold leading-5 text-[#5b102d] sm:text-lg sm:leading-6">{name}</Link>
+        <Link href={href} className="catalog-product-title block min-h-10 text-base font-bold leading-5 text-[#5b102d] sm:text-lg sm:leading-6">{name}</Link>
         <p className="hidden text-sm leading-6 text-[#80556a] sm:line-clamp-3 sm:block">{description}</p>
         <div className="flex flex-wrap items-baseline gap-2 pt-1">
           <strong className="whitespace-nowrap text-lg text-[#a80000] sm:text-xl">{priceText}</strong>
