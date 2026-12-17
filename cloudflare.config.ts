@@ -8,6 +8,12 @@ export default defineConfig({
     compatibilityDate: "2026-12-17",
     compatibilityFlags: ["nodejs_compat"],
     workersDev: true,
+    placement: {
+      mode: "smart",
+    },
+    observability: {
+      enabled: true,
+    },
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
