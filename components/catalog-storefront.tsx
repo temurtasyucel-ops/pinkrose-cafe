@@ -163,7 +163,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
                 {config.packages.map(pack => <div key={pack.qty} className="rounded-xl bg-[#fff2f7] p-3 text-center"><p className="text-xs text-[#80556a]">{pack.qty} {text('adet', 'items')}</p><strong className="text-lg">{displayMoney(pack.price)}</strong></div>)}
                 <div className="rounded-xl bg-[#fff2f7] p-3 text-center"><p className="text-xs text-[#80556a]">{text('Tek ürün', 'Single item')}</p><strong className="text-lg">{displayMoney(config.singleItemPrice)}</strong></div>
               </div>
-              <p className="mt-3 text-xs leading-5 text-[#80556a]">{text('Etkinlik fiyatı', 'Event price')}: {displayMoney(config.eventUnitPrice)} / {text('adet', 'item')}, {text('en az', 'minimum')} {config.eventMinQty} {text('adet', 'items')}. {text('Ücretsiz elden teslimat; teslim noktası ve saat bireysel WhatsApp iletişiminde netleştirilir.', 'Free hand delivery; the handover point and time are arranged directly via WhatsApp.')}</p>
+              <p className="mt-3 text-xs leading-5 text-[#80556a]">{text('Bu sayfa ürün ve kampanya fiyatlarını tanıtan katalogdur; web üzerinden sipariş veya ödeme alınmaz. Satış koşulları WhatsApp üzerinden birebir teyit edilir. ', 'This page is a product and campaign price catalogue only; no online order or payment is accepted. Sales terms are confirmed individually via WhatsApp. ')}{text('Etkinlik fiyatı', 'Event price')}: {displayMoney(config.eventUnitPrice)} / {text('adet', 'item')}, {text('en az', 'minimum')} {config.eventMinQty} {text('adet', 'items')}. {text('Ücretsiz elden teslimat; teslim noktası ve saat bireysel WhatsApp iletişiminde netleştirilir.', 'Free hand delivery; the handover point and time are arranged directly via WhatsApp.')}</p>
             </div>
           </section>
         )}
@@ -178,7 +178,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
           {mode !== 'campaign' && <div className="mt-10 rounded-2xl bg-[#fff2f7] p-5 text-center"><h2 className="text-xl font-bold">{text('Ürünler hakkında bilgi', 'Product information')}</h2><p className="mt-2 text-sm text-[#80556a]">{text('Ürün içeriği, stok durumu, hazırlık süresi ve teslimat koşulları için WhatsApp üzerinden birebir iletişim kurabilirsiniz.', 'Contact us directly via WhatsApp for ingredients, availability, preparation time and delivery terms.')}</p><a href={inquiry} target="_blank" rel="noreferrer" className="mt-4 inline-flex rounded-full bg-[#a80000] px-6 py-3 font-bold text-white">{text('WhatsApp’tan bilgi al', 'Ask on WhatsApp')}</a></div>}
         </section>
       </main>
-      <Footer catalog={catalog}/>
+      <Footer catalog={catalog} language={language}/>
     </div>
   );
 }
