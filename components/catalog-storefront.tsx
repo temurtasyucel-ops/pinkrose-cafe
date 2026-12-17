@@ -20,7 +20,7 @@ type Props = {
 };
 
 const whatsappLink = (phone: string, message: string) => {
-  let digits = phone.replace(/\\D/g, '');
+  let digits = phone.replace(/\D/g, '');
   if (digits.length === 11 && digits.startsWith('0')) digits = '90' + digits.slice(1);
   if (digits.length === 10 && digits.startsWith('5')) digits = '90' + digits;
   return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(message);
@@ -50,6 +50,8 @@ function Header({ catalog, campaign, language, onLanguage }: { catalog: Catalog;
 function ProductCard({ product, campaign, campaignPrice, language }: { product: Product; campaign?: boolean; campaignPrice?: number; language: Language }) {
   const href = product.id.startsWith('share-cookie-') ? '/kurabiyeler/kasikta-ask' : product.id.startsWith('cup-cookie-') ? '/kurabiyeler/bir-bardak-ask' : productPath(product);
   const shownPrice = campaignPrice ?? product.price;
+  const priceText = language === 'en' ? new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'TRY' }).format(shownPrice / 100) : money(shownPrice);
+  const originalPriceText = language === 'en' ? new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'TRY' }).format(product.price / 100) : money(product.price);
   const name = localContent(product, 'name', product.name, language);
   const category = localContent(product, 'category', product.category, language);
   const description = localContent(product, 'description', product.description, language);
@@ -65,11 +67,11 @@ function ProductCard({ product, campaign, campaignPrice, language }: { product: 
         <Link href={href} className="block text-lg font-bold text-[#5b102d]">{name}</Link>
         <p className="line-clamp-3 text-sm leading-6 text-[#80556a]">{description}</p>
         <div className="flex flex-wrap items-baseline gap-2 pt-1">
-          <strong className="text-xl text-[#a80000]">{money(shownPrice)}</strong>
-          {campaign && shownPrice < product.price && <del className="text-xs text-[#9b647b]">{money(product.price)}</del>}
+          <strong className="text-xl text-[#a80000]">{priceText}</strong>
+          {campaign && shownPrice < product.price && <del className="text-xs text-[#9b647b]">{originalPriceText}</del>}
         </div>
         {product.weight && <p className="text-xs text-[#80556a]">{product.weight}{product.calories ? ' · ' + product.calories + ' kcal' : ''}</p>}
-        <Link href={href} className="inline-flex pt-1 text-sm font-bold text-[#a80000] underline underline-offset-4">Ürün detayları</Link>
+        <Link href={href} className="inline-flex pt-1 text-sm font-bold text-[#a80000] underline underline-offset-4" >{language === 'en' ? 'Product details' : 'Ürün detayları'}</Link>
       </div>
     </article>
   );
@@ -115,7 +117,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
       <div className="min-h-screen bg-[#fff9fc] text-[#5b102d]">
         <Header catalog={catalog} language={language} onLanguage={setLanguage}/>
         <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
-          <Link href="/kurabiyeler" className="text-sm font-semibold text-[#a80000] underline">← Tüm ürünler</Link>
+          <Link href="/kurabiyeler" className="text-sm font-semibold text-[#a80000] underline">← {text('Tüm ürünler', 'All products')}</Link>
           <div className="mt-5 grid gap-8 md:grid-cols-2">
             <div className="grid gap-3 sm:grid-cols-2">
               {product.image && <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#fff2f7] sm:col-span-2"><StorefrontImage src={product.image} alt={content(product, 'name', product.name)} width={1000} height={1250} sizes="(max-width: 700px) 100vw, 50vw" loading="eager"/></div>}
@@ -136,7 +138,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
           </div>
           <ProductInformation product={product} language={language}/>
         </main>
-        <Footer catalog={catalog}/>
+        <Footer catalog={catalog} language={language}/>
       </div>
     );
   }
@@ -159,8 +161,8 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
             <div className="rounded-2xl border border-[#edc7d9] bg-white p-5">
               <h2 className="text-xl font-bold">{text('Kampanya fiyat bilgileri', 'Campaign price information')}</h2>
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
-                {config.packages.map(pack => <div key={pack.qty} className="rounded-xl bg-[#fff2f7] p-3 text-center"><p className="text-xs text-[#80556a]">{pack.qty} {text('adet', 'items')}</p><strong className="text-lg">{money(pack.price)}</strong></div>)}
-                <div className="rounded-xl bg-[#fff2f7] p-3 text-center"><p className="text-xs text-[#80556a]">{text('Tek ürün', 'Single item')}</p><strong className="text-lg">{money(config.singleItemPrice)}</strong></div>
+                {config.packages.map(pack => <div key={pack.qty} className="rounded-xl bg-[#fff2f7] p-3 text-center"><p className="text-xs text-[#80556a]">{pack.qty} {text('adet', 'items')}</p><strong className="text-lg">{displayMoney(pack.price)}</strong></div>)}
+                <div className="rounded-xl bg-[#fff2f7] p-3 text-center"><p className="text-xs text-[#80556a]">{text('Tek ürün', 'Single item')}</p><strong className="text-lg">{displayMoney(config.singleItemPrice)}</strong></div>
               </div>
               <p className="mt-3 text-xs leading-5 text-[#80556a]">{text('Etkinlik fiyatı', 'Event price')}: {displayMoney(config.eventUnitPrice)} / {text('adet', 'item')}, {text('en az', 'minimum')} {config.eventMinQty} {text('adet', 'items')}. {text('Ücretsiz elden teslimat; teslim noktası ve saat bireysel WhatsApp iletişiminde netleştirilir.', 'Free hand delivery; the handover point and time are arranged directly via WhatsApp.')}</p>
             </div>
@@ -182,6 +184,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
   );
 }
 
-function Footer({ catalog }: { catalog: Catalog }) {
+function Footer({ catalog, language }: { catalog: Catalog; language: Language }) {
+  const text = (tr: string, en: string) => language === 'en' ? en : tr;
   return <footer className="border-t border-[#f0cbdc] bg-white px-4 py-8 text-sm text-[#80556a]"><div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 sm:flex-row"><div><strong className="text-[#5b102d]">Pink Rose Cafe</strong><p className="mt-1">{text('El yapımı cookie & kurabiye', 'Handmade cookies')}</p></div><nav className="flex flex-wrap gap-4"><Link href="/iletisim">{text('İletişim', 'Contact')}</Link><Link href="/yasal/gizlilik">{text('Gizlilik', 'Privacy')}</Link><Link href="/yasal/kvkk">KVKK</Link><Link href="/yasal/iptal-iade">{text('İptal ve iade', 'Cancellation & returns')}</Link></nav></div></footer>;
 }
