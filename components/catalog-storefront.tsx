@@ -37,6 +37,7 @@ function Header({ catalog, campaign, language, onLanguage }: { catalog: Catalog;
         </Link>
         <nav className="flex items-center gap-3 text-xs font-semibold text-[#5b102d] sm:gap-5 sm:text-sm">
           <Link href="/kurabiyeler">{language === 'en' ? 'Products' : 'Ürünler'}</Link>
+          <Link href="/kutlama-etkinlik">{language === 'en' ? 'Events' : 'Etkinlik'}</Link>
           <a href="https://www.instagram.com/pinkrosecafe.tr/" target="_blank" rel="noreferrer">Instagram</a>
           <div className="flex items-center gap-1" aria-label={language === 'en' ? 'Language' : 'Dil'}><button type="button" onClick={() => onLanguage('tr')} aria-pressed={language === 'tr'} className="rounded px-1.5 py-1 text-[11px] font-bold">TR</button><button type="button" onClick={() => onLanguage('en')} aria-pressed={language === 'en'} className="rounded px-1.5 py-1 text-[11px] font-bold">EN</button></div>
           <a href={whatsappLink(phone, language === 'en' ? 'Hello, I would like information about Pink Rose Cafe products.' : 'Merhaba, Pink Rose Cafe ürünleri hakkında bilgi almak istiyorum.')} target="_blank" rel="noreferrer" className="rounded-full bg-[#a80000] px-3 py-2 text-white sm:px-4">WhatsApp</a>
@@ -156,7 +157,8 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
           <h1 className="mx-auto mt-3 max-w-3xl text-3xl font-black leading-tight sm:text-5xl">{title}</h1>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-[#80556a] sm:text-base">{description}</p>
           {mode !== 'campaign' && <><p className="mt-3 text-sm font-semibold text-[#5b102d]">{text('Callebaut Belçika çikolatası · %100 yayık tereyağı', 'Callebaut Belgian chocolate · 100% churned butter')}</p><p className="mx-auto mt-3 max-w-2xl text-xs leading-5 text-[#80556a]">{text('Bu site ürün tanıtım kataloğudur; web sitesi üzerinden sepet, sipariş veya ödeme işlemi yapılmaz. Ürün ve teslimat koşulları bireysel WhatsApp iletişimiyle görüşülür.', 'This website is a product catalogue only. No basket, online order or payment is available. Product and delivery terms are discussed directly via WhatsApp.')}</p></>}
-          {(mode === 'home' || mode === 'events') && <div className="mt-7"><a href={inquiry} target="_blank" rel="noreferrer" className="inline-flex rounded-full bg-[#a80000] px-7 py-3 font-bold text-white">{mode === 'events' ? text('Toplu talepler için WhatsApp’tan bilgi al', 'Ask about group orders on WhatsApp') : text('Ürün kataloğunu incele', 'Explore the catalogue')}</a></div>}
+          {mode === 'home' && <div className="mt-7"><Link href="/kurabiyeler" className="inline-flex rounded-full bg-[#a80000] px-7 py-3 font-bold text-white">{text('Ürün kataloğunu incele', 'Explore the catalogue')}</Link></div>}
+          {mode === 'events' && <div className="mt-7"><a href={inquiry} target="_blank" rel="noreferrer" className="inline-flex rounded-full bg-[#a80000] px-7 py-3 font-bold text-white">{text('Toplu talepler için WhatsApp’tan bilgi al', 'Ask about group orders on WhatsApp')}</a></div>}
           {mode === 'campaign' && <div className="mt-6 inline-flex rounded-full bg-[#ffd8ea] px-5 py-2 text-sm font-bold text-[#a80000]">{text('Vestel çalışanlarına özel fiyatlar', 'Special prices for Vestel employees')}</div>}
         </section>
         {mode === 'campaign' && (
