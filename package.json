@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": ">=22.13.0"
+    "node": ">=22.23.0"
   },
   "scripts": {
     "dev": "next dev",
@@ -12,7 +12,11 @@
     "typecheck": "tsc --noEmit",
     "test:env": "node --experimental-strip-types tests/env.mjs",
     "test:security": "node --experimental-strip-types tests/security.mjs",
-    "test": "npm run test:env && npm run test:security && node --experimental-strip-types tests/core.mjs && node --experimental-strip-types tests/hero.mjs && node tests/i18n.cjs && node --experimental-strip-types tests/nutrition.mjs && node --experimental-strip-types tests/allergens.mjs && node --experimental-strip-types tests/order-admin.mjs && node --experimental-strip-types tests/order-calendar.mjs && node --experimental-strip-types tests/order-date.mjs && node --experimental-strip-types tests/order-planning.mjs && node --experimental-strip-types tests/quantity-banner.mjs && node tests/shop-experience.cjs && node tests/shopping-controls.cjs && node --experimental-strip-types tests/campaign-pricing.mjs && node --experimental-strip-types tests/storefront-offers.mjs && node --experimental-strip-types tests/storefront-pages.mjs && node tests/catalog-only.cjs"
+    "test": "npm run test:env && npm run test:security && node --experimental-strip-types tests/core.mjs && node --experimental-strip-types tests/hero.mjs && node tests/i18n.cjs && node --experimental-strip-types tests/nutrition.mjs && node --experimental-strip-types tests/allergens.mjs && node --experimental-strip-types tests/order-admin.mjs && node --experimental-strip-types tests/order-calendar.mjs && node --experimental-strip-types tests/order-date.mjs && node --experimental-strip-types tests/order-planning.mjs && node --experimental-strip-types tests/quantity-banner.mjs && node tests/shop-experience.cjs && node tests/shopping-controls.cjs && node --experimental-strip-types tests/campaign-pricing.mjs && node --experimental-strip-types tests/storefront-offers.mjs && node --experimental-strip-types tests/storefront-pages.mjs && node tests/catalog-only.cjs",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "vite preview",
+    "deploy:vinext": "vinext-cloudflare deploy"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
@@ -20,6 +24,7 @@
     "@shadcn/react": "^0.3.0",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.117.2",
+    "@vinext/cloudflare": "^1.5.1",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "cmdk": "^1.1.1",
@@ -30,28 +35,37 @@
     "next": "^16.5.1",
     "next-themes": "^0.4.6",
     "radix-ui": "^1.6.7",
-    "react": "19.2.6",
+    "react": "^19.3.1",
     "react-day-picker": "^10.0.1",
-    "react-dom": "19.2.6",
+    "react-dom": "^19.3.1",
     "react-hook-form": "^7.85.0",
     "react-resizable-panels": "^4.12.2",
+    "react-server-dom-webpack": "^19.3.1",
     "recharts": "^3.8.0",
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "3.6.0",
     "vaul": "^1.1.2",
+    "vinext": "^1.4.9",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.1.1",
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "cf": "^1.1.0",
     "eslint": "9.39.4",
     "eslint-config-next": "16.4.3",
+    "postcss": "^8.5.35",
     "tailwindcss": "4.2.1",
     "tw-animate-css": "^1.4.0",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "vite": "^8.4.4",
+    "vite-css-modules": "^1.16.1"
   },
   "type": "module"
 }
