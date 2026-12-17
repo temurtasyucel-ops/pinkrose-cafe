@@ -6,11 +6,12 @@ const home = read('app/page.tsx');
 const listing = read('app/kurabiyeler/page.tsx');
 const product = read('app/kurabiyeler/[slug]/page.tsx');
 const campaign = read('app/kampanya/[slug]/page.tsx');
+const events = read('app/kutlama-etkinlik/page.tsx');
 const storefront = read('components/catalog-storefront.tsx');
 const orderApi = read('app/api/orders/route.ts');
 const boxRoute = read('app/kutunu-olustur/page.tsx');
 
-for (const [name, source] of [['home', home], ['listing', listing], ['product', product], ['campaign', campaign]]) {
+for (const [name, source] of [['home', home], ['listing', listing], ['product', product], ['campaign', campaign], ['events', events]]) {
   assert.match(source, /CatalogStorefront/, name + ' must use the read-only catalogue');
   assert.doesNotMatch(source, /<Storefront\b|CampaignStorefront|SharingCookieBuilder|CupCookieBuilder/, name + ' must not mount ordering UI');
 }
