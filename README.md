@@ -81,7 +81,7 @@ Internal open items are tracked in `docs/compliance-readiness.md`.
 
 - Supabase Security Advisor currently reports leaked-password protection as disabled. Review Supabase Auth password security settings and enable the protection if available on the current plan.
 - RLS-without-policy findings on the public tables are expected for this architecture: direct anon/authenticated access is blocked and the server uses the secret key. Do not add public table policies merely to silence the lint.
-- The latest dependency audit reported one moderate transitive `semver` ReDoS advisory. The CI gate currently fails on high severity; the moderate advisory remains a dependency-maintenance item and should be resolved through a tested lockfile update.
+- The transitive `semver` dependencies were patched to 6.3.2 and 7.8.6. GitHub Actions `npm audit` subsequently reported 0 vulnerabilities; keep the lockfile audit in CI.
 - After each production release, verify the homepage, product listing, representative product pages, Vestel campaign, legal pages, WhatsApp links, `/robots.txt` and `/sitemap.xml` on desktop and mobile.
 - Confirm the production deployment is Ready in Vercel before treating a GitHub merge as live.
 
