@@ -81,7 +81,7 @@ function ProductCard({ product, campaign, campaignPrice, language }: { product: 
 
 function ProductInformation({ product, language }: { product: Product; language: Language }) {
   const ingredients = localContent(product, 'ingredients', product.ingredients || product.description, language);
-  const allergens = productAllergenDeclaration(product.id, language) || localContent(product, 'allergens', product.allergens || (language === 'en' ? 'Ask us for allergen information.' : 'Alerjen bilgisi için WhatsApp üzerinden bilgi alınız.'), language);
+  const allergens = localContent(product, 'allergens', productAllergenDeclaration(product.id, language) || (language === 'en' ? 'Ask us for allergen information.' : 'Alerjen bilgisi için WhatsApp üzerinden bilgi alınız.'), language);
   return (
     <div className="mt-8 grid gap-4 sm:grid-cols-2">
       <section className="rounded-2xl border border-[#edc7d9] bg-white p-5">
