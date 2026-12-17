@@ -30,6 +30,9 @@ assert.match(storefront, /≈' \+ product\.calories/, 'catalogue calorie values 
 for (const legalPath of ['/yasal/gizlilik','/yasal/kvkk','/yasal/cerezler','/yasal/iptal-iade','/yasal/teslimat-odeme','/yasal/on-bilgilendirme','/yasal/mesafeli-satis','/yasal/ticari-ileti','/yasal/kullanim']) assert.ok(storefront.includes(legalPath), 'footer must link to ' + legalPath);
 assert.ok(legal.includes('on dört gün'), 'legal policy must explain the general 14-day withdrawal right');
 assert.ok(legal.includes('PINKROSE_LEGAL_NAME'), 'KVKK page must require the configured data-controller identity');
+assert.ok(legal.includes('6698 sayılı Kanun’un 9. maddesindeki şartlardan biri'), 'KVKK notice must state the Article 9 transfer condition');
+assert.ok(legal.includes('en geç 30 gün içinde'), 'KVKK notice must state the statutory response deadline');
+assert.ok(legal.includes('Münhasıran otomatik sistemlerle analiz'), 'KVKK notice must list the complete Article 11 rights');
 assert.ok(faq.includes('14 günlük cayma hakkı'), 'FAQ must accurately describe the general withdrawal period');
 assert.match(orderApi, /status:\s*410/, 'website order API must be permanently disabled');
 assert.match(inquiryApi, /status:\s*410/, 'website inquiry API must be permanently disabled');
