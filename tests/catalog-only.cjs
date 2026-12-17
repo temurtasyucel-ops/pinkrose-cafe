@@ -10,6 +10,7 @@ const events = read('app/kutlama-etkinlik/page.tsx');
 const story = read('app/hikayemiz/page.tsx');
 const storefront = read('components/catalog-storefront.tsx');
 const legal = read('app/yasal/[slug]/page.tsx');
+const contact = read('app/iletisim/page.tsx');
 const faq = read('app/sss/page.tsx');
 const orderApi = read('app/api/orders/route.ts');
 const inquiryApi = read('app/api/inquiries/route.ts');
@@ -37,6 +38,7 @@ assert.ok(legal.includes('EU West (İrlanda)'), 'KVKK notice must identify the c
 assert.ok(legal.includes('Vercel’in yayımladığı veri işleme ekinde birincil işleme tesislerinin ABD’de'), 'KVKK notice must describe Vercel processing locations');
 assert.ok(legal.includes('WhatsApp mesajı tek başına Tebliğ’de sayılan resmî başvuru yöntemlerinden biri olarak sunulmamaktadır'), 'KVKK notice must not misrepresent WhatsApp as a formal application method');
 assert.ok(legal.includes('T.C. kimlik numarası'), 'KVKK notice must describe identity data collected for formal applications');
+assert.ok(contact.includes('tebligata esas posta adresini ve başvuru usulünü WhatsApp üzerinden talep edebilirsiniz'), 'contact page must explain how to obtain the formal KVKK postal application route');
 assert.ok(faq.includes('14 günlük cayma hakkı'), 'FAQ must accurately describe the general withdrawal period');
 assert.match(orderApi, /status:\s*410/, 'website order API must be permanently disabled');
 assert.match(inquiryApi, /status:\s*410/, 'website inquiry API must be permanently disabled');
