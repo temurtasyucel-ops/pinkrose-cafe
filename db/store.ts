@@ -39,9 +39,14 @@ export async function catalog(all=false):Promise<Catalog>{
     const {error:cleanupError}=await service().from('records').update({data:packageData}).eq('id','packages').eq('data',JSON.stringify(packageRecord));
     check(cleanupError);
   }
-  const {data:reviewRows,error:reviewError}=await service().from('records').select('data').eq('kind','review').eq('data->>published','true').limit(12);
-  if(reviewError)logFailure('catalog','reviews',reviewError,503);
-  const reviews=(reviewRows||[]).map(r=>publicReview(r.data as ShopReview)).filter((r):r is NonNullable<typeof r>=>!!r);
+  const [reviewResult,deliveredOrderResult]=await Promise.all([
+    service().from('records').select('data').eq('kind','review').eq('data->>published','true').limit(50),
+    service().from('orders').select('id').eq('data->>status','Teslim edildi').eq('data->>demo','false').limit(500),
+  ]);
+  if(reviewResult.error)logFailure('catalog','reviews',reviewResult.error,503);
+  if(deliveredOrderResult.error)logFailure('catalog','review-orders',deliveredOrderResult.error,503);
+  const deliveredOrderIds=new Set((deliveredOrderResult.data||[]).map(row=>String(row.id)));
+  const reviews=(reviewResult.data||[]).map(row=>publicReview(row.data as ShopReview,deliveredOrderIds)).filter((r):r is NonNullable<typeof r>=>!!r);
   return {calendar:publicCalendar(await calendarState()),reviews,...packageData,products:orderedProducts,categories:[...new Set(((Array.isArray(record('categories'))?record('categories'):seed.categories) as string[]).filter(name=>name!=='Paylaşımlık Cookie'))],settings:{...seed.settings,...record('settings')},campaigns:rows.filter(r=>r.kind==='campaign').map(r=>r.data as Campaign).filter(campaign=>all||liveCampaign(campaign))};
 }
 export async function put(id:string,kind:string,data:unknown){

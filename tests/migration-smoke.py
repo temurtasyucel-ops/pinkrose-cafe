@@ -50,6 +50,8 @@ class Mock(BaseHTTPRequestHandler):
    for key in ['id','request_key']:
     if key in q:rows=[r for r in rows if r[key]==q[key][0].removeprefix('eq.')]
    if 'data->>trackingToken' in q:rows=[r for r in rows if r['data'].get('trackingToken')==q['data->>trackingToken'][0].removeprefix('eq.')]
+   if q.get('data->>status')==['eq.Teslim edildi']:rows=[r for r in rows if r['data'].get('status')=='Teslim edildi']
+   if q.get('data->>demo')==['eq.false']:rows=[r for r in rows if r['data'].get('demo') is False]
    offset=int(q.get('offset',['0'])[0]); limit=int(q.get('limit',['1000'])[0]); return self.out(rows[offset:offset+limit])
   self.out({'error': 'unexpected'}, 500)
 mock=HTTPServer(('127.0.0.1',3102),Mock); threading.Thread(target=mock.serve_forever,daemon=True).start()
@@ -188,9 +190,10 @@ try:
   assert set(entry)=={'event','quantity','day'},entry
  assert call('/api/insights',{'event':'payment','quantity':1})[0]==400
  records['review-test']={'id':'review-test','kind':'review','data':{'id':'review-test','orderId':'private-id','name':'İpek Ş.','text':'Harika bir kurabiye.','rating':5,'published':True,'consent':True}}
+ orders['private-id']={'id':'private-id','request_key':'review-order','data':{'id':'private-id','status':'Teslim edildi','demo':False}}
  status,public=call('/api/catalog');assert status==200 and len(public['reviews'])==1
  assert set(public['reviews'][0])=={'id','name','text','rating'}
- records.pop('review-test')
+ records.pop('review-test');orders.pop('private-id')
  # No live inquiries while demo/paused; live inquiry does not create an order.
  inquiry={'customer':'Etkinlik Test','phone':'05060584705','occasion':'Doğum günü','quantity':30,'date':'','note':'Not'}
  assert call('/api/inquiries',inquiry)[0]==400

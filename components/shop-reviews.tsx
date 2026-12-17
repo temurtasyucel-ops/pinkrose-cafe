@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
-import {Check,ChevronLeft,ChevronRight} from 'lucide-react';
+import {ChevronLeft,ChevronRight} from 'lucide-react';
 import type {Catalog} from '@/lib/types';
 import type {Language} from '@/lib/i18n';
 import styles from './shop-experience.module.css';
@@ -28,7 +28,7 @@ export default function ShopReviews({catalog,language}:{catalog:Catalog;language
    if(e.key==='Home'){e.preventDefault();api.scrollTo(0);}
    if(e.key==='End'){e.preventDefault();api.scrollTo(position.count-1);}
   }}>
-   <div className={styles.reviews}>{reviews.map((r,index)=><div className={styles.reviewSlide} key={r.id} role="group" aria-roledescription={en?'slide':'yorum'} aria-label={`${index+1} / ${reviews.length}`}><figure><span aria-label={`${r.rating}/5`}>{'★'.repeat(r.rating)}{'☆'.repeat(5-r.rating)}</span><blockquote>{r.text}</blockquote><figcaption>{r.name}<small><Check size={14}/>{en?'Verified delivered order':'Doğrulanmış, teslim edilmiş sipariş'}</small></figcaption></figure></div>)}</div>
+   <div className={styles.reviews}>{reviews.map((r,index)=><div className={styles.reviewSlide} key={r.id} role="group" aria-roledescription={en?'slide':'yorum'} aria-label={`${index+1} / ${reviews.length}`}><figure><span aria-label={`${r.rating}/5`}>{'★'.repeat(r.rating)}{'☆'.repeat(5-r.rating)}</span><blockquote>{r.text}</blockquote><figcaption>{r.name}</figcaption></figure></div>)}</div>
   </div>
   {multiple&&<div className={styles.reviewNavigation}><p className={styles.reviewHint}>{en?'Swipe or use the arrows to read more':'Diğer yorumlar için kaydır veya okları kullan'}</p><div className={styles.reviewDots} role="group" aria-label={en?'Choose review position':'Yorum konumunu seç'}>{Array.from({length:position.count},(_,index)=><button type="button" key={index} aria-label={en?`Review position ${index+1}`:`Yorum konumu ${index+1}`} aria-controls="review-viewport" aria-pressed={position.index===index} onClick={()=>api?.scrollTo(index)}><span/></button>)}</div><span className={styles.reviewPosition} aria-live="polite" aria-atomic="true">{en?'Position':'Konum'} {position.index+1} / {position.count}</span></div>}
  </section>;
