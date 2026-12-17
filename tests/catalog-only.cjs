@@ -29,7 +29,7 @@ assert.match(inquiryApi, /status:\s*410/, 'website inquiry API must be permanent
 assert.match(insightsApi, /status:\s*410/, 'legacy storefront analytics API must be permanently disabled');
 assert.match(boxRoute, /redirect\('\/kurabiyeler'\)/, 'online box builder route must redirect to catalogue');
 assert.doesNotMatch(sitemap, /kutunu-olustur/, 'redirected box builder must not remain in the sitemap');
-assert.doesNotMatch(robots, /kampanya\\//, 'noindex campaign pages must remain crawlable so search engines can read the noindex directive');
-assert.match(robots, /sitemap:'https:\\/\\/www\\.pinkrosecafe\\.com\\.tr\\/sitemap\\.xml'/, 'robots.txt must declare the canonical sitemap');
+assert.ok(!robots.includes('/kampanya/'), 'noindex campaign pages must remain crawlable so search engines can read the noindex directive');
+assert.ok(robots.includes("sitemap:'https://www.pinkrosecafe.com.tr/sitemap.xml'"), 'robots.txt must declare the canonical sitemap');
 assert.match(read('app/kampanya/[slug]/page.tsx'), /robots:\\{index:false,follow:false\\}/, 'campaign pages must stay noindex');
 console.log('PASS: storefront routes are read-only, legacy box builder redirects, and website order API returns 410.');
