@@ -28,7 +28,7 @@ for(const [id,[tr,en]] of Object.entries(expected)){
   assert.ok(turkish?.includes('Buğday (gluten)')&&turkish.includes('yumurta')&&turkish.includes('süt')&&turkish.includes(tr),id+' Turkish allergens');
   assert.ok(turkish.includes('çapraz bulaşma riski her zaman vardır'),id+' Turkish cross-contact warning');
   assert.ok(english?.includes('wheat (gluten)')&&english.includes('egg')&&english.includes('milk')&&english.includes(en),id+' English allergens');
-  assert.ok(english.includes('Cross-contact with other allergens is possible'),id+' English cross-contact warning');
+  assert.ok(english.includes('There is always a risk of cross-contact with other allergens'),id+' English cross-contact warning');
 }
 assert.equal(productAllergenDeclaration('unknown-product','tr'),null);
 assert.equal(productAllergenDeclaration('unknown-product','en'),null);
