@@ -23,6 +23,7 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       NEXT_PUBLIC_SUPABASE_URL: bindings.text(process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""),
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: bindings.text(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? ""),
+      PINKROSE_LEGAL_NAME: bindings.secret(),
       SUPABASE_SECRET_KEY: bindings.secret(),
     },
   }),

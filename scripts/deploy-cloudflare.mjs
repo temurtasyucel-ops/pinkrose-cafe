@@ -4,6 +4,7 @@ import { existsSync, rmSync, writeFileSync } from "node:fs";
 const required = [
   "NEXT_PUBLIC_SUPABASE_URL",
   "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+  "PINKROSE_LEGAL_NAME",
   "SUPABASE_SECRET_KEY",
 ];
 
@@ -26,7 +27,10 @@ function run(command, args) {
 
 writeFileSync(
   secretsFile,
-  JSON.stringify({ SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY }),
+  JSON.stringify({
+    PINKROSE_LEGAL_NAME: process.env.PINKROSE_LEGAL_NAME,
+    SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
+  }),
   { mode: 0o600 },
 );
 
