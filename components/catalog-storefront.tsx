@@ -9,6 +9,7 @@ import type { Campaign, Catalog, Product } from '@/lib/types';
 import { money, liveCampaign } from '@/lib/types';
 import { localContent, type Language } from '@/lib/i18n';
 import { productPath, homeSelection } from '@/lib/storefront-pages';
+import { heroSelection } from '@/lib/hero';
 import { sharingCampaignPrice, vestelCampaignDefaults, validCampaignPricing } from '@/lib/campaign-pricing';
 
 type Mode = 'home' | 'cookies' | 'product' | 'campaign' | 'events';
@@ -69,25 +70,38 @@ function Header({ catalog, campaign, language, onLanguage, showLanguages = true 
 }
 
 function FeatureHero({ catalog, language, campaign, products }: { catalog: Catalog; language: Language; campaign?: Campaign; products?: Product[] }) {
+  const [slide, setSlide] = useState(0);
   const text = (tr: string, en: string) => language === 'en' ? en : tr;
   const isCampaign = Boolean(campaign);
-  const candidates = (products || catalog.products).filter(p => p.active && p.stock && p.image);
-  const featured = candidates.find(p => p.id === catalog.settings.heroProductId) || candidates.find(p => p.id === 'cookie-1') || candidates[0];
-  const name = featured ? localContent(featured, 'name', featured.name, language) : '';
+  const isVestel = campaign?.slug === 'vestel';
+  const selected = heroSelection(catalog.settings, catalog.products);
+  const candidates = (products || catalog.products).filter(p => p.active && p.image);
+  const campaignPhoto = candidates.find(p => p.id === 'cookie-3') || candidates[0];
+  const slides = isCampaign ? (campaignPhoto ? [campaignPhoto] : []) : selected.products;
+  const featured = slides[slide % Math.max(slides.length, 1)];
+  const custom = !isCampaign && selected.mode === 'custom';
+  const photo = custom ? selected.image : featured?.image;
+  const name = custom ? selected.alt : featured ? localContent(featured, 'name', featured.name, language) : '';
+  const changeSlide = (step: number) => setSlide(current => (current + step + slides.length) % slides.length);
   return <section className={'pr-hero' + (isCampaign ? ' pr-hero-campaign' : '')} data-enter>
     <div className="pr-hero-copy">
-      <p className="pr-eyebrow"><span className="pr-dot"/> {isCampaign ? text('VESTEL KAMPANYASI', 'VESTEL OFFER') : text('PINK ROSE CAFE · MANİSA', 'PINK ROSE CAFE · MANISA')}</p>
-      <h1>{isCampaign ? <>{text('Vestel’e özel', 'Special for Vestel')} <em>{text('lezzetler.', 'treats.')}</em></> : <>{text('Cookie aşkı,', 'Cookie love,')} <em>{text('her ısırıkta.', 'in every bite.')}</em></>}</h1>
-      <p className="pr-hero-description">{isCampaign ? text('Vestel çalışanlarına özel ürünleri ve adetli alım fiyatlarını keşfedin.', 'Explore products and multi-item prices for Vestel employees.') : text('Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan el yapımı cookie ve kurabiyelerimizi keşfedin.', 'Discover our handmade cookies and biscuits with Callebaut Belgian chocolate and 100% churned butter.')}</p>
+      <p className="pr-eyebrow"><span className="pr-dot"/> {isCampaign ? (isVestel ? text('VESTEL KAMPANYASI', 'VESTEL OFFER') : text('KAMPANYA', 'OFFER')) : text('PINK ROSE CAFE · MANİSA', 'PINK ROSE CAFE · MANISA')}</p>
+      <h1>{isCampaign ? (isVestel ? <>{text('Vestel’e özel', 'Special for Vestel')} <em>{text('lezzetler.', 'treats.')}</em></> : <>{localContent(campaign!, 'title', campaign!.title, language)}</>) : <>{text('Cookie aşkı,', 'Cookie love,')} <em>{text('her ısırıkta.', 'in every bite.')}</em></>}</h1>
+      <p className="pr-hero-description">{isCampaign ? (isVestel ? text('Vestel çalışanlarına özel ürünleri ve adetli alım fiyatlarını keşfedin.', 'Explore products and multi-item prices for Vestel employees.') : localContent(campaign!, 'text', campaign!.text, language)) : text('Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan el yapımı cookie ve kurabiyelerimizi keşfedin.', 'Discover our handmade cookies and biscuits with Callebaut Belgian chocolate and 100% churned butter.')}</p>
       <div className="pr-hero-actions">
         <a className="pr-primary" href="#urunler">{text('Ürünleri keşfet', 'Explore products')} <span aria-hidden="true">↓</span></a>
         {!isCampaign && <Link className="pr-secondary" href="/hikayemiz">{text('Hikâyemiz', 'Our story')} <span aria-hidden="true">↗</span></Link>}
       </div>
     </div>
-    <div className="pr-hero-art">
-      {featured ? <>
-        <StorefrontImage src={featured.image} alt={name + text(' dış görünüş', ' outside view')} width={1000} height={1250} sizes="(max-width: 760px) 100vw, 50vw" className="pr-hero-image" loading="eager" fetchPriority="high"/>
-        <Link href={productPath(featured) + (campaign?.slug ? '?kampanya=' + encodeURIComponent(campaign.slug) : '')} className="pr-art-link">{name} <span aria-hidden="true">↗</span></Link>
+    <div className="pr-hero-art" data-photo={!custom && (featured?.id === 'cookie-1' || featured?.id === 'cookie-3') ? 'pink' : undefined}>
+      {photo ? <>
+        <StorefrontImage key={photo} src={photo} alt={name} width={1000} height={1250} sizes="(max-width: 760px) 100vw, 50vw" className="pr-hero-image" loading="eager" fetchPriority="high"/>
+        {slides.length > 1 && <div className="pr-art-tools">
+          <button type="button" onClick={() => changeSlide(-1)} aria-label={text('Önceki ürün', 'Previous product')}>←</button>
+          <span aria-live="polite">{slide % slides.length + 1} / {slides.length}</span>
+          <button type="button" onClick={() => changeSlide(1)} aria-label={text('Sonraki ürün', 'Next product')}>→</button>
+        </div>}
+        {featured && !custom && <Link href={productPath(featured) + (campaign?.slug ? '?kampanya=' + encodeURIComponent(campaign.slug) : '')} className="pr-art-link">{name} <span aria-hidden="true">↗</span></Link>}
       </> : <div className="pr-art-fallback"><RoseMark/><span>Pink Rose Cafe</span></div>}
     </div>
   </section>;
