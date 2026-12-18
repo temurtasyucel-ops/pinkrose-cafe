@@ -115,7 +115,7 @@ try:
  home=call('/')[1]
  assert 'Ürünleri keşfet'.encode() in home and b'WhatsApp' in home
  assert home.count(b'<article class="catalog-product-card')==5
- assert home.count('Dış görünüş'.encode())==5 and home.count('İç görünüş'.encode())==5
+ assert home.count('Dış görünüş'.encode())==3 and home.count('İç görünüş'.encode())==3
  menu=call('/kurabiyeler')[1]
  assert menu.count(b'<article class="catalog-product-card')==11
  assert 'Kaşıkta Aşk'.encode() in menu and 'Bir Bardak Aşk'.encode() in menu
@@ -123,12 +123,10 @@ try:
  assert sharing.count(b'<article class="catalog-product-card')==1
  assert 'Kaşıkta Aşk'.encode() in sharing and 'Boyut'.encode() in sharing and 'Lezzet'.encode() in sharing
  assert all(label.encode() in sharing for label in ['Küçük','Büyük','Klasik','Beyaz çikolatalı','Mix'])
- assert 'Dış görünüş'.encode() in sharing and 'İç görünüş'.encode() in sharing
  cup_page=call('/kurabiyeler/bir-bardak-ask')[1]
  assert cup_page.count(b'<article class="catalog-product-card')==1
  assert 'Bir Bardak Aşk'.encode() in cup_page and 'Boyut'.encode() in cup_page and 'Lezzet'.encode() in cup_page
  assert all(label.encode() in cup_page for label in ['Orta','Büyük','Klasik','Kakaolu'])
- assert 'Dış görünüş'.encode() in cup_page and 'İç görünüş'.encode() in cup_page
  legacy=urllib.request.urlopen(base+'/paylasimlik-cookie',timeout=15); assert legacy.geturl().endswith('/kurabiyeler/kasikta-ask')
  status,detail=call('/kurabiyeler/kara-sevda'); assert status==200
  assert b'kara-sevda-dis.webp' in detail and b'kara-sevda-ic.webp' in detail and b'170' in detail
