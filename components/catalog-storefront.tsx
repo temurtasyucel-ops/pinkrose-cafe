@@ -6,7 +6,7 @@ import StorefrontImage from '@/components/storefront-image';
 import ProductNutrition from '@/components/product-nutrition';
 import { FlavourNotes, ProductLabels } from '@/components/shop-experience';
 import type { Campaign, Catalog, Product } from '@/lib/types';
-import { money } from '@/lib/types';
+import { money, liveCampaign } from '@/lib/types';
 import { localContent, type Language } from '@/lib/i18n';
 import { productPath, homeSelection } from '@/lib/storefront-pages';
 import { sharingCampaignPrice, vestelCampaignDefaults, validCampaignPricing } from '@/lib/campaign-pricing';
@@ -27,25 +27,90 @@ const whatsappLink = (phone: string, message: string) => {
   return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(message);
 };
 
+function RoseMark() {
+  return <svg viewBox="0 0 48 48" aria-hidden="true" className="pr-rose-mark"><path fill="currentColor" d="M24 2c4 0 6 5 8 7 3-2 8-3 11 0 3 3 2 8 0 11 3 2 5 5 4 9-1 4-5 6-9 6 0 5-4 9-8 9-3 0-5-2-6-4-3 3-6 5-10 3-4-2-5-6-5-10-4-1-8-4-8-9 0-4 3-7 7-9-1-4 0-9 4-11 4-2 8 0 11 3z"/><path d="M15 24c0-6 4-11 10-11s11 4 11 10c0 7-5 12-12 12-5 0-9-4-9-9 0-5 4-8 8-8 4 0 7 3 7 6s-2 5-5 5" fill="none" stroke="var(--pr-cream)" strokeWidth="2.5" strokeLinecap="round"/></svg>;
+}
+
 function Header({ catalog, campaign, language, onLanguage }: { catalog: Catalog; campaign?: Campaign; language: Language; onLanguage: (value: Language) => void }) {
+  const text = (tr: string, en: string) => language === 'en' ? en : tr;
   const phone = catalog.settings.whatsapp || '905075738349';
-  return (
-    <header className="sticky top-0 z-30 border-b border-[#f0cbdc] bg-[#fff9fc] px-3 py-2.5 sm:px-4 sm:py-3">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2">
-        <Link href="/" aria-label="Pink Rose Cafe ana sayfa" className="leading-tight">
-          <span className="block text-base font-black tracking-tight text-[#5b102d] min-[360px]:text-lg sm:text-xl">PINK ROSE <span className="text-[#a80000]">CAFE</span></span>
-          <span className="block whitespace-nowrap text-[7px] tracking-tight text-[#9b647b] min-[380px]:text-[8px] sm:text-[9px]">El yapımı cookie & kurabiye</span>
-        </Link>
-        <nav className="flex items-center gap-1 text-[10px] font-semibold text-[#5b102d] min-[380px]:gap-1.5 sm:gap-5 sm:text-sm">
-          <Link className="whitespace-nowrap" href="/kurabiyeler">{language === 'en' ? 'Products' : 'Ürünler'}</Link>
-          <Link className="hidden md:inline" href="/kutlama-etkinlik">{language === 'en' ? 'Events' : 'Etkinlik'}</Link>
-          <a className="hidden sm:inline" href="https://www.instagram.com/pinkrosecafe.tr/" target="_blank" rel="noreferrer">Instagram</a>
-          <div role="group" className="flex items-center gap-2" aria-label={language === 'en' ? 'Language' : 'Dil'}><button type="button" onClick={() => onLanguage('tr')} aria-pressed={language === 'tr'} className="grid min-h-10 min-w-7 place-items-center rounded px-0.5 py-1 text-[10px] font-bold min-[380px]:min-w-8 sm:min-h-11 sm:min-w-9 sm:px-1 sm:text-xs">TR</button><button type="button" onClick={() => onLanguage('en')} aria-pressed={language === 'en'} className="grid min-h-11 min-w-9 place-items-center rounded px-1 py-1 text-xs font-bold">EN</button></div>
-          <a href={whatsappLink(phone, language === 'en' ? 'Hello, I would like information about Pink Rose Cafe products.' : 'Merhaba, Pink Rose Cafe ürünleri hakkında bilgi almak istiyorum.')} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-full bg-[#a80000] px-2 py-2 text-[10px] text-white min-[380px]:px-2.5 sm:min-h-11 sm:px-4 sm:text-sm" style={{ color: '#ffffff' }}>WhatsApp</a>
-        </nav>
+  const offer = catalog.campaigns.find(c => c.slug === 'vestel' && liveCampaign(c));
+  const offerHref = offer ? '/kampanya/' + offer.slug : undefined;
+  const message = text('Merhaba, Pink Rose Cafe ürünleri hakkında bilgi almak istiyorum.', 'Hello, I would like information about Pink Rose Cafe products.');
+  const navLinks = <>
+    <Link href="/kurabiyeler">{text('Ürünler', 'Products')}</Link>
+    <Link href="/hikayemiz">{text('Hikâyemiz', 'Our story')}</Link>
+    <Link href="/kutlama-etkinlik">{text('Etkinlikler', 'Events')}</Link>
+    {offerHref && <Link href={offerHref}>{text('Vestel kampanyası', 'Vestel offer')}</Link>}
+  </>;
+  const languages = <div className="pr-languages" role="group" aria-label={text('Dil', 'Language')}>
+    <button type="button" onClick={() => onLanguage('tr')} aria-pressed={language === 'tr'}>TR</button>
+    <button type="button" onClick={() => onLanguage('en')} aria-pressed={language === 'en'}>EN</button>
+  </div>;
+  return <header className="pr-header">
+    <div className="pr-announcement">
+      {offerHref ? <Link href={offerHref}>{text('Vestel çalışanlarına özel lezzetleri keşfedin', 'Explore the special offer for Vestel employees')} <span aria-hidden="true">→</span></Link> : <span>{text('Manisa’dan el yapımı lezzetler', 'Handmade treats from Manisa')}</span>}
+    </div>
+    <div className="pr-nav">
+      <Link href="/" className="pr-brand" aria-label={text('Pink Rose Cafe ana sayfa', 'Pink Rose Cafe home')}>
+        <RoseMark/><span>PINK ROSE <small>CAFE</small></span>
+      </Link>
+      <nav className="pr-desktop-nav" aria-label={text('Ana menü', 'Main navigation')}>{navLinks}</nav>
+      <div className="pr-nav-actions">
+        {languages}
+        <a className="pr-contact" href={whatsappLink(phone, message)} target="_blank" rel="noreferrer">WhatsApp <span aria-hidden="true">↗</span></a>
+        <details className="pr-mobile-menu">
+          <summary aria-label={text('Menüyü aç veya kapat', 'Open or close menu')}><span aria-hidden="true">☰</span></summary>
+          <nav aria-label={text('Mobil menü', 'Mobile navigation')}>{navLinks}{languages}</nav>
+        </details>
       </div>
-    </header>
-  );
+    </div>
+  </header>;
+}
+
+function FeatureHero({ catalog, language, campaign, products }: { catalog: Catalog; language: Language; campaign?: Campaign; products?: Product[] }) {
+  const text = (tr: string, en: string) => language === 'en' ? en : tr;
+  const isCampaign = Boolean(campaign);
+  const candidates = (products || catalog.products).filter(p => p.active && p.stock && p.image);
+  const featured = candidates.find(p => p.id === catalog.settings.heroProductId) || candidates.find(p => p.id === 'cookie-1') || candidates[0];
+  const name = featured ? localContent(featured, 'name', featured.name, language) : '';
+  return <section className={'pr-hero' + (isCampaign ? ' pr-hero-campaign' : '')} data-enter>
+    <div className="pr-hero-copy">
+      <p className="pr-eyebrow"><span className="pr-dot"/> {isCampaign ? text('VESTEL KAMPANYASI', 'VESTEL OFFER') : text('PINK ROSE CAFE · MANİSA', 'PINK ROSE CAFE · MANISA')}</p>
+      <h1>{isCampaign ? <>{text('Vestel’e özel', 'Special for Vestel')} <em>{text('lezzetler.', 'treats.')}</em></> : <>{text('Cookie aşkı,', 'Cookie love,')} <em>{text('her ısırıkta.', 'in every bite.')}</em></>}</h1>
+      <p className="pr-hero-description">{isCampaign ? text('Vestel çalışanlarına özel ürünleri ve adetli alım fiyatlarını keşfedin.', 'Explore products and multi-item prices for Vestel employees.') : text('Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan el yapımı cookie ve kurabiyelerimizi keşfedin.', 'Discover our handmade cookies and biscuits with Callebaut Belgian chocolate and 100% churned butter.')}</p>
+      <div className="pr-hero-actions">
+        <a className="pr-primary" href="#urunler">{text('Ürünleri keşfet', 'Explore products')} <span aria-hidden="true">↓</span></a>
+        {!isCampaign && <Link className="pr-secondary" href="/hikayemiz">{text('Hikâyemiz', 'Our story')} <span aria-hidden="true">↗</span></Link>}
+      </div>
+    </div>
+    <div className="pr-hero-art">
+      {featured ? <>
+        <StorefrontImage src={featured.image} alt={name + text(' dış görünüş', ' outside view')} width={1000} height={1250} sizes="(max-width: 760px) 100vw, 50vw" className="pr-hero-image" loading="eager" fetchPriority="high"/>
+        <Link href={productPath(featured) + (campaign?.slug ? '?kampanya=' + encodeURIComponent(campaign.slug) : '')} className="pr-art-link">{name} <span aria-hidden="true">↗</span></Link>
+      </> : <div className="pr-art-fallback"><RoseMark/><span>Pink Rose Cafe</span></div>}
+    </div>
+  </section>;
+}
+
+function BrandRibbon({ language }: { language: Language }) {
+  const text = (tr: string, en: string) => language === 'en' ? en : tr;
+  return <div className="pr-ribbon" aria-label={text('Pink Rose özellikleri', 'Pink Rose highlights')}>
+    {[text('EL YAPIMI', 'HANDMADE'), text('CALLEBAUT ÇİKOLATASI', 'CALLEBAUT CHOCOLATE'), text('YAYIK TEREYAĞI', 'CHURNED BUTTER'), text('MANİSA’DAN', 'FROM MANISA')].map(item => <span key={item}><b aria-hidden="true">✳</b> {item}</span>)}
+  </div>;
+}
+
+function StoryFeature({ catalog, language }: { catalog: Catalog; language: Language }) {
+  const text = (tr: string, en: string) => language === 'en' ? en : tr;
+  const product = catalog.products.find(p => p.active && p.insideImage && p.id !== 'cookie-1') || catalog.products.find(p => p.active && p.insideImage);
+  return <section className="pr-story">
+    {product && <div className="pr-story-art"><StorefrontImage src={product.insideImage!} alt={localContent(product, 'name', product.name) + text(' iç görünüş', ' inside view')} width={960} height={1120} sizes="(max-width: 760px) 100vw, 42vw" className="pr-story-image"/></div>}
+    <div className="pr-story-copy"><p className="pr-eyebrow"><span className="pr-dot"/> PINK ROSE CAFE</p>
+      <h2>{text('Lezzetin içini de görün.', 'See what is inside.')}</h2>
+      <p>{text('Her cookie’nin dışını ve dolgusunu yakından inceleyin. Pink Rose’un Manisa’da başlayan hikâyesini keşfedin.', 'Take a closer look at each cookie and its filling. Discover the Pink Rose story that began in Manisa.')}</p>
+      <Link href="/hikayemiz" className="pr-secondary">{text('Hikâyemizi okuyun', 'Read our story')} <span aria-hidden="true">↗</span></Link>
+    </div>
+  </section>;
 }
 
 function ProductCard({ product, variants, campaign, getCampaignPrice, campaignSlug, language }: { product: Product; variants: Product[]; campaign?: boolean; getCampaignPrice?: (product: Product) => number; campaignSlug?: string; language: Language }) {
@@ -101,13 +166,13 @@ function ProductCard({ product, variants, campaign, getCampaignPrice, campaignSl
     setActiveImage(index);
   };
   return (
-    <article className="catalog-product-card flex h-full flex-col overflow-hidden rounded-[1.6rem] border border-[#edc7d9] bg-white shadow-sm transition-shadow hover:shadow-md">
+    <article className="pr-product-card catalog-product-card flex h-full flex-col overflow-hidden rounded-[1.6rem] border border-[#edc7d9] bg-white shadow-sm transition-shadow hover:shadow-md">
       <div className="relative">
         <div ref={galleryRef} role="region" aria-label={text(cardName + ' ürün fotoğrafları', cardName + ' product photos')} tabIndex={0} onScroll={event => {
           const track = event.currentTarget;
           const nextIndex = track.clientWidth ? Math.round(track.scrollLeft / track.clientWidth) : 0;
           if (nextIndex !== activeImage) setActiveImage(nextIndex);
-        }} className="flex aspect-square snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth bg-[#fff5f8] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:aspect-[4/3]">
+        }} className="pr-gallery flex aspect-square snap-x snap-mandatory overflow-x-auto overscroll-x-contain scroll-smooth bg-[#fff5f8] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:aspect-[4/3]">
           {images.length ? images.map((image, index) => (
             <div key={image.key} className="relative min-w-0 flex-[0_0_100%] snap-center">
               <StorefrontImage src={image.src} alt={image.alt} width={960} height={1120} sizes="(max-width: 639px) 94vw, (max-width: 1023px) 46vw, 31vw" className="h-full w-full object-contain p-4 sm:p-5" loading={index === 0 ? 'eager' : 'lazy'} draggable={false}/>
@@ -115,7 +180,7 @@ function ProductCard({ product, variants, campaign, getCampaignPrice, campaignSl
           )) : <div className="flex min-w-full items-center justify-center text-4xl font-black text-[#a80000]">Pink Rose</div>}
         </div>
         {images.length > 1 && (
-          <div className="grid grid-cols-2 gap-2 border-t border-[#f2d9e4] bg-white p-2.5" role="group" aria-label={text('Ürün görünüşünü seçin', 'Choose product view')}>
+          <div className="pr-gallery-controls grid grid-cols-2 gap-2 border-t border-[#f2d9e4] bg-white p-2.5" role="group" aria-label={text('Ürün görünüşünü seçin', 'Choose product view')}>
             {images.map((image, index) => (
               <button key={image.key} type="button" aria-pressed={activeImage === index} onClick={() => showImage(index)} className={'min-h-11 rounded-xl px-3 text-xs font-bold transition-colors ' + (activeImage === index ? 'bg-[#5b102d] text-white' : 'bg-[#fff2f7] text-[#5b102d] hover:bg-[#f9dfeb]')}>
                 {index === 0 ? text('Dış görünüş', 'Outside') : text('İç görünüş', 'Inside')}
@@ -237,7 +302,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
   if (mode === 'product' && product) {
     const detailPrice = campaign ? (product.id.startsWith('share-cookie-') || product.id.startsWith('cup-cookie-') ? sharingCampaignPrice(product) : config.singleItemPrice) : product.price;
     return (
-      <div className="min-h-screen bg-[#fff9fc] text-[#5b102d]">
+      <div className="pr-site min-h-screen">
         <Header catalog={catalog} campaign={campaign} language={language} onLanguage={setLanguage}/>
         <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
           {campaign?.slug === 'vestel' ? <Link href={'/kampanya/' + campaign.slug} className="text-sm font-semibold text-[#a80000] underline">← {text('Vestel kampanyasına dön', 'Back to the Vestel offer')}</Link> : <Link href="/kurabiyeler" className="text-sm font-semibold text-[#a80000] underline">← {text('Tüm ürünler', 'All products')}</Link>}
@@ -266,21 +331,25 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
   }
 
   return (
-    <div className="min-h-screen bg-[#fff9fc] text-[#5b102d]">
+    <div className="pr-site min-h-screen">
       <Header catalog={catalog} campaign={campaign} language={language} onLanguage={setLanguage}/>
       <main>
+        {(mode === 'home' || mode === 'campaign') ? <>
+          <FeatureHero catalog={catalog} language={language} campaign={mode === 'campaign' ? campaign : undefined} products={mode === 'campaign' ? products : undefined}/>
+          <BrandRibbon language={language}/>
+        </> : <>
         <section className="mx-auto max-w-6xl px-4 pb-5 pt-7 text-center sm:py-12">
-          <p className="inline-flex rounded-full bg-[#fde7ef] px-3 py-1.5 text-[10px] font-bold tracking-[.18em] text-[#a80000] sm:text-xs">{mode === 'campaign' ? text('VESTEL’E ÖZEL ÜRÜN KATALOĞU', 'SPECIAL VESTEL CATALOGUE') : text('MANİSA’DAN, SEVGİYLE', 'FROM MANISA, WITH LOVE')}</p>
+          <p className="inline-flex rounded-full bg-[#fde7ef] px-3 py-1.5 text-[10px] font-bold tracking-[.18em] text-[#a80000] sm:text-xs">{text('MANİSA’DAN, SEVGİYLE', 'FROM MANISA, WITH LOVE')}</p>
           <h1 className="mx-auto mt-3 max-w-3xl text-3xl font-black leading-tight sm:text-5xl">{title}</h1>
-          <p className={'mx-auto mt-3 max-w-2xl text-sm leading-6 text-[#80556a] sm:mt-4 sm:text-base sm:leading-7 ' + (mode === 'campaign' ? 'line-clamp-2 sm:line-clamp-none' : '')}>{description}</p>
-          {mode !== 'campaign' && <><p className="mt-3 text-sm font-semibold text-[#5b102d]">{text('Callebaut Belçika çikolatası · %100 yayık tereyağı', 'Callebaut Belgian chocolate · 100% churned butter')}</p><p className="mx-auto mt-2 max-w-2xl text-[11px] leading-5 text-[#80556a] sm:mt-3 sm:text-xs">{text('Bu site ürün kataloğudur; sipariş ve teslimat koşulları WhatsApp üzerinden görüşülür.', 'This is a product catalogue; orders and delivery terms are discussed via WhatsApp.')}</p></>}
-          {mode === 'home' && <div className="mt-4"><Link href="#urunler" className="inline-flex min-h-11 items-center rounded-full bg-[#a80000] px-6 py-2.5 font-bold text-white" style={{ color: '#ffffff' }}>{text('Ürünleri keşfet ↓', 'Explore products ↓')}</Link></div>}
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-[#80556a] sm:mt-4 sm:text-base sm:leading-7">{description}</p>
+          <p className="mt-3 text-sm font-semibold text-[#5b102d]">{text('Callebaut Belçika çikolatası · %100 yayık tereyağı', 'Callebaut Belgian chocolate · 100% churned butter')}</p>
+          <p className="mx-auto mt-2 max-w-2xl text-xs leading-5 text-[#80556a]">{text('Bu site ürün kataloğudur; sipariş ve teslimat koşulları WhatsApp üzerinden görüşülür.', 'This is a product catalogue; orders and delivery terms are discussed via WhatsApp.')}</p>
           {mode === 'events' && <div className="mt-5"><a href={inquiry} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-[#a80000] px-6 py-3 font-bold text-white" style={{ color: '#ffffff' }}>{text('Toplu talepler için WhatsApp’tan bilgi al', 'Ask about group orders on WhatsApp')}</a></div>}
-          {mode === 'campaign' && <div className="mt-4 inline-flex rounded-full bg-[#ffe5ef] px-4 py-2 text-xs font-bold text-[#a80000] sm:text-sm">{text('Vestel çalışanlarına özel fiyatlar', 'Special prices for Vestel employees')}</div>}
           {mode === 'cookies' && variantOnly && campaign?.slug === 'vestel' && <div className="mt-4"><Link href={'/kampanya/' + campaign.slug} className="inline-flex min-h-11 items-center font-bold text-[#a80000] underline underline-offset-4">← {text('Vestel kampanyasına dön', 'Back to the Vestel offer')}</Link></div>}
         </section>
+        </>}
         {mode === 'campaign' && (
-          <section className="mx-auto mb-4 max-w-6xl px-4 sm:mb-7">
+          <section className="pr-campaign-prices mx-auto mb-4 max-w-6xl px-4 sm:mb-7">
             <div className="rounded-3xl border border-[#edc7d9] bg-white p-3 shadow-sm sm:p-5">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
@@ -300,15 +369,15 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
             </div>
           </section>
         )}
-        <section id="urunler" className="mx-auto max-w-6xl px-4 pb-12 sm:pb-16">
+        <section id="urunler" className="pr-products mx-auto max-w-6xl px-4 pb-12 sm:pb-16">
           <div className="mb-4 flex items-end justify-between gap-3 sm:mb-6">
             <div>
               <p className="text-[10px] font-bold tracking-[.16em] text-[#a80000]">{mode === 'campaign' ? text('VESTEL’E ÖZEL', 'SPECIAL FOR VESTEL') : text('PINK ROSE CAFE', 'PINK ROSE CAFE')}</p>
-              <h2 className="mt-1 text-2xl font-black text-[#5b102d] sm:text-3xl">{mode === 'campaign' ? text('Kampanya ürünleri', 'Campaign products') : mode === 'home' ? text('Ürünleri keşfet', 'Explore the products') : title}</h2>
+              <h2 className="mt-1 text-2xl font-black text-[#5b102d] sm:text-3xl">{mode === 'campaign' ? text('Kampanya ürünleri', 'Campaign products') : mode === 'home' ? text('Cookie koleksiyonu', 'Cookie collection') : title}</h2>
             </div>
             <p className="hidden pb-1 text-sm text-[#80556a] sm:block">{shownCards.length} {text('ürün seçeneği', 'product choices')}</p>
           </div>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+          <div className="pr-product-grid grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
             {shownCards.map(group => {
               const useCampaignPrice = mode === 'campaign' || (campaign?.slug === 'vestel' && variantOnly);
               const priceFor = (item: Product) => {
@@ -320,6 +389,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
           </div>
           {mode !== 'campaign' && <div className="mt-8 rounded-3xl bg-[#fff2f7] p-5 text-center sm:mt-10 sm:p-7"><h2 className="text-xl font-bold">{text('Ürünler hakkında bilgi', 'Product information')}</h2><p className="mx-auto mt-2 max-w-2xl text-sm text-[#80556a]">{text('Ürün içeriği, stok durumu, hazırlık süresi ve teslimat koşulları için WhatsApp üzerinden birebir iletişim kurabilirsiniz.', 'Contact us directly via WhatsApp for ingredients, availability, preparation time and delivery terms.')}</p><a href={inquiry} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#a80000] px-6 py-3 font-bold text-white" style={{ color: '#ffffff' }}>{text('WhatsApp’tan bilgi al', 'Ask on WhatsApp')}</a></div>}
         </section>
+        {mode === 'home' && <StoryFeature catalog={catalog} language={language}/>}
       </main>
       <Footer catalog={catalog} language={language}/>
     </div>
@@ -328,5 +398,20 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
 
 function Footer({ catalog, language }: { catalog: Catalog; language: Language }) {
   const text = (tr: string, en: string) => language === 'en' ? en : tr;
-  return <footer className="border-t border-[#f0cbdc] bg-white px-4 py-8 text-sm text-[#80556a]"><div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 sm:flex-row"><div><strong className="text-[#5b102d]">Pink Rose Cafe</strong><p className="mt-1">{text('El yapımı cookie & kurabiye', 'Handmade cookies')}</p></div><nav aria-label={text('Yasal ve iletişim bağlantıları', 'Legal and contact links')} className="flex max-w-3xl flex-wrap gap-x-4 gap-y-2"><Link href="/iletisim">{text('İletişim', 'Contact')}</Link><Link href="/yasal/gizlilik">{text('Gizlilik', 'Privacy')}</Link><Link href="/yasal/kvkk">KVKK</Link><Link href="/yasal/cerezler">{text('Çerez politikası', 'Cookie policy')}</Link><Link href="/yasal/iptal-iade">{text('İptal ve iade', 'Cancellation & returns')}</Link><Link href="/yasal/teslimat-odeme">{text('Teslimat ve ödeme', 'Delivery & payment')}</Link><Link href="/yasal/on-bilgilendirme">{text('Ön bilgilendirme', 'Pre-contract information')}</Link><Link href="/yasal/mesafeli-satis">{text('Mesafeli satış', 'Distance sales')}</Link><Link href="/yasal/ticari-ileti">{text('Ticari ileti', 'Commercial messages')}</Link><Link href="/yasal/kullanim">{text('Kullanım koşulları', 'Terms of use')}</Link></nav></div></footer>;
+  return <footer className="pr-footer">
+    <div className="pr-footer-inner">
+      <div><Link href="/" className="pr-brand"><RoseMark/><span>PINK ROSE <small>CAFE</small></span></Link>
+        <p>{text('Manisa’dan el yapımı cookie ve kurabiyeler.', 'Handmade cookies and biscuits from Manisa.')}</p>
+      </div>
+      <nav aria-label={text('Yasal ve iletişim bağlantıları', 'Legal and contact links')}>
+        <Link href="/iletisim">{text('İletişim', 'Contact')}</Link>
+        <Link href="/yasal/gizlilik">{text('Gizlilik', 'Privacy')}</Link><Link href="/yasal/kvkk">KVKK</Link>
+        <Link href="/yasal/cerezler">{text('Çerez politikası', 'Cookie policy')}</Link><Link href="/yasal/iptal-iade">{text('İptal ve iade', 'Cancellation & returns')}</Link>
+        <Link href="/yasal/teslimat-odeme">{text('Teslimat ve ödeme', 'Delivery & payment')}</Link><Link href="/yasal/on-bilgilendirme">{text('Ön bilgilendirme', 'Pre-contract information')}</Link>
+        <Link href="/yasal/mesafeli-satis">{text('Mesafeli satış', 'Distance sales')}</Link><Link href="/yasal/ticari-ileti">{text('Ticari ileti', 'Commercial messages')}</Link>
+        <Link href="/yasal/kullanim">{text('Kullanım koşulları', 'Terms of use')}</Link>
+        <a href={catalog.settings.instagram || 'https://www.instagram.com/pinkrosecafe.tr/'} target="_blank" rel="noreferrer">Instagram ↗</a>
+      </nav>
+    </div>
+  </footer>;
 }
