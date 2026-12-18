@@ -27,7 +27,7 @@ assert.doesNotMatch(story, /Storefront|CampaignStorefront|<form|Sepete ekle|Sipa
 assert.match(story, /ürün tanıtım kataloğudur/, 'story page must identify the site as a catalogue');
 assert.doesNotMatch(storefront, /add to basket|Add to basket|Sepete ekle|Siparişi tamamla|Sipariş talebini oluştur|<form\b|\/api\/orders/, 'catalog UI must not expose checkout or order submission');
 assert.match(storefront, /Allergen information|Alerjen bilgisi/, 'catalog product cards must expose product-specific allergen details');
-assert.match(storefront, /≈' \+ product\.calories/, 'catalogue calorie values must be marked approximate');
+assert.match(storefront, /≈' \+ selectedProduct\.calories/, 'catalogue calorie values must be marked approximate');
 for (const legalPath of ['/yasal/gizlilik','/yasal/kvkk','/yasal/cerezler','/yasal/iptal-iade','/yasal/teslimat-odeme','/yasal/on-bilgilendirme','/yasal/mesafeli-satis','/yasal/ticari-ileti','/yasal/kullanim']) assert.ok(storefront.includes(legalPath), 'footer must link to ' + legalPath);
 assert.ok(legal.includes('on dört gün'), 'legal policy must explain the general 14-day withdrawal right');
 assert.ok(legal.includes('PINKROSE_LEGAL_NAME'), 'KVKK page must require the configured data-controller identity');
