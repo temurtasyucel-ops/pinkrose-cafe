@@ -44,7 +44,6 @@ function Header({ catalog, campaign, language, onLanguage }: { catalog: Catalog;
           <a href={whatsappLink(phone, language === 'en' ? 'Hello, I would like information about Pink Rose Cafe products.' : 'Merhaba, Pink Rose Cafe ürünleri hakkında bilgi almak istiyorum.')} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-full bg-[#a80000] px-2 py-2 text-[10px] text-white min-[380px]:px-2.5 sm:min-h-11 sm:px-4 sm:text-sm" style={{ color: '#ffffff' }}>WhatsApp</a>
         </nav>
       </div>
-      {campaign && <div className="mx-auto mt-2 max-w-6xl text-center text-xs font-semibold text-[#a80000]">Vestel’e özel ürün kataloğu</div>}
     </header>
   );
 }
@@ -273,7 +272,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
         <section className="mx-auto max-w-6xl px-4 pb-5 pt-7 text-center sm:py-12">
           <p className="inline-flex rounded-full bg-[#fde7ef] px-3 py-1.5 text-[10px] font-bold tracking-[.18em] text-[#a80000] sm:text-xs">{mode === 'campaign' ? text('VESTEL’E ÖZEL ÜRÜN KATALOĞU', 'SPECIAL VESTEL CATALOGUE') : text('MANİSA’DAN, SEVGİYLE', 'FROM MANISA, WITH LOVE')}</p>
           <h1 className="mx-auto mt-3 max-w-3xl text-3xl font-black leading-tight sm:text-5xl">{title}</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-[#80556a] sm:mt-4 sm:text-base sm:leading-7">{description}</p>
+          <p className={'mx-auto mt-3 max-w-2xl text-sm leading-6 text-[#80556a] sm:mt-4 sm:text-base sm:leading-7 ' + (mode === 'campaign' ? 'line-clamp-2 sm:line-clamp-none' : '')}>{description}</p>
           {mode !== 'campaign' && <><p className="mt-3 text-sm font-semibold text-[#5b102d]">{text('Callebaut Belçika çikolatası · %100 yayık tereyağı', 'Callebaut Belgian chocolate · 100% churned butter')}</p><p className="mx-auto mt-2 max-w-2xl text-[11px] leading-5 text-[#80556a] sm:mt-3 sm:text-xs">{text('Bu site ürün kataloğudur; sipariş ve teslimat koşulları WhatsApp üzerinden görüşülür.', 'This is a product catalogue; orders and delivery terms are discussed via WhatsApp.')}</p></>}
           {mode === 'home' && <div className="mt-4"><Link href="#urunler" className="inline-flex min-h-11 items-center rounded-full bg-[#a80000] px-6 py-2.5 font-bold text-white" style={{ color: '#ffffff' }}>{text('Ürünleri keşfet ↓', 'Explore products ↓')}</Link></div>}
           {mode === 'events' && <div className="mt-5"><a href={inquiry} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-[#a80000] px-6 py-3 font-bold text-white" style={{ color: '#ffffff' }}>{text('Toplu talepler için WhatsApp’tan bilgi al', 'Ask about group orders on WhatsApp')}</a></div>}
@@ -281,23 +280,23 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
           {mode === 'cookies' && variantOnly && campaign?.slug === 'vestel' && <div className="mt-4"><Link href={'/kampanya/' + campaign.slug} className="inline-flex min-h-11 items-center font-bold text-[#a80000] underline underline-offset-4">← {text('Vestel kampanyasına dön', 'Back to the Vestel offer')}</Link></div>}
         </section>
         {mode === 'campaign' && (
-          <section className="mx-auto mb-6 max-w-6xl px-4 sm:mb-9">
-            <div className="rounded-3xl border border-[#edc7d9] bg-white p-4 shadow-sm sm:p-6">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-[10px] font-bold tracking-[.16em] text-[#a80000]">{text('VESTEL KAMPANYASI', 'VESTEL CAMPAIGN')}</p>
-                  <h2 className="mt-1 text-lg font-bold text-[#5b102d] sm:text-xl">{text('Adetli alım fiyatları', 'Multi-item prices')}</h2>
+          <section className="mx-auto mb-4 max-w-6xl px-4 sm:mb-7">
+            <div className="rounded-3xl border border-[#edc7d9] bg-white p-3 shadow-sm sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-[9px] font-bold tracking-[.16em] text-[#a80000] sm:text-[10px]">{text('VESTEL KAMPANYASI', 'VESTEL CAMPAIGN')}</p>
+                  <h2 className="mt-0.5 text-base font-bold text-[#5b102d] sm:text-xl">{text('Adetli alım fiyatları', 'Multi-item prices')}</h2>
                 </div>
+                <a href={campaignInquiry} target="_blank" rel="noreferrer" className="inline-flex min-h-10 shrink-0 items-center rounded-full bg-[#a80000] px-3 py-2 text-xs font-bold text-white sm:min-h-11 sm:px-4 sm:text-sm" style={{ color: '#ffffff' }}>{text('WhatsApp’tan sor', 'Ask on WhatsApp')}</a>
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
-                {config.packages.map(pack => <div key={pack.qty} className="flex min-h-[4.5rem] flex-col justify-center rounded-2xl bg-[#fff2f7] px-3 py-2 text-center"><p className="text-xs text-[#80556a]">{pack.qty} {text('adet', 'items')}</p><strong className="text-base text-[#5b102d] sm:text-lg">{displayMoney(pack.price)}</strong></div>)}
-                <div className="col-span-2 flex min-h-[4.5rem] flex-col justify-center rounded-2xl bg-[#5b102d] px-3 py-2 text-center text-white sm:col-span-1"><p className="text-xs text-white/80">{text('Tek ürün', 'Single item')}</p><strong className="text-base sm:text-lg">{displayMoney(config.singleItemPrice)}</strong></div>
+              <div className="mt-2 grid grid-cols-5 gap-1 sm:mt-3 sm:gap-2">
+                {config.packages.map(pack => <div key={pack.qty} className="flex min-w-0 min-h-[3.5rem] flex-col justify-center rounded-xl bg-[#fff2f7] px-1 py-2 text-center sm:min-h-[4.5rem] sm:rounded-2xl sm:px-2"><p className="whitespace-nowrap text-[9px] leading-4 text-[#80556a] sm:text-xs">{pack.qty} {text('adet', 'items')}</p><strong className="block whitespace-nowrap text-[9px] font-bold text-[#5b102d] min-[380px]:text-[10px] sm:text-base">{displayMoney(pack.price)}</strong></div>)}
+                <div className="flex min-w-0 min-h-[3.5rem] flex-col justify-center rounded-xl bg-[#5b102d] px-1 py-2 text-center text-white sm:min-h-[4.5rem] sm:rounded-2xl sm:px-2"><p className="whitespace-nowrap text-[9px] leading-4 text-white/80 sm:text-xs">{text('Tekli', 'Single')}</p><strong className="block whitespace-nowrap text-[9px] font-bold min-[380px]:text-[10px] sm:text-base">{displayMoney(config.singleItemPrice)}</strong></div>
               </div>
-              <details className="mt-3 border-t border-[#f1d3e0] pt-1 text-xs leading-5 text-[#80556a]">
-                <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-[#5b102d]">{text('Etkinlik, teslimat ve sipariş bilgileri', 'Event, delivery and ordering details')}</summary>
+              <details className="mt-2 border-t border-[#f1d3e0] pt-1 text-xs leading-5 text-[#80556a]">
+                <summary className="flex min-h-10 cursor-pointer items-center font-semibold text-[#5b102d]">{text('Etkinlik, teslimat ve sipariş bilgileri', 'Event, delivery and ordering details')}</summary>
                 <p className="pb-2">{text('Bu sayfa ürün ve kampanya fiyatlarını tanıtan katalogdur; web üzerinden sipariş veya ödeme alınmaz. Satış koşulları WhatsApp üzerinden birebir teyit edilir. ', 'This is a product and campaign catalogue; online orders and payments are not accepted. Sales terms are confirmed directly via WhatsApp. ')}{text('Etkinlik fiyatı', 'Event price')}: {displayMoney(config.eventUnitPrice)} / {text('adet', 'item')}, {text('en az', 'minimum')} {config.eventMinQty} {text('adet', 'items')}. {text('Ücretsiz elden teslimat; teslim noktası ve saat WhatsApp üzerinden netleştirilir.', 'Free hand delivery; the handover point and time are arranged on WhatsApp.')}</p>
               </details>
-              <a href={campaignInquiry} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#a80000] px-5 py-3 text-center text-sm font-bold text-white sm:w-auto" style={{ color: '#ffffff' }}>{text('Fiyat, stok ve teslimat için WhatsApp’tan bilgi al', 'Ask on WhatsApp about prices, stock and delivery')}</a>
             </div>
           </section>
         )}
