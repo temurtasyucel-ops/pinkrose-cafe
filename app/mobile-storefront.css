@@ -1742,3 +1742,21 @@ footer .wordmark span {
   .pr-site .pr-detail-main { padding: 20px 16px 36px; }
   .pr-site .pr-detail-info { padding-top: 4px; }
 }
+
+/* Keep the featured photograph large while retaining its entire product and name. */
+.pr-site .pr-hero-art[data-photo=pink] { background: #f6cfe0; }
+.pr-site .pr-hero-art[data-photo=pink] .pr-hero-image {
+  left: 50%; right: auto; width: min(100%, 82vh); transform: translateX(-50%); object-fit: cover;
+}
+@media (min-width: 761px) {
+  .pr-site .pr-hero-copy { padding-right: clamp(20px, 2vw, 40px); }
+  .pr-site .pr-hero h1 { font-size: clamp(48px, 5.5vw, 94px); }
+}
+
+.pr-site .pr-art-tools { position: absolute; bottom: 16px; left: 16px; display: flex; align-items: center; gap: 4px; padding: 3px; border: 2px solid var(--pr-ink); border-radius: 5px; background: var(--pr-cream); color: var(--pr-ink); }
+.pr-site .pr-art-tools button { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 3px; background: var(--pr-butter); color: var(--pr-ink); font-size: 20px; font-weight: 800; }
+.pr-site .pr-art-tools span { padding: 0 5px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+@media (max-width: 400px) {
+  .pr-site .pr-art-tools { bottom: 8px; left: 8px; }
+  .pr-site .pr-art-link { bottom: 8px; right: 8px; }
+}
