@@ -104,7 +104,7 @@ function StoryFeature({ catalog, language }: { catalog: Catalog; language: Langu
   const text = (tr: string, en: string) => language === 'en' ? en : tr;
   const product = catalog.products.find(p => p.active && p.insideImage && p.id !== 'cookie-1') || catalog.products.find(p => p.active && p.insideImage);
   return <section className="pr-story">
-    {product && <div className="pr-story-art"><StorefrontImage src={product.insideImage!} alt={localContent(product, 'name', product.name) + text(' iç görünüş', ' inside view')} width={960} height={1120} sizes="(max-width: 760px) 100vw, 42vw" className="pr-story-image"/></div>}
+    {product && <div className="pr-story-art"><StorefrontImage src={product.insideImage!} alt={localContent(product, 'name', product.name, language) + text(' iç görünüş', ' inside view')} width={960} height={1120} sizes="(max-width: 760px) 100vw, 42vw" className="pr-story-image"/></div>}
     <div className="pr-story-copy"><p className="pr-eyebrow"><span className="pr-dot"/> PINK ROSE CAFE</p>
       <h2>{text('Lezzetin içini de görün.', 'See what is inside.')}</h2>
       <p>{text('Her cookie’nin dışını ve dolgusunu yakından inceleyin. Pink Rose’un Manisa’da başlayan hikâyesini keşfedin.', 'Take a closer look at each cookie and its filling. Discover the Pink Rose story that began in Manisa.')}</p>
