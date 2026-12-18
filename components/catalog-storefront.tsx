@@ -1,6 +1,6 @@
 'use client';
 import { productAllergenDeclaration } from '@/lib/allergens';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import StorefrontImage from '@/components/storefront-image';
 import ProductNutrition from '@/components/product-nutrition';
@@ -31,7 +31,7 @@ function RoseMark() {
   return <svg viewBox="0 0 48 48" aria-hidden="true" className="pr-rose-mark"><path fill="currentColor" d="M24 2c4 0 6 5 8 7 3-2 8-3 11 0 3 3 2 8 0 11 3 2 5 5 4 9-1 4-5 6-9 6 0 5-4 9-8 9-3 0-5-2-6-4-3 3-6 5-10 3-4-2-5-6-5-10-4-1-8-4-8-9 0-4 3-7 7-9-1-4 0-9 4-11 4-2 8 0 11 3z"/><path d="M15 24c0-6 4-11 10-11s11 4 11 10c0 7-5 12-12 12-5 0-9-4-9-9 0-5 4-8 8-8 4 0 7 3 7 6s-2 5-5 5" fill="none" stroke="var(--pr-cream)" strokeWidth="2.5" strokeLinecap="round"/></svg>;
 }
 
-function Header({ catalog, campaign, language, onLanguage }: { catalog: Catalog; campaign?: Campaign; language: Language; onLanguage: (value: Language) => void }) {
+function Header({ catalog, campaign, language, onLanguage, showLanguages = true }: { catalog: Catalog; campaign?: Campaign; language: Language; onLanguage: (value: Language) => void; showLanguages?: boolean }) {
   const text = (tr: string, en: string) => language === 'en' ? en : tr;
   const phone = catalog.settings.whatsapp || '905075738349';
   const offer = catalog.campaigns.find(c => c.slug === 'vestel' && liveCampaign(c));
@@ -57,11 +57,11 @@ function Header({ catalog, campaign, language, onLanguage }: { catalog: Catalog;
       </Link>
       <nav className="pr-desktop-nav" aria-label={text('Ana menü', 'Main navigation')}>{navLinks}</nav>
       <div className="pr-nav-actions">
-        {languages}
+        {showLanguages && languages}
         <a className="pr-contact" href={whatsappLink(phone, message)} target="_blank" rel="noreferrer">WhatsApp <span aria-hidden="true">↗</span></a>
         <details className="pr-mobile-menu">
           <summary aria-label={text('Menüyü aç veya kapat', 'Open or close menu')}><span aria-hidden="true">☰</span></summary>
-          <nav aria-label={text('Mobil menü', 'Mobile navigation')}>{navLinks}{languages}</nav>
+          <nav aria-label={text('Mobil menü', 'Mobile navigation')}>{navLinks}{showLanguages && languages}</nav>
         </details>
       </div>
     </div>
@@ -248,6 +248,32 @@ function productCardGroups(products: Product[], source: Product[]): ProductCardG
   return groups;
 }
 
+function DetailGallery({ product, language }: { product: Product; language: Language }) {
+  const [index, setIndex] = useState(0);
+  const track = useRef<HTMLDivElement>(null);
+  const name = localContent(product, 'name', product.name, language);
+  const images = [
+    { src: product.image, label: language === 'en' ? 'Outside' : 'Dış görünüş' },
+    { src: product.insideImage, label: language === 'en' ? 'Inside' : 'İç görünüş' },
+  ].filter((image): image is { src: string; label: string } => Boolean(image.src));
+  return <div className="pr-detail-gallery">
+    <div className="pr-detail-track" ref={track} role="region" aria-label={name} tabIndex={0} onScroll={event => {
+      const el = event.currentTarget;
+      if (el.clientWidth) setIndex(Math.round(el.scrollLeft / el.clientWidth));
+    }}>
+      {images.map(image => <div className="pr-detail-slide" key={image.label}>
+        <StorefrontImage src={image.src} alt={name + ' · ' + image.label} width={1000} height={1250} sizes="(max-width: 767px) 100vw, 50vw" loading={image === images[0] ? 'eager' : 'lazy'}/>
+      </div>)}
+    </div>
+    {images.length > 1 && <div className="pr-detail-controls" role="group" aria-label={language === 'en' ? 'Choose view' : 'Görünüş seçin'}>
+      {images.map((image, i) => <button key={image.label} type="button" aria-pressed={index === i} onClick={() => {
+        if (track.current) track.current.scrollTo({ left: i * track.current.clientWidth, behavior: 'smooth' });
+        setIndex(i);
+      }}>{image.label}</button>)}
+    </div>}
+  </div>;
+}
+
 function ProductInformation({ product, language }: { product: Product; language: Language }) {
   const ingredients = localContent(product, 'ingredients', product.ingredients || product.description, language);
   const allergens = localContent(product, 'allergens', productAllergenDeclaration(product.id, language) || (language === 'en' ? 'Ask us for allergen information.' : 'Alerjen bilgisi için WhatsApp üzerinden bilgi alınız.'), language);
@@ -304,14 +330,11 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
     return (
       <div className="pr-site min-h-screen">
         <Header catalog={catalog} campaign={campaign} language={language} onLanguage={setLanguage}/>
-        <main className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
+        <main className="pr-detail-main mx-auto max-w-6xl px-4 py-8 sm:py-12">
           {campaign?.slug === 'vestel' ? <Link href={'/kampanya/' + campaign.slug} className="text-sm font-semibold text-[#a80000] underline">← {text('Vestel kampanyasına dön', 'Back to the Vestel offer')}</Link> : <Link href="/kurabiyeler" className="text-sm font-semibold text-[#a80000] underline">← {text('Tüm ürünler', 'All products')}</Link>}
           <div className="mt-5 grid gap-8 md:grid-cols-2">
-            <div className="grid gap-3 sm:grid-cols-2">
-              {product.image && <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#fff2f7] sm:col-span-2"><StorefrontImage src={product.image} alt={content(product, 'name', product.name)} width={1000} height={1250} sizes="(max-width: 700px) 100vw, 50vw" loading="eager"/></div>}
-              {product.insideImage && <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#fff2f7] sm:col-span-2"><StorefrontImage src={product.insideImage} alt={content(product, 'name', product.name) + (language === 'en' ? ' filling' : ' iç dolgu')} width={1000} height={1250} sizes="(max-width: 700px) 100vw, 50vw" loading="lazy"/></div>}
-            </div>
-            <section>
+            <DetailGallery product={product} language={language}/>
+            <section className="pr-detail-info">
               <p className="text-xs font-bold tracking-[.16em] text-[#a80000]">{content(product, 'category', product.category)}</p>
               <h1 className="mt-2 text-4xl font-black">{content(product, 'name', product.name)}</h1>
               <FlavourNotes product={product} language={language}/>
@@ -414,4 +437,12 @@ function Footer({ catalog, language }: { catalog: Catalog; language: Language })
       </nav>
     </div>
   </footer>;
+}
+
+export function BrandPageChrome({ catalog, children }: { catalog: Catalog; children: ReactNode }) {
+  return <div className="pr-site pr-standalone min-h-screen">
+    <Header catalog={catalog} language="tr" onLanguage={() => {}} showLanguages={false}/>
+    {children}
+    <Footer catalog={catalog} language="tr"/>
+  </div>;
 }
