@@ -113,17 +113,22 @@ try:
  legacy_box=call('/kutunu-olustur')
  assert legacy_box[0]==200 and b'https://www.pinkrosecafe.com.tr/kurabiyeler' in legacy_box[1]
  home=call('/')[1]
- assert 'Ürün kataloğunu incele'.encode() in home and b'WhatsApp' in home
- assert home.count(b'<article class="overflow-hidden rounded-2xl border')==5
+ assert 'Ürünleri keşfet'.encode() in home and b'WhatsApp' in home
+ assert home.count(b'<article class="catalog-product-card')==5
+ assert home.count('Dış görünüş'.encode())==5 and home.count('İç görünüş'.encode())==5
  menu=call('/kurabiyeler')[1]
- assert menu.count(b'<article class="overflow-hidden rounded-2xl border')==11
+ assert menu.count(b'<article class="catalog-product-card')==11
  assert 'Kaşıkta Aşk'.encode() in menu and 'Bir Bardak Aşk'.encode() in menu
  sharing=call('/kurabiyeler/kasikta-ask')[1]
- assert sharing.count(b'<article class="overflow-hidden rounded-2xl border')==6
- assert 'Kaşıkta Aşk'.encode() in sharing and '480–600 g'.encode() in sharing and '1.000–1.200 g'.encode() in sharing
+ assert sharing.count(b'<article class="catalog-product-card')==1
+ assert 'Kaşıkta Aşk'.encode() in sharing and 'Boyut'.encode() in sharing and 'Lezzet'.encode() in sharing
+ assert all(label.encode() in sharing for label in ['Küçük','Büyük','Klasik','Beyaz çikolatalı','Mix'])
+ assert 'Dış görünüş'.encode() in sharing and 'İç görünüş'.encode() in sharing
  cup_page=call('/kurabiyeler/bir-bardak-ask')[1]
- assert cup_page.count(b'<article class="overflow-hidden rounded-2xl border')==4
- assert 'Bir Bardak Aşk'.encode() in cup_page and 'Orta Boy'.encode() in cup_page and 'Büyük Boy'.encode() in cup_page and 'Kakaolu'.encode() in cup_page and 'Bitter'.encode() in cup_page
+ assert cup_page.count(b'<article class="catalog-product-card')==1
+ assert 'Bir Bardak Aşk'.encode() in cup_page and 'Boyut'.encode() in cup_page and 'Lezzet'.encode() in cup_page
+ assert all(label.encode() in cup_page for label in ['Orta','Büyük','Klasik','Kakaolu'])
+ assert 'Dış görünüş'.encode() in cup_page and 'İç görünüş'.encode() in cup_page
  legacy=urllib.request.urlopen(base+'/paylasimlik-cookie',timeout=15); assert legacy.geturl().endswith('/kurabiyeler/kasikta-ask')
  status,detail=call('/kurabiyeler/kara-sevda'); assert status==200
  assert b'kara-sevda-dis.webp' in detail and b'kara-sevda-ic.webp' in detail and b'170' in detail
