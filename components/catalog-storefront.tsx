@@ -180,7 +180,7 @@ function ProductCard({ product, variants, campaign, getCampaignPrice, campaignSl
     setActiveImage(index);
   };
   return (
-    <article className="pr-product-card catalog-product-card flex h-full flex-col overflow-hidden rounded-[1.6rem] border border-[#edc7d9] bg-white shadow-sm transition-shadow hover:shadow-md">
+    <article className="catalog-product-card pr-product-card flex h-full flex-col overflow-hidden rounded-[1.6rem] border border-[#edc7d9] bg-white shadow-sm transition-shadow hover:shadow-md">
       <div className="relative">
         <div ref={galleryRef} role="region" aria-label={text(cardName + ' ürün fotoğrafları', cardName + ' product photos')} tabIndex={0} onScroll={event => {
           const track = event.currentTarget;

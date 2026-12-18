@@ -1760,3 +1760,6 @@ footer .wordmark span {
   .pr-site .pr-art-tools { bottom: 8px; left: 8px; }
   .pr-site .pr-art-link { bottom: 8px; right: 8px; }
 }
+
+.pr-site .pr-hero-copy { min-width: 0; }
+.pr-site .pr-hero h1 { width: 100%; text-wrap: wrap; }
