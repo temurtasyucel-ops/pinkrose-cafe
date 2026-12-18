@@ -71,7 +71,7 @@ export default function StorefrontImage({
       draggable={draggable}
       style={style}
       onError={onError}
-      unoptimized={!image.local}
+      unoptimized={!image.local || image.src.startsWith("/api/images/")}
     />
   );
 }

@@ -115,7 +115,9 @@ try:
  home=call('/')[1]
  assert 'Ürünleri keşfet'.encode() in home and b'WhatsApp' in home
  assert home.count(b'<article class="catalog-product-card')==5
- assert home.count('Dış görünüş'.encode())==3 and home.count('İç görünüş'.encode())==3
+ assert home.count(b'class="pr-gallery-toggle"')==3
+ assert b'pr-gallery-outside' in home and b'pr-gallery-inside' in home
+ assert b'href="/kampanya/vestel"' not in home
  menu=call('/kurabiyeler')[1]
  assert menu.count(b'<article class="catalog-product-card')==11
  assert 'Kaşıkta Aşk'.encode() in menu and 'Bir Bardak Aşk'.encode() in menu
@@ -138,6 +140,9 @@ try:
  assert b'/kurabiyeler/kara-sevda' not in call('/sitemap.xml')[1]
  records['cookie-3']['data']['active']=True
  assert b'/kurabiyeler/kara-sevda' in call('/sitemap.xml')[1]
+ event=call('/kutlama-etkinlik')[1]
+ assert b'class="pr-event-form"' in event and b'name="guests"' in event and b'name="date"' in event
+ assert b'<article class="catalog-product-card' not in event
  print('PASS: catalog-only homepage, product catalogue, product details, Vestel-compatible routing, event page, redirects and sitemap.')
 
  # No public web endpoint can create an order, event inquiry or tracking insight.
