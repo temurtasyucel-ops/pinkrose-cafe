@@ -3,7 +3,7 @@ import subprocess, os, time, json, threading, urllib.request, urllib.error, uuid
 from concurrent.futures import ThreadPoolExecutor
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from urllib.parse import parse_qs, urlparse
-records, orders = {}, {}
+records, orders, images = {}, {}, {}
 faults={'order_save':False}
 class Mock(BaseHTTPRequestHandler):
  def do_PATCH(self):
@@ -19,8 +19,13 @@ class Mock(BaseHTTPRequestHandler):
   self.send_response(status); self.send_header('Content-Type', 'application/json'); self.end_headers(); self.wfile.write(json.dumps(data).encode())
  def do_POST(self):
   if self.path.startswith('/storage/v1/object/'):
-   self.rfile.read(int(self.headers.get('Content-Length','0')))
-   return self.out({'statusCode':'500','error':'StorageError','message':'PRIVATE-STORAGE-BACKEND-DETAIL'},500)
+   image=self.rfile.read(int(self.headers.get('Content-Length','0')))
+   content_type=self.headers.get('Content-Type','')
+   if not image.startswith(b'\x89PNG\r\n\x1a\n') or content_type!='image/png':
+    return self.out({'statusCode':'400','error':'StorageError','message':'Invalid fixture'},400)
+   key=self.path.rsplit('/',1)[-1]
+   images[key]=image
+   return self.out({'Key':'product-images/'+key,'Id':key},200)
   data=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
   if self.path.startswith('/rest/v1/rpc/consume_rate_limit'): return self.out(True)
   if self.path.startswith('/rest/v1/records'):
@@ -151,5 +156,32 @@ try:
  assert call('/api/inquiries',{'customer':'Test','phone':'05060584705','quantity':30,'occasion':'Etkinlik / davet'})[0]==410
  assert call('/api/insights',{'event':'product_view','productId':'cookie-1','quantity':1})[0]==410
  print('PASS: public order, event inquiry and analytics write APIs are disabled (HTTP 410).')
+ # Verify a valid photo upload, its product reference, price/stock changes, and
+ # an explicit status update against the isolated service.
+ assert call('/panel',admin=True)[0]==200
+ fixture=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aXn0AAAAASUVORK5CYII=')
+ boundary='pinkrose-panel-fixture'
+ multipart=(f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="fixture.png"\r\nContent-Type: image/png\r\n\r\n'.encode()
+            +fixture+f'\r\n--{boundary}--\r\n'.encode())
+ req=urllib.request.Request(base+'/api/upload',data=multipart,headers={'Origin':base,'Cookie':cookie,'Content-Type':'multipart/form-data; boundary='+boundary})
+ with urllib.request.urlopen(req,timeout=15) as response:
+  uploaded=json.load(response)['url']
+ assert uploaded.startswith('/api/images/') and images[uploaded.rsplit('/',1)[-1]]==fixture
+ product={**records['cookie-1']['data'],'image':uploaded,'price':20750,'stock':False}
+ assert call('/api/admin',{'kind':'product','data':product},admin=True)[0]==200
+ updated=next(p for p in call('/api/admin',admin=True)[1]['products'] if p['id']=='cookie-1')
+ assert updated['image']==uploaded and updated['price']==20750 and updated['stock'] is False
+
+ order_id=str(uuid.uuid4())
+ order={'id':order_id,'number':'TEST-PANEL','customer':'Fixture','phone':'','status':'Onay bekliyor',
+        'demo':True,'created':now.isoformat(),'type':'Gel-al','address':'','note':'','date':'','items':[],
+        'subtotal':0,'discount':0,'deliveryFee':0,'total':0}
+ orders[order_id]={'id':order_id,'created':order['created'],'request_key':order_id,'data':order}
+ change={'kind':'status','data':{'id':order_id,'status':'Hazırlanıyor','expected':'Onay bekliyor'}}
+ assert call('/api/admin',change,admin=True)[0]==200
+ assert orders[order_id]['data']['status']=='Hazırlanıyor'
+ assert orders[order_id]['data']['statusHistory'][-1]['from']=='Onay bekliyor'
+ assert call('/api/admin',change,admin=True)[0]==400
+ print('PASS: panel photo upload, price and stock save, and order status history with stale-write rejection.')
 finally:
  p.terminate(); p.wait(timeout=10); mock.shutdown(); log.close()
