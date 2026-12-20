@@ -130,8 +130,9 @@
 .reviewHint,.reviewCookies {color:var(--pr-muted);font-size:13px}
 .reviewHint {margin:4px 0 0}
 .reviewCookies {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 6px;margin-top:3px;overflow-wrap:anywhere}
-.reviewActions {display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:4px}
-.reviewActions .clearBox {padding-inline:8px}
+.reviewActions {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px;margin-top:6px}
+.reviewRowButtons {display:flex;align-items:center;gap:4px;margin-inline-start:auto}
+.reviewRowButtons .clearBox {padding-inline:4px}
 .reviewBoxEditor {display:grid;gap:8px;margin-top:5px;padding-bottom:4px;border-top:1px solid var(--pr-line)}
 .reviewShare {display:grid;gap:5px;margin-top:6px}
 .summaryDialog:has(.reviewShare) {scroll-padding-bottom:140px}

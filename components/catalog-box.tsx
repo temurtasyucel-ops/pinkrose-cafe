@@ -26,23 +26,32 @@ function boxLabel(size:number,language:Language){
   return language==='en'?size+'-cookie box':sizeLabels[size]+' kurabiye kutusu';
 }
 
-function ReviewActions({label,quantity,editing,language,onEdit,onRemove}:{
+function ReviewActions({label,quantity,editing,language,onEdit,onIncrease,onRemove}:{
   label:string;
   quantity:number;
   editing:boolean;
   language:Language;
   onEdit:()=>void;
+  onIncrease?:()=>void;
   onRemove:()=>void;
 }){
-  const editLabel=language==='en'?'Edit':'Düzenle';
-  const removeLabel=quantity>1?(language==='en'?'Remove one':'Birini kaldır'):(language==='en'?'Remove':'Kaldır');
+  const text=(tr:string,en:string)=>language==='en'?en:tr;
+  const editLabel=text('Düzenle','Edit');
+  const removeLabel=quantity>1?text('Birini kaldır','Remove one'):text('Kaldır','Remove');
   return <div className={styles.reviewActions}>
-    <button type="button" className={styles.outlineButton} aria-expanded={editing} aria-label={label+' · '+editLabel} onClick={onEdit}>
-      {editLabel}
-    </button>
-    <button type="button" className={styles.clearBox} aria-label={label+' · '+removeLabel} onClick={onRemove}>
-      {removeLabel}
-    </button>
+    <div className={styles.quantity} role="group" aria-label={label+' · '+text('Adet','Quantity')}>
+      <button type="button" aria-label={label+' · '+text('Adedi azalt','Decrease quantity')} disabled={editing} onClick={onRemove}>−</button>
+      <span aria-live="polite" aria-atomic="true">{quantity}</span>
+      <button type="button" aria-label={label+' · '+text('Adedi artır','Increase quantity')} disabled={editing||!onIncrease} onClick={onIncrease}>+</button>
+    </div>
+    <div className={styles.reviewRowButtons}>
+      <button type="button" className={styles.outlineButton} aria-expanded={editing} aria-label={label+' · '+editLabel} onClick={onEdit}>
+        {editLabel}
+      </button>
+      <button type="button" className={styles.clearBox} aria-label={label+' · '+removeLabel} onClick={onRemove}>
+        {removeLabel}
+      </button>
+    </div>
   </div>;
 }
 
@@ -430,6 +439,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     const editing=boxEdit?.ids[0]===group.ids[0];
     return <>
       <ReviewActions label={(index+1)+'. '+boxLabel(group.size,language)} quantity={group.ids.length} editing={editing} language={language}
+        onIncrease={group.unitTotal===null?undefined:()=>addBox({size:group.size,selection:group.selection})}
         onEdit={()=>{
           setEditingId(undefined);
           if(editing)setBoxEdit(undefined);
@@ -454,6 +464,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     const editing=editingId===id;
     return <>
       <ReviewActions label={item.label} quantity={item.qty} editing={editing} language={language}
+        onIncrease={()=>changeExtraQuantity(id,1)}
         onEdit={()=>{
           setBoxEdit(undefined);
           setEditingId(editing?undefined:id);
