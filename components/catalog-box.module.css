@@ -141,6 +141,12 @@
 .clearConfirmation {padding:14px 0 6px}
 .clearConfirmation h3 {margin:0 0 5px;font-size:17px;font-weight:800}
 .clearConfirmation p {margin:0 0 12px;color:var(--pr-muted);font-size:14px}
+.undoNotice {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:8px;padding:4px 8px;border:1px solid var(--pr-line);border-radius:8px;
+  background:var(--pr-butter);font-size:14px;font-weight:700;
+}
+.undoNotice button {flex-shrink:0;color:var(--pr-cherry)}
 .emptyDialog {padding-block:12px;color:var(--pr-muted);font-size:14px}
 .summary {
   position:sticky;top:128px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:13px;

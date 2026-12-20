@@ -1,6 +1,6 @@
 'use client';
 
-import {useRef,useState,type ReactNode} from 'react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
 import StorefrontImage from '@/components/storefront-image';
 import {catalogVariantFamilies,variantFlavourLabel,variantParts,variantSizeLabel} from '@/lib/catalog-variants';
 import {localContent,type Language} from '@/lib/i18n';
@@ -19,7 +19,9 @@ type BoxContents={size:number;selection:Selection};
 type SelectedBox=BoxContents&{id:number};
 type BoxGroup=BoxContents&{key:string;ids:number[];unitTotal:number|null;lines:string[]};
 type BoxEdit=BoxContents&{ids:number[]};
+type ClearSnapshot={boxes:SelectedBox[];extras:Selection;expiresAt:number};
 const initialBoxes:SelectedBox[]=[{id:0,size:0,selection:{}}];
+const undoDuration=10_000;
 const countSelected=(selection:Selection)=>Object.values(selection).reduce((sum,qty)=>sum+qty,0);
 const sizeLabels:Record<number,string>={2:'2’li',4:'4’lü',6:'6’lı',8:'8’li'};
 
@@ -264,6 +266,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const [boxEdit,setBoxEdit]=useState<BoxEdit>();
   const nextBoxId=useRef(1);
   const [extras,setExtras]=useState<Selection>({});
+  const [clearSnapshot,setClearSnapshot]=useState<ClearSnapshot>();
   const [editingId,setEditingId]=useState<string>();
   const [summarySection,setSummarySection]=useState<SummarySection>();
   const summaryDialog=useRef<HTMLDialogElement>(null);
@@ -324,6 +327,14 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const confirmingClear=summarySection==='clear';
   const reviewEditing=reviewing&&Boolean(boxEdit||editingId);
   const shareUrl=reviewing&&hasSelection&&!reviewEditing&&total!==null&&validPhone?makeShareUrl(total):null;
+
+  useEffect(()=>{
+    if(!clearSnapshot)return;
+    const timer=window.setTimeout(()=>{
+      setClearSnapshot(current=>current===clearSnapshot?undefined:current);
+    },Math.max(0,clearSnapshot.expiresAt-Date.now()));
+    return ()=>window.clearTimeout(timer);
+  },[clearSnapshot]);
 
   function makeShareUrl(total:number){
     const boxLines=boxGroups.flatMap(group=>group.unitTotal===null?[]:[
@@ -431,11 +442,35 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
 
   function clearSelection(){
     if(!confirmingClear)return;
+    const clearedBoxes=pack?[{...primary,size:pack.qty},...boxes.slice(1)]:boxes;
+    setClearSnapshot({boxes:clearedBoxes,extras,expiresAt:Date.now()+undoDuration});
     setBoxes(initialBoxes);
     setExtras({});
-    nextBoxId.current=1;
     returnToReview();
   }
+
+  function undoClear(){
+    setClearSnapshot(undefined);
+    if(!clearSnapshot||Date.now()>=clearSnapshot.expiresAt)return;
+
+    const restoredPrimaryId=nextBoxId.current++;
+    setBoxes(current=>{
+      if(!countSelected(current[0].selection))return [...clearSnapshot.boxes,...current.slice(1)];
+      const restored=clearSnapshot.boxes.filter(box=>countSelected(box.selection)>0);
+      return [...current,...restored.map(box=>box.id===0?{...box,id:restoredPrimaryId}:box)];
+    });
+    setExtras(current=>{
+      const restored={...clearSnapshot.extras};
+      for(const [id,quantity] of Object.entries(current))restored[id]=(restored[id]??0)+quantity;
+      return restored;
+    });
+    if(reviewing)closeDialog.current?.focus({preventScroll:true});
+  }
+
+  const undoNotice=clearSnapshot&&<div className={styles.undoNotice}>
+    <span role="status">{text('Seçim temizlendi.','Selection cleared.')}</span>
+    <button type="button" className={styles.outlineButton} disabled={reviewEditing} onClick={undoClear}>{text('Geri al','Undo')}</button>
+  </div>;
 
   const draftPicker=boxEdit&&<BoxPicker {...pickerProps} compact size={boxEdit.size} selection={boxEdit.selection} remaining={editRemaining}
     onSize={size=>setBoxEdit(current=>current&&{...current,size})}
@@ -539,6 +574,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
           <button type="button" className={'pr-primary '+styles.share} disabled={!hasSelection} aria-haspopup="dialog" onClick={()=>showSummary('review')}>
             {text('Seçimi incele','Review selection')}
           </button>
+          {!summarySection&&undoNotice}
           <dialog ref={summaryDialog} className={styles.summaryDialog}
             aria-labelledby={confirmingClear?'clear-selection-heading':'selection-summary-heading'}
             aria-describedby={confirmingClear?'clear-selection-description':undefined}
@@ -564,6 +600,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
               </div>}
             </header>
             {reviewing&&<>
+              {undoNotice}
               {hasSelection&&<div className={styles.clearSelection}>
                 <button type="button" className={styles.outlineButton} disabled={reviewEditing} onClick={()=>showSummary('clear')}>
                   {text('Tümünü temizle','Clear all')}
