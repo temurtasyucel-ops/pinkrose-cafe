@@ -14,13 +14,52 @@ type Selection=Record<string,number>;
 type VariantFamily=(typeof catalogVariantFamilies)[number];
 type SpecialGroup={family:VariantFamily;products:Product[]};
 type SpecialItem={group:SpecialGroup;product:Product;label:string;qty:number;total:number};
-type SummarySection='box'|'extras';
+type SummarySection='review'|'box'|'extras';
 type BoxContents={size:number;selection:Selection};
 type SelectedBox=BoxContents&{id:number};
 type BoxGroup=BoxContents&{key:string;ids:number[];unitTotal:number|null;lines:string[]};
 type BoxEdit=BoxContents&{ids:number[]};
 const countSelected=(selection:Selection)=>Object.values(selection).reduce((sum,qty)=>sum+qty,0);
 const sizeLabels:Record<number,string>={2:'2’li',4:'4’lü',6:'6’lı',8:'8’li'};
+
+function boxLabel(size:number,language:Language){
+  return language==='en'?size+'-cookie box':sizeLabels[size]+' kurabiye kutusu';
+}
+
+function SelectionReview({groups,extras,language,money}:{
+  groups:BoxGroup[];
+  extras:SpecialItem[];
+  language:Language;
+  money:(cents:number)=>string;
+}){
+  const text=(tr:string,en:string)=>language==='en'?en:tr;
+  return <div className={styles.review}>
+    {groups.length>0&&<section aria-labelledby="review-boxes-heading">
+      <h3 id="review-boxes-heading">{text('Kutular','Boxes')}</h3>
+      <ul className={styles.reviewList}>
+        {groups.map(group=><li key={group.key}>
+          <div className={styles.reviewLine}>
+            <h4>{group.ids.length} × {boxLabel(group.size,language)}</h4>
+            {group.unitTotal!==null&&<strong>{money(group.unitTotal*group.ids.length)}</strong>}
+          </div>
+          {group.ids.length>1&&<p className={styles.reviewHint}>{text('Her kutunun içeriği','Contents per box')}</p>}
+          <ul className={styles.reviewCookies}>
+            {group.lines.map((line,index)=><li key={index}>{line}</li>)}
+          </ul>
+          {group.unitTotal===null&&<p className={styles.reviewHint}>{text('Kutuyu tamamla veya kaldır.','Complete or remove this box.')}</p>}
+        </li>)}
+      </ul>
+    </section>}
+    {extras.length>0&&<section aria-labelledby="review-extras-heading">
+      <h3 id="review-extras-heading">{text('Ek ürünler','Extras')}</h3>
+      <ul className={styles.reviewList}>
+        {extras.map(item=><li key={item.product.id} className={styles.reviewLine}>
+          <span>{item.qty} × {item.label}</span><strong>{money(item.total)}</strong>
+        </li>)}
+      </ul>
+    </section>}
+  </div>;
+}
 
 function adjustCookies(selection:Selection,id:string,delta:number,size:number){
   const qty=(selection[id]??0)+delta;
@@ -240,18 +279,16 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const editRemaining=boxEdit?boxEdit.size-countSelected(boxEdit.selection):0;
   const editTotal=boxEdit&&editRemaining===0?boxSelection(catalog,boxEdit.selection,boxEdit.size).total:null;
   const extrasTotal=specialItems.reduce((sum,item)=>sum+item.total,0);
-  const total=!boxIncomplete&&(boxCount>0||specialItems.length>0)?boxTotal+extrasTotal:null;
+  const hasSelection=boxCount>0||specialItems.length>0;
+  const total=!boxIncomplete&&hasSelection?boxTotal+extrasTotal:null;
   const phone=normalizePhoneForRateLimit(catalog.settings.whatsapp||'905075738349');
   const validPhone=/^905\d{9}$/.test(phone);
-  const shareUrl=total!==null&&validPhone?makeShareUrl(total):null;
-
-  function boxLabel(size:number){
-    return text(sizeLabels[size]+' kurabiye kutusu',size+'-cookie box');
-  }
+  const reviewing=summarySection==='review';
+  const shareUrl=reviewing&&total!==null&&validPhone?makeShareUrl(total):null;
 
   function makeShareUrl(total:number){
     const boxLines=boxGroups.flatMap(group=>group.unitTotal===null?[]:[
-      group.ids.length+' × '+boxLabel(group.size),
+      group.ids.length+' × '+boxLabel(group.size,language),
       ...(group.ids.length>1?[text('Her kutunun içeriği','Contents per box')]:[]),
       ...group.lines.map(line=>'  '+line),
       text('Kutu toplamı ','Box subtotal ')+money(group.unitTotal*group.ids.length),
@@ -391,16 +428,9 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
               </button>
             </div>}
           </div>
-          {shareUrl?<a className={'pr-primary '+styles.share} href={shareUrl} target="_blank" rel="noopener noreferrer">
-            {text('Seçimimi WhatsApp’ta paylaş','Share my box on WhatsApp')} <span aria-hidden="true">↗</span>
-          </a>:<button className={styles.share} type="button" disabled>
-            {text('Seçimimi WhatsApp’ta paylaş','Share my box on WhatsApp')}
-          </button>}
-          <p className={styles.note}>{!validPhone
-            ?text('WhatsApp iletişimi şu anda kullanılamıyor.','WhatsApp contact is currently unavailable.')
-            :boxIncomplete
-              ?text('Paylaşmak için eksik kutuyu tamamla veya kaldır.','Complete or remove the unfinished box to share.')
-              :text('Uygunluk ve teslimat WhatsApp’ta teyit edilir.','Confirm availability and delivery on WhatsApp.')}</p>
+          <button type="button" className={'pr-primary '+styles.share} disabled={!hasSelection} aria-haspopup="dialog" onClick={()=>showSummary('review')}>
+            {text('Seçimi incele','Review selection')}
+          </button>
           <dialog ref={summaryDialog} className={styles.summaryDialog} aria-labelledby="selection-summary-heading" onClose={()=>{
             setSummarySection(undefined);
             setEditingId(undefined);
@@ -411,11 +441,13 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
                 <h2 id="selection-summary-heading">{text('Seçim özeti','Selection summary')}</h2>
                 <button type="button" ref={closeDialog} className={styles.outlineButton} onClick={()=>summaryDialog.current?.close()}>{text('Kapat','Close')}</button>
               </div>
-              {canBuildBox&&specialItems.length>0&&<div className={styles.dialogSections} role="group" aria-label={text('Düzenlenecek seçim','Selection to edit')}>
-                <button type="button" aria-pressed={summarySection==='box'} onClick={()=>showSummary('box')}>{text('Kurabiye kutuları','Cookie boxes')}</button>
-                <button type="button" aria-pressed={summarySection==='extras'} onClick={()=>showSummary('extras')}>{text('Kutu dışı ürünler','Separate products')}</button>
+              {hasSelection&&<div className={styles.dialogSections} role="group" aria-label={text('Seçim bölümleri','Selection sections')}>
+                <button type="button" aria-pressed={reviewing} onClick={()=>showSummary('review')}>{text('Özet','Review')}</button>
+                {canBuildBox&&<button type="button" aria-pressed={summarySection==='box'} onClick={()=>showSummary('box')}>{text('Kutular','Boxes')}</button>}
+                {specialItems.length>0&&<button type="button" aria-pressed={summarySection==='extras'} onClick={()=>showSummary('extras')}>{text('Ek ürünler','Extras')}</button>}
               </div>}
             </header>
+            {reviewing&&<SelectionReview groups={boxGroups} extras={specialItems} language={language} money={money}/>}
             {summarySection==='box'&&canBuildBox&&(boxEdit
               ? <BoxPicker {...pickerProps} compact size={boxEdit.size} selection={boxEdit.selection} remaining={editRemaining}
                   onSize={size=>setBoxEdit(current=>current&&{...current,size})}
@@ -423,7 +455,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
               : <div className={styles.boxList}>
                 {boxGroups.length>0&&<ul className={styles.extraLines} aria-label={text('Seçilen kutular','Selected boxes')}>
                   {boxGroups.map((group,index)=>{
-                    const label=(index+1)+'. '+boxLabel(group.size);
+                    const label=(index+1)+'. '+boxLabel(group.size,language);
                     return <li key={group.key}>
                       <h3>{label}</h3>
                       <p>{group.lines.join(' · ')}</p>
@@ -470,17 +502,31 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
                 </li>;
               })}
             </ul>:<p className={styles.emptyDialog}>{text('Kutu dışı ürün seçilmedi.','No separate products selected.')}</p>)}
-            <footer className={styles.dialogFooter} aria-live="polite">
-              <div className={styles.dialogTotal}>
+            <footer className={styles.dialogFooter}>
+              <div className={styles.dialogTotal} aria-live="polite">
                 <div>
                   <span>{boxEdit?text('Bir kutunun fiyatı','Price per box')
-                    :total!==null||extrasTotal===0?text('Genel toplam','Total'):text('Kutu dışı ürünler','Separate products')}</span>
+                    :reviewing||total!==null||extrasTotal===0?text('Genel toplam','Total'):text('Kutu dışı ürünler','Separate products')}</span>
+                  {reviewing&&total!==null&&<small>{text('Teslimat hariç','Excluding delivery')}</small>}
                   {boxEdit&&editRemaining!==0&&<small>{editRemaining>0
                     ?text(editRemaining+' kurabiye daha ekle','Add '+editRemaining+' more cookies')
                     :text((-editRemaining)+' kurabiye çıkar','Remove '+(-editRemaining)+' cookies')}</small>}
                 </div>
-                <strong>{boxEdit?(editTotal===null?'—':money(editTotal)):total!==null||extrasTotal>0?money(total??extrasTotal):'—'}</strong>
+                <strong>{boxEdit?(editTotal===null?'—':money(editTotal))
+                  :total!==null?money(total):!reviewing&&extrasTotal>0?money(extrasTotal):'—'}</strong>
               </div>
+              {reviewing&&<div className={styles.reviewShare}>
+                {shareUrl?<a className={'pr-primary '+styles.share} href={shareUrl} target="_blank" rel="noopener noreferrer">
+                  {text('WhatsApp’ta devam et','Continue on WhatsApp')} <span aria-hidden="true">↗</span>
+                </a>:<button className={styles.share} type="button" disabled>
+                  {text('WhatsApp’ta devam et','Continue on WhatsApp')}
+                </button>}
+                <p className={styles.note}>{!validPhone
+                  ?text('WhatsApp iletişimi şu anda kullanılamıyor.','WhatsApp contact is currently unavailable.')
+                  :boxIncomplete
+                    ?text('Paylaşmak için eksik kutuyu tamamla veya kaldır.','Complete or remove the unfinished box to share.')
+                    :text('Uygunluk ve teslimat WhatsApp’ta teyit edilir.','Confirm availability and delivery on WhatsApp.')}</p>
+              </div>}
               {boxEdit&&<div className={styles.editorActions}>
                 <button type="button" className={styles.add} disabled={editTotal===null} onClick={()=>finishBoxEdit(false)}>
                   {boxEdit.ids.length===0?text('Kutuyu ekle','Add box')
