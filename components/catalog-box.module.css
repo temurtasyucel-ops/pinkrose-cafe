@@ -155,10 +155,16 @@
   position:sticky;top:128px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:13px;
   border:1px solid var(--pr-line);border-radius:10px;background:#fffcf9;
 }
-.totals {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 6px;align-items:baseline;font-weight:750}
-.totals strong {color:var(--pr-cherry);font-size:20px;white-space:nowrap}
-.totals small {grid-column:1/-1;color:var(--pr-muted);font-size:13px;font-weight:500}
-.boxStatus {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.selectionStatus:empty {display:none}
+.boxStatus {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.boxStatus small {color:var(--pr-muted);font-size:13px}
+.layout .summary .summaryTrigger {
+  display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:54px;
+  width:100%;padding:7px 10px;text-align:start;line-height:1.25;white-space:normal;
+}
+.summaryTrigger span span {display:block;font-size:12px;font-weight:600}
+.summaryTrigger strong {display:block;font-size:14px;font-weight:750}
+.triggerTotal {text-align:end;white-space:nowrap}
 .clearBox {
   min-height:44px;padding:0 4px;color:var(--pr-cherry);font-size:13px;font-weight:700;text-align:right;
   text-decoration:underline;text-underline-offset:2px;white-space:nowrap;

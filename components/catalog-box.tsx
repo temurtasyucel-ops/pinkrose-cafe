@@ -342,6 +342,8 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const editRemaining=boxEdit?boxEdit.size-countSelected(boxEdit.selection):0;
   const editTotal=boxEdit&&editRemaining===0?boxSelection(catalog,boxEdit.selection,boxEdit.size).total:null;
   const extrasCount=specialItems.reduce((sum,item)=>sum+item.qty,0);
+  const selectionCounts=text(boxCount+' kutu',boxCount===1?'1 box':boxCount+' boxes')+' · '+
+    text(extrasCount+' ek ürün',extrasCount===1?'1 extra':extrasCount+' extras');
   const extrasTotal=specialItems.reduce((sum,item)=>sum+item.total,0);
   const hasSelection=boxCount>0||extrasCount>0;
   const total=boxIncomplete?null:boxTotal+extrasTotal;
@@ -605,9 +607,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
         </section>}
         </div>
         <aside className={styles.summary} aria-label={text('Kutu özeti','Box summary')}>
-          <div className={styles.totals} aria-live="polite" aria-atomic="true">
-            <span>{text('Genel toplam','Total')}</span>
-            <strong>{total!==null?money(total):'—'}</strong>
+          <div className={styles.selectionStatus}>
             {pack&&canBuildBox&&<div className={styles.boxStatus}>
               <small>{boxCount<=1&&(boxCount===0||selectedCount>0)
                 ? selectedCount+' / '+pack.qty+text(' kurabiye',' cookies')+(remaining>0?text(' · '+remaining+' daha ekle',' · Add '+remaining+' more')
@@ -626,11 +626,19 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
               </button>
             </div>}
           </div>
-          <button type="button" className={'pr-primary '+styles.share} disabled={!hasSelection} aria-haspopup="dialog" onClick={()=>showSummary('review')}>
-            {text('Seçimi incele','Review selection')}
+          <button type="button" className={'pr-primary '+styles.summaryTrigger}
+            aria-haspopup="dialog" aria-controls="selection-summary" onClick={()=>showSummary('review')}>
+            <span>
+              <span>{text('Seçimi incele','Review selection')}</span>
+              <strong>{selectionCounts}</strong>
+            </span>
+            <span className={styles.triggerTotal}>
+              <span>{text('Genel toplam','Total')}</span>
+              <strong>{total!==null?money(total):'—'}</strong>
+            </span>
           </button>
           {!summarySection&&undoNotice}
-          <dialog ref={summaryDialog} className={styles.summaryDialog}
+          <dialog id="selection-summary" ref={summaryDialog} className={styles.summaryDialog}
             aria-labelledby={confirmingClear?'clear-selection-heading':'selection-summary-heading'}
             aria-describedby={confirmingClear?'clear-selection-description':undefined}
             onCancel={event=>{
@@ -730,11 +738,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
                 <div>
                   <span>{boxEdit&&!reviewing?text('Bir kutunun fiyatı','Price per box')
                     :reviewing||confirmingClear||total!==null||extrasTotal===0?text('Genel toplam','Total'):text('Kutu dışı ürünler','Separate products')}</span>
-                  {reviewing&&<small>
-                    {text(boxCount+' kutu',boxCount===1?'1 box':boxCount+' boxes')}
-                    {' · '}
-                    {text(extrasCount+' ek ürün',extrasCount===1?'1 extra':extrasCount+' extras')}
-                  </small>}
+                  {reviewing&&<small>{selectionCounts}</small>}
                   {boxEdit&&!reviewing&&editRemaining!==0&&<small>{editRemaining>0
                     ?text(editRemaining+' kurabiye daha ekle','Add '+editRemaining+' more cookies')
                     :text((-editRemaining)+' kurabiye çıkar','Remove '+(-editRemaining)+' cookies')}</small>}
