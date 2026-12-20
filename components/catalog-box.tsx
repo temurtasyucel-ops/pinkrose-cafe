@@ -19,7 +19,8 @@ type BoxContents={size:number;selection:Selection};
 type SelectedBox=BoxContents&{id:number};
 type BoxGroup=BoxContents&{key:string;ids:number[];unitTotal:number|null;lines:string[]};
 type BoxEdit=BoxContents&{ids:number[]};
-type ClearSnapshot={boxes:SelectedBox[];extras:Selection;expiresAt:number};
+type RemovedSelection={kind:'all'|'box'|'extra';boxes:SelectedBox[];extras:Selection};
+type UndoEntry=RemovedSelection&{expiresAt:number};
 const initialBoxes:SelectedBox[]=[{id:0,size:0,selection:{}}];
 const undoDuration=10_000;
 const countSelected=(selection:Selection)=>Object.values(selection).reduce((sum,qty)=>sum+qty,0);
@@ -266,7 +267,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const [boxEdit,setBoxEdit]=useState<BoxEdit>();
   const nextBoxId=useRef(1);
   const [extras,setExtras]=useState<Selection>({});
-  const [clearSnapshot,setClearSnapshot]=useState<ClearSnapshot>();
+  const [undoHistory,setUndoHistory]=useState<UndoEntry[]>([]);
   const [editingId,setEditingId]=useState<string>();
   const [summarySection,setSummarySection]=useState<SummarySection>();
   const summaryDialog=useRef<HTMLDialogElement>(null);
@@ -325,16 +326,20 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const validPhone=/^905\d{9}$/.test(phone);
   const reviewing=summarySection==='review';
   const confirmingClear=summarySection==='clear';
-  const reviewEditing=reviewing&&Boolean(boxEdit||editingId);
+  const editingSelection=Boolean(boxEdit||editingId);
+  const reviewEditing=reviewing&&editingSelection;
   const shareUrl=reviewing&&hasSelection&&!reviewEditing&&total!==null&&validPhone?makeShareUrl(total):null;
+  const latestUndo=undoHistory.at(-1);
 
   useEffect(()=>{
-    if(!clearSnapshot)return;
+    const oldestUndo=undoHistory[0];
+    if(!oldestUndo)return;
     const timer=window.setTimeout(()=>{
-      setClearSnapshot(current=>current===clearSnapshot?undefined:current);
-    },Math.max(0,clearSnapshot.expiresAt-Date.now()));
+      const now=Date.now();
+      setUndoHistory(current=>current.filter(entry=>entry.expiresAt>now));
+    },Math.max(0,oldestUndo.expiresAt-Date.now()));
     return ()=>window.clearTimeout(timer);
-  },[clearSnapshot]);
+  },[undoHistory]);
 
   function makeShareUrl(total:number){
     const boxLines=boxGroups.flatMap(group=>group.unitTotal===null?[]:[
@@ -374,6 +379,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
 
   function removeBox(group:BoxGroup){
     const id=group.ids[group.ids.length-1];
+    rememberRemoval({kind:'box',boxes:[{id,size:group.size,selection:group.selection}],extras:{}});
     setBoxes(previous=>id===0
       ? [{...previous[0],selection:{}},...previous.slice(1)]
       : previous.filter(box=>box.id!==id));
@@ -399,6 +405,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   }
 
   function changeExtraQuantity(id:string,delta:number){
+    if(delta<0&&(extras[id]??0)>=-delta)rememberRemoval({kind:'extra',boxes:[],extras:{[id]:-delta}});
     setExtras(previous=>{
       const qty=(previous[id]??0)+delta;
       if(qty<0)return previous;
@@ -440,36 +447,52 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     closeDialog.current?.focus({preventScroll:true});
   }
 
+  function rememberRemoval(selection:RemovedSelection){
+    const now=Date.now();
+    const entry={...selection,expiresAt:now+undoDuration};
+    setUndoHistory(history=>[...history.filter(item=>item.expiresAt>now),entry]);
+  }
+
   function clearSelection(){
     if(!confirmingClear)return;
     const clearedBoxes=pack?[{...primary,size:pack.qty},...boxes.slice(1)]:boxes;
-    setClearSnapshot({boxes:clearedBoxes,extras,expiresAt:Date.now()+undoDuration});
+    rememberRemoval({kind:'all',boxes:clearedBoxes,extras});
     setBoxes(initialBoxes);
     setExtras({});
     returnToReview();
   }
 
-  function undoClear(){
-    setClearSnapshot(undefined);
-    if(!clearSnapshot||Date.now()>=clearSnapshot.expiresAt)return;
+  function undoRemoval(){
+    const now=Date.now();
+    if(!latestUndo||editingSelection)return;
+    setUndoHistory(history=>history.filter(entry=>entry!==latestUndo&&entry.expiresAt>now));
+    if(now>=latestUndo.expiresAt)return;
 
-    const restoredPrimaryId=nextBoxId.current++;
-    setBoxes(current=>{
-      if(!countSelected(current[0].selection))return [...clearSnapshot.boxes,...current.slice(1)];
-      const restored=clearSnapshot.boxes.filter(box=>countSelected(box.selection)>0);
-      return [...current,...restored.map(box=>box.id===0?{...box,id:restoredPrimaryId}:box)];
-    });
-    setExtras(current=>{
-      const restored={...clearSnapshot.extras};
-      for(const [id,quantity] of Object.entries(current))restored[id]=(restored[id]??0)+quantity;
+    if(latestUndo.boxes.length){
+      const restoredPrimaryId=nextBoxId.current++;
+      setBoxes(current=>{
+        // The main picker owns box id 0, even when it is empty.
+        const replacement=countSelected(current[0].selection)===0?latestUndo.boxes.find(box=>box.id===0):undefined;
+        const otherBoxes=latestUndo.boxes.flatMap(box=>{
+          if(box.id!==0)return [box];
+          return replacement||countSelected(box.selection)===0?[]:[{...box,id:restoredPrimaryId}];
+        });
+        return [replacement??current[0],...[...current.slice(1),...otherBoxes].sort((left,right)=>left.id-right.id)];
+      });
+    }
+    if(Object.keys(latestUndo.extras).length)setExtras(current=>{
+      const restored={...current};
+      for(const [id,quantity] of Object.entries(latestUndo.extras))restored[id]=(restored[id]??0)+quantity;
       return restored;
     });
-    if(reviewing)closeDialog.current?.focus({preventScroll:true});
+    if(summarySection)closeDialog.current?.focus({preventScroll:true});
   }
 
-  const undoNotice=clearSnapshot&&<div className={styles.undoNotice}>
-    <span role="status">{text('Seçim temizlendi.','Selection cleared.')}</span>
-    <button type="button" className={styles.outlineButton} disabled={reviewEditing} onClick={undoClear}>{text('Geri al','Undo')}</button>
+  const undoNotice=latestUndo&&<div className={styles.undoNotice}>
+    <span role="status">{latestUndo.kind==='box'?text('Bir kutu kaldırıldı.','One box removed.')
+      :latestUndo.kind==='extra'?text('Bir ek ürün kaldırıldı.','One extra removed.')
+      :text('Seçim temizlendi.','Selection cleared.')}</span>
+    <button type="button" className={styles.outlineButton} disabled={editingSelection} onClick={undoRemoval}>{text('Geri al','Undo')}</button>
   </div>;
 
   const draftPicker=boxEdit&&<BoxPicker {...pickerProps} compact size={boxEdit.size} selection={boxEdit.selection} remaining={editRemaining}
@@ -599,8 +622,8 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
                 {specialItems.length>0&&<button type="button" aria-pressed={summarySection==='extras'} onClick={()=>showSummary('extras')}>{text('Ek ürünler','Extras')}</button>}
               </div>}
             </header>
+            {!confirmingClear&&undoNotice}
             {reviewing&&<>
-              {undoNotice}
               {hasSelection&&<div className={styles.clearSelection}>
                 <button type="button" className={styles.outlineButton} disabled={reviewEditing} onClick={()=>showSummary('clear')}>
                   {text('Tümünü temizle','Clear all')}
