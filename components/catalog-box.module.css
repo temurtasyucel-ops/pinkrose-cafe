@@ -80,6 +80,8 @@
 .unitPrice {margin:0;color:var(--pr-muted);font-size:14px}
 .unitPrice strong {color:var(--pr-cherry)}
 .editorActions {display:flex;gap:6px;flex-wrap:wrap}
+:global(html):has(.summaryDialog) {scrollbar-gutter:stable}
+:global(html):has(.summaryDialog[open]) {overflow:hidden;overscroll-behavior:contain}
 .summaryDialog {
   position:fixed;inset:0;box-sizing:border-box;width:min(calc(100% - 24px),470px);
   max-width:none;max-height:82dvh;margin:auto;padding:0 12px;

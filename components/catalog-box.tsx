@@ -294,6 +294,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const summaryDialog=useRef<HTMLDialogElement>(null);
   const summaryBody=useRef<HTMLDivElement>(null);
   const closeDialog=useRef<HTMLButtonElement>(null);
+  const summaryReturnPosition=useRef<{left:number;top:number}|null>(null);
   const text=(tr:string,en:string)=>language==='en'?en:tr;
   const format=new Intl.NumberFormat(text('tr-TR','en-GB'),{style:'currency',currency:'TRY'});
   const money=(cents:number)=>format.format(cents/100);
@@ -464,11 +465,14 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
 
   function showSummary(section:SummarySection){
     const dialog=summaryDialog.current;
-    if(dialog?.open&&summarySection===section)return;
+    if(!dialog||(dialog.open&&summarySection===section))return;
     setSummarySection(section);
     setEditingId(undefined);
     setBoxEdit(undefined);
-    if(dialog&&!dialog.open)dialog.showModal();
+    if(!dialog.open){
+      summaryReturnPosition.current={left:window.scrollX,top:window.scrollY};
+      dialog.showModal();
+    }
     scrollSummaryToTop();
   }
 
@@ -647,9 +651,13 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
               returnToReview();
             }}
             onClose={()=>{
+              if(summaryDialog.current?.open)return;
               setSummarySection(undefined);
               setEditingId(undefined);
               setBoxEdit(undefined);
+              const position=summaryReturnPosition.current;
+              summaryReturnPosition.current=null;
+              if(position)window.scrollTo({...position,behavior:'instant'});
             }}>
             <header className={styles.dialogHeader}>
               <div className={styles.dialogTitle}>
