@@ -13,6 +13,7 @@ import { localContent, type Language } from '@/lib/i18n';
 import { productPath, homeSelection } from '@/lib/storefront-pages';
 import { heroSelection } from '@/lib/hero';
 import { sharingCampaignPrice, vestelCampaignDefaults, validCampaignPricing } from '@/lib/campaign-pricing';
+import { catalogVariantFamilies, variantFlavourLabel, variantParts, variantSizeLabel } from '@/lib/catalog-variants';
 
 type Mode = 'home' | 'cookies' | 'product' | 'campaign' | 'events' | 'box';
 type Props = {
@@ -133,9 +134,10 @@ function ProductCard({ product, variants, campaign, getCampaignPrice, campaignSl
   const selectedProduct = variants.find(item => item.id === selectedId) || product;
   const isSharing = product.id.startsWith('share-cookie-');
   const isCup = product.id.startsWith('cup-cookie-');
-  const familyPrefix = isSharing ? 'share-cookie-' : isCup ? 'cup-cookie-' : '';
+  const family = catalogVariantFamilies.find(item => product.id.startsWith(item.prefix));
+  const familyPrefix = family?.prefix ?? '';
   const text = (tr: string, en: string) => language === 'en' ? en : tr;
-  const cardName = isSharing ? text('Kaşıkta Aşk', 'Love by the Spoon') : isCup ? text('Bir Bardak Aşk', 'A Cup of Love') : localContent(product, 'name', product.name, language);
+  const cardName = family?.[language] ?? localContent(product, 'name', product.name, language);
   const productHref = isSharing ? '/kurabiyeler/kasikta-ask' : isCup ? '/kurabiyeler/bir-bardak-ask' : productPath(product);
   const href = campaignSlug ? productHref + '?kampanya=' + encodeURIComponent(campaignSlug) : productHref;
   const detailPath = productPath(selectedProduct);
@@ -143,13 +145,7 @@ function ProductCard({ product, variants, campaign, getCampaignPrice, campaignSl
   const category = localContent(selectedProduct, 'category', selectedProduct.category, language);
   const description = localContent(selectedProduct, 'description', selectedProduct.description, language);
   const allergens = localContent(selectedProduct, 'allergens', productAllergenDeclaration(selectedProduct.id, language) || (language === 'en' ? 'Ask us for allergen information.' : 'Alerjen bilgisi için WhatsApp üzerinden bilgi alınız.'), language);
-  const parts = (value: Product) => {
-    const suffix = familyPrefix ? value.id.slice(familyPrefix.length) : '';
-    const [size = '', flavour = ''] = suffix.split('-');
-    return { size, flavour };
-  };
-  const sizeText = (value: string) => value === 'large' ? text('Büyük', 'Large') : isCup ? text('Orta', 'Medium') : text('Küçük', 'Small');
-  const flavourText = (value: string) => value === 'classic' ? text('Klasik', 'Classic') : value === 'white' ? text('Beyaz çikolatalı', 'White chocolate') : value === 'mix' ? text('Mix', 'Mix') : value === 'cocoa' ? text('Kakaolu', 'Cocoa') : value;
+  const parts = (value: Product) => variantParts(value.id, familyPrefix);
   const sizes = Array.from(new Set(variants.map(item => parts(item).size).filter(Boolean)));
   const flavours = Array.from(new Set(variants.map(item => parts(item).flavour).filter(Boolean)));
   const selectedParts = parts(selectedProduct);
@@ -183,13 +179,13 @@ function ProductCard({ product, variants, campaign, getCampaignPrice, campaignSl
         <p className="hidden text-xs font-semibold text-[#9b647b] sm:block">{category}</p>
         <Link href={href} className="catalog-product-title block text-xl font-bold leading-6 text-[#5b102d] sm:text-2xl">{cardName}</Link>
         <p className="hidden text-sm leading-6 text-[#80556a] sm:line-clamp-2 sm:block">{description}</p>
-        {familyPrefix && (
+        {family && (
           <div className="space-y-2.5 rounded-xl bg-[#fff7fa] p-3">
             {sizes.length > 1 && <fieldset>
               <legend className="mb-1.5 text-xs font-bold text-[#80556a]">{text('Boyut', 'Size')}</legend>
               <div className="flex flex-wrap gap-2">
                 {sizes.map(size => <button key={size} type="button" aria-pressed={selectedParts.size === size} onClick={() => selectVariant(size, selectedParts.flavour)} className={'min-h-11 rounded-full border px-4 text-sm font-semibold ' + (selectedParts.size === size ? 'border-[#a80000] bg-[#a80000] text-white' : 'border-[#e7bfd1] bg-white text-[#5b102d]')}>
-                  {sizeText(size)}
+                  {variantSizeLabel(size, family.prefix, language)}
                 </button>)}
               </div>
             </fieldset>}
@@ -197,7 +193,7 @@ function ProductCard({ product, variants, campaign, getCampaignPrice, campaignSl
               <legend className="mb-1.5 text-xs font-bold text-[#80556a]">{text('Lezzet', 'Flavour')}</legend>
               <div className="flex flex-wrap gap-2">
                 {flavours.map(flavour => <button key={flavour} type="button" aria-pressed={selectedParts.flavour === flavour} onClick={() => selectVariant(selectedParts.size, flavour)} className={'min-h-11 rounded-full border px-4 text-sm font-semibold ' + (selectedParts.flavour === flavour ? 'border-[#a80000] bg-[#a80000] text-white' : 'border-[#e7bfd1] bg-white text-[#5b102d]')}>
-                  {flavourText(flavour)}
+                  {variantFlavourLabel(flavour, language)}
                 </button>)}
               </div>
             </fieldset>}
