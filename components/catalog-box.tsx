@@ -15,8 +15,21 @@ type VariantFamily=(typeof catalogVariantFamilies)[number];
 type SpecialGroup={family:VariantFamily;products:Product[]};
 type SpecialItem={group:SpecialGroup;product:Product;label:string;qty:number;total:number};
 type SummarySection='box'|'extras';
+type BoxContents={size:number;selection:Selection};
+type SelectedBox=BoxContents&{id:number};
+type BoxGroup=BoxContents&{key:string;ids:number[];unitTotal:number|null;lines:string[]};
+type BoxEdit=BoxContents&{ids:number[]};
 const countSelected=(selection:Selection)=>Object.values(selection).reduce((sum,qty)=>sum+qty,0);
 const sizeLabels:Record<number,string>={2:'2’li',4:'4’lü',6:'6’lı',8:'8’li'};
+
+function adjustCookies(selection:Selection,id:string,delta:number,size:number){
+  const qty=(selection[id]??0)+delta;
+  if(qty<0||delta>0&&countSelected(selection)>=size)return selection;
+  if(qty>0)return {...selection,[id]:qty};
+  const next={...selection};
+  delete next[id];
+  return next;
+}
 
 function BoxPicker({catalog,packs,size,cookies,selection,remaining,language,money,onSize,onQuantity,compact=false}:{
   catalog:Catalog;
@@ -171,8 +184,9 @@ function ExtraVariantEditor({item,language,money,onCancel,onApply}:{
 }
 
 export default function CatalogBox({catalog,language}:{catalog:Catalog;language:Language}){
-  const [requestedSize,setSize]=useState<number>();
-  const [selection,setSelection]=useState<Selection>({});
+  const [boxes,setBoxes]=useState<SelectedBox[]>([{id:0,size:0,selection:{}}]);
+  const [boxEdit,setBoxEdit]=useState<BoxEdit>();
+  const nextBoxId=useRef(1);
   const [extras,setExtras]=useState<Selection>({});
   const [editingId,setEditingId]=useState<string>();
   const [summarySection,setSummarySection]=useState<SummarySection>();
@@ -182,7 +196,8 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const format=new Intl.NumberFormat(text('tr-TR','en-GB'),{style:'currency',currency:'TRY'});
   const money=(cents:number)=>format.format(cents/100);
   const packs=catalog.packages.filter(pack=>[2,4,6,8].includes(pack.qty)).sort((a,b)=>a.qty-b.qty);
-  const pack=packs.find(item=>item.qty===requestedSize)||packs[0];
+  const primary=boxes[0];
+  const pack=packs.find(item=>item.qty===primary.size)||packs[0];
   const available=catalog.products.filter(product=>product.active&&product.stock);
   const specialGroups=catalogVariantFamilies.map(family=>({
     family,
@@ -197,25 +212,51 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   })));
   const cookies=available.filter(product=>boxEligible(product)&&!catalogVariantFamilies.some(family=>product.id.startsWith(family.prefix)));
   const canBuildBox=Boolean(pack&&cookies.length);
-  const selectedCount=countSelected(selection);
+  const selectedCount=countSelected(primary.selection);
   const remaining=pack?pack.qty-selectedCount:0;
-  const boxPickerProps=pack&&canBuildBox?{catalog,packs,size:pack.qty,cookies,selection,remaining,language,money,onSize:setSize,onQuantity:changeQuantity}:null;
-  const quote=pack&&remaining===0&&cookies.length?boxSelection(catalog,selection,pack.qty):null;
+  const pickerProps={catalog,packs,cookies,language,money};
+  const groups=new Map<string,BoxGroup>();
+  for(const box of canBuildBox?boxes:[]){
+    const size=box.id===0?pack.qty:box.size;
+    const selected=countSelected(box.selection);
+    if(selected===0)continue;
+    const key=JSON.stringify([size,Object.entries(box.selection).sort(([left],[right])=>left.localeCompare(right))]);
+    const existing=groups.get(key);
+    if(existing){
+      existing.ids.push(box.id);
+      continue;
+    }
+    groups.set(key,{
+      key,size,selection:box.selection,ids:[box.id],
+      unitTotal:selected===size?boxSelection(catalog,box.selection,size).total:null,
+      lines:cookies.filter(cookie=>box.selection[cookie.id]).map(cookie=>
+        box.selection[cookie.id]+' × '+localContent(cookie,'name',cookie.name,language)),
+    });
+  }
+  const boxGroups=[...groups.values()];
+  const boxCount=boxGroups.reduce((sum,group)=>sum+group.ids.length,0);
+  const boxTotal=boxGroups.reduce((sum,group)=>sum+(group.unitTotal??0)*group.ids.length,0);
+  const boxIncomplete=boxGroups.some(group=>group.unitTotal===null);
+  const editRemaining=boxEdit?boxEdit.size-countSelected(boxEdit.selection):0;
+  const editTotal=boxEdit&&editRemaining===0?boxSelection(catalog,boxEdit.selection,boxEdit.size).total:null;
   const extrasTotal=specialItems.reduce((sum,item)=>sum+item.total,0);
-  const boxIncomplete=selectedCount>0&&!quote;
-  const total=!boxIncomplete&&(quote!==null||specialItems.length>0)?(quote?.total??0)+extrasTotal:null;
+  const total=!boxIncomplete&&(boxCount>0||specialItems.length>0)?boxTotal+extrasTotal:null;
   const phone=normalizePhoneForRateLimit(catalog.settings.whatsapp||'905075738349');
   const validPhone=/^905\d{9}$/.test(phone);
   const shareUrl=total!==null&&validPhone?makeShareUrl(total):null;
 
+  function boxLabel(size:number){
+    return text(sizeLabels[size]+' kurabiye kutusu',size+'-cookie box');
+  }
+
   function makeShareUrl(total:number){
-    const boxLines=pack&&quote?[
-      text(sizeLabels[pack.qty]+' kurabiye kutusu',pack.qty+'-cookie box'),
-      ...cookies.filter(cookie=>selection[cookie.id]).map(cookie=>
-        selection[cookie.id]+' × '+localContent(cookie,'name',cookie.name,language)),
-      text('Kutu toplamı ','Box subtotal ')+money(quote.total),
+    const boxLines=boxGroups.flatMap(group=>group.unitTotal===null?[]:[
+      group.ids.length+' × '+boxLabel(group.size),
+      ...(group.ids.length>1?[text('Her kutunun içeriği','Contents per box')]:[]),
+      ...group.lines.map(line=>'  '+line),
+      text('Kutu toplamı ','Box subtotal ')+money(group.unitTotal*group.ids.length),
       '',
-    ]:[];
+    ]);
     const specialLines=specialItems.length?[
       text('Kutu dışı ürünler','Separate products'),
       ...specialItems.map(item=>item.qty+' × '+item.label+' — '+money(item.total)),
@@ -233,16 +274,41 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     return 'https://wa.me/'+phone+'?text='+encodeURIComponent(message);
   }
 
-  function changeQuantity(id:string,delta:number){
+  function updatePrimary(update:(current:SelectedBox)=>SelectedBox){
+    setBoxes(previous=>[update(previous[0]),...previous.slice(1)]);
+  }
+
+  function addBox(contents:BoxContents){
+    const id=nextBoxId.current++;
+    setBoxes(previous=>countSelected(previous[0].selection)===0
+      ? [{...contents,id:0},...previous.slice(1)]
+      : [...previous,{...contents,id}]);
+  }
+
+  function removeBox(group:BoxGroup){
+    const id=group.ids[group.ids.length-1];
+    setBoxes(previous=>id===0
+      ? [{...previous[0],selection:{}},...previous.slice(1)]
+      : previous.filter(box=>box.id!==id));
+  }
+
+  function beginBoxEdit(group?:BoxGroup){
     if(!pack)return;
-    setSelection(previous=>{
-      const qty=(previous[id]||0)+delta;
-      if(qty<0||delta>0&&countSelected(previous)>=pack.qty)return previous;
-      if(qty>0)return {...previous,[id]:qty};
-      const next={...previous};
-      delete next[id];
-      return next;
-    });
+    setBoxEdit(group?{size:group.size,selection:group.selection,ids:group.ids}:{size:pack.qty,selection:{},ids:[]});
+    summaryDialog.current?.scrollTo(0,0);
+  }
+
+  function finishBoxEdit(all:boolean){
+    if(!boxEdit||editTotal===null)return;
+    const contents={size:boxEdit.size,selection:boxEdit.selection};
+    if(boxEdit.ids.length===0)addBox(contents);
+    else{
+      const targets=new Set(all?boxEdit.ids:boxEdit.ids.slice(0,1));
+      setBoxes(previous=>previous.map(box=>targets.has(box.id)?{...contents,id:box.id}:box));
+    }
+    setBoxEdit(undefined);
+    summaryDialog.current?.scrollTo(0,0);
+    closeDialog.current?.focus({preventScroll:true});
   }
 
   function changeExtraQuantity(id:string,delta:number){
@@ -273,9 +339,11 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   }
 
   function showSummary(section:SummarySection){
+    const dialog=summaryDialog.current;
+    if(dialog?.open&&summarySection===section)return;
     setSummarySection(section);
     setEditingId(undefined);
-    const dialog=summaryDialog.current;
+    setBoxEdit(undefined);
     if(dialog&&!dialog.open)dialog.showModal();
     dialog?.scrollTo(0,0);
   }
@@ -289,7 +357,9 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     {!canBuildBox&&!specialGroups.length?<p className={styles.unavailable}>{text('Kutu seçenekleri şu anda görüntülenemiyor.','Box choices are currently unavailable.')}</p>:(
       <div className={styles.layout}>
         <div className={styles.picker}>
-        {boxPickerProps&&<BoxPicker {...boxPickerProps}/>}
+        {pack&&canBuildBox&&<BoxPicker {...pickerProps} size={pack.qty} selection={primary.selection} remaining={remaining}
+          onSize={size=>updatePrimary(box=>({...box,size}))}
+          onQuantity={(id,delta)=>updatePrimary(box=>({...box,selection:adjustCookies(box.selection,id,delta,pack.qty)}))}/>}
         {specialGroups.length>0&&<section className={styles.specials} aria-labelledby="kutu-disi-urunler">
           <h2 id="kutu-disi-urunler">{text('Kutu dışı ürünler','Separate products')}</h2>
           <p>{text('Boy ve lezzeti seçip aynı WhatsApp mesajına ekle.','Choose a size and flavour to include in the same WhatsApp message.')}</p>
@@ -304,13 +374,14 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
             <span>{text('Genel toplam','Total')}</span>
             <strong>{total!==null?money(total):'—'}</strong>
             {pack&&canBuildBox&&<div className={styles.boxStatus}>
-              <small>{selectedCount} / {pack.qty} {text('kurabiye', 'cookies')}{remaining>0
-                ?text(' · '+remaining+' daha ekle',' · Add '+remaining+' more')
-                :remaining<0?text(' · '+(-remaining)+' çıkar',' · Remove '+(-remaining)):''}
-                {quote&&specialItems.length>0&&' · '+money(quote.total)}
+              <small>{boxCount<=1&&(boxCount===0||selectedCount>0)
+                ? selectedCount+' / '+pack.qty+text(' kurabiye',' cookies')+(remaining>0?text(' · '+remaining+' daha ekle',' · Add '+remaining+' more')
+                    :remaining<0?text(' · '+(-remaining)+' çıkar',' · Remove '+(-remaining)):'')
+                : text(boxCount+' kutu',boxCount===1?'1 box':boxCount+' boxes')+
+                  (boxIncomplete?text(' · Kutu tamamlanmalı',' · Complete the box'):' · '+money(boxTotal))}
               </small>
               <button type="button" className={styles.summaryEdit} aria-haspopup="dialog" onClick={()=>showSummary('box')}>
-                {text('Kutuyu düzenle','Edit box')}
+                {text('Kutuları düzenle','Edit boxes')}
               </button>
             </div>}
             {specialItems.length>0&&<div className={styles.boxStatus}>
@@ -327,12 +398,13 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
           </button>}
           <p className={styles.note}>{!validPhone
             ?text('WhatsApp iletişimi şu anda kullanılamıyor.','WhatsApp contact is currently unavailable.')
-            :boxIncomplete&&specialItems.length>0
-              ?text('Paylaşmak için kutuyu tamamla veya kaldır.','Complete or remove the box to share.')
+            :boxIncomplete
+              ?text('Paylaşmak için eksik kutuyu tamamla veya kaldır.','Complete or remove the unfinished box to share.')
               :text('Uygunluk ve teslimat WhatsApp’ta teyit edilir.','Confirm availability and delivery on WhatsApp.')}</p>
           <dialog ref={summaryDialog} className={styles.summaryDialog} aria-labelledby="selection-summary-heading" onClose={()=>{
             setSummarySection(undefined);
             setEditingId(undefined);
+            setBoxEdit(undefined);
           }}>
             <header className={styles.dialogHeader}>
               <div className={styles.dialogTitle}>
@@ -340,14 +412,38 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
                 <button type="button" ref={closeDialog} className={styles.outlineButton} onClick={()=>summaryDialog.current?.close()}>{text('Kapat','Close')}</button>
               </div>
               {canBuildBox&&specialItems.length>0&&<div className={styles.dialogSections} role="group" aria-label={text('Düzenlenecek seçim','Selection to edit')}>
-                <button type="button" aria-pressed={summarySection==='box'} onClick={()=>showSummary('box')}>{text('Kurabiye kutusu','Cookie box')}</button>
+                <button type="button" aria-pressed={summarySection==='box'} onClick={()=>showSummary('box')}>{text('Kurabiye kutuları','Cookie boxes')}</button>
                 <button type="button" aria-pressed={summarySection==='extras'} onClick={()=>showSummary('extras')}>{text('Kutu dışı ürünler','Separate products')}</button>
               </div>}
             </header>
-            {summarySection==='box'&&boxPickerProps&&<>
-              <BoxPicker {...boxPickerProps} compact/>
-              {selectedCount>0&&<button type="button" className={styles.clearBox} onClick={()=>setSelection({})}>{text('Kutuyu kaldır','Remove box')}</button>}
-            </>}
+            {summarySection==='box'&&canBuildBox&&(boxEdit
+              ? <BoxPicker {...pickerProps} compact size={boxEdit.size} selection={boxEdit.selection} remaining={editRemaining}
+                  onSize={size=>setBoxEdit(current=>current&&{...current,size})}
+                  onQuantity={(id,delta)=>setBoxEdit(current=>current&&{...current,selection:adjustCookies(current.selection,id,delta,current.size)})}/>
+              : <div className={styles.boxList}>
+                {boxGroups.length>0&&<ul className={styles.extraLines} aria-label={text('Seçilen kutular','Selected boxes')}>
+                  {boxGroups.map((group,index)=>{
+                    const label=(index+1)+'. '+boxLabel(group.size);
+                    return <li key={group.key}>
+                      <h3>{label}</h3>
+                      <p>{group.lines.join(' · ')}</p>
+                      <strong className={styles.lineAmount}>{text(group.ids.length+' kutu',group.ids.length===1?'1 box':group.ids.length+' boxes')+' · '}
+                        {group.unitTotal===null?text('Kutu tamamlanmalı','Complete the box'):money(group.unitTotal*group.ids.length)}
+                      </strong>
+                      <div className={styles.editorActions}>
+                        <button type="button" className={styles.outlineButton} aria-label={label+' · '+text('Düzenle','Edit')} onClick={()=>beginBoxEdit(group)}>
+                          {text('Düzenle','Edit')}
+                        </button>
+                        {group.unitTotal!==null&&<button type="button" className={styles.outlineButton} aria-label={label+' · '+text('Aynısından ekle','Add another')}
+                          onClick={()=>addBox({size:group.size,selection:group.selection})}>{text('Aynısından ekle','Add another')}</button>}
+                        <button type="button" className={styles.clearBox} aria-label={label+' · '+text('Bir kutuyu kaldır','Remove one box')}
+                          onClick={()=>removeBox(group)}>{group.ids.length>1?text('Birini kaldır','Remove one'):text('Kaldır','Remove')}</button>
+                      </div>
+                    </li>;
+                  })}
+                </ul>}
+                <button type="button" className={styles.add} onClick={()=>beginBoxEdit()}>{text('Yeni kutu oluştur','Build another box')}</button>
+              </div>)}
             {summarySection==='extras'&&(specialItems.length>0?<ul className={styles.extraLines}>
               {specialItems.map(item=>{
                 const id=item.product.id;
@@ -375,13 +471,25 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
               })}
             </ul>:<p className={styles.emptyDialog}>{text('Kutu dışı ürün seçilmedi.','No separate products selected.')}</p>)}
             <footer className={styles.dialogFooter} aria-live="polite">
-              <div>
-                <span>{total!==null||extrasTotal===0?text('Genel toplam','Total'):text('Kutu dışı ürünler','Separate products')}</span>
-                {summarySection==='box'&&remaining!==0&&<small>{remaining>0
-                  ?text(remaining+' kurabiye daha ekle','Add '+remaining+' more cookies')
-                  :text((-remaining)+' kurabiye çıkar','Remove '+(-remaining)+' cookies')}</small>}
+              <div className={styles.dialogTotal}>
+                <div>
+                  <span>{boxEdit?text('Bir kutunun fiyatı','Price per box')
+                    :total!==null||extrasTotal===0?text('Genel toplam','Total'):text('Kutu dışı ürünler','Separate products')}</span>
+                  {boxEdit&&editRemaining!==0&&<small>{editRemaining>0
+                    ?text(editRemaining+' kurabiye daha ekle','Add '+editRemaining+' more cookies')
+                    :text((-editRemaining)+' kurabiye çıkar','Remove '+(-editRemaining)+' cookies')}</small>}
+                </div>
+                <strong>{boxEdit?(editTotal===null?'—':money(editTotal)):total!==null||extrasTotal>0?money(total??extrasTotal):'—'}</strong>
               </div>
-              <strong>{total!==null||extrasTotal>0?money(total??extrasTotal):'—'}</strong>
+              {boxEdit&&<div className={styles.editorActions}>
+                <button type="button" className={styles.add} disabled={editTotal===null} onClick={()=>finishBoxEdit(false)}>
+                  {boxEdit.ids.length===0?text('Kutuyu ekle','Add box')
+                    :boxEdit.ids.length===1?text('Kutuyu güncelle','Update box'):text('Bir kutuyu güncelle','Update one box')}
+                </button>
+                {boxEdit.ids.length>1&&<button type="button" className={styles.outlineButton} disabled={editTotal===null}
+                  onClick={()=>finishBoxEdit(true)}>{text(boxEdit.ids.length+' kutuyu güncelle','Update all '+boxEdit.ids.length+' boxes')}</button>}
+                <button type="button" className={styles.outlineButton} onClick={()=>setBoxEdit(undefined)}>{text('Vazgeç','Cancel')}</button>
+              </div>}
             </footer>
           </dialog>
         </aside>
