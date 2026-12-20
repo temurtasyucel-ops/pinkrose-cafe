@@ -97,6 +97,7 @@
 .dialogTitle,.dialogTotal {display:flex;align-items:center;justify-content:space-between;gap:8px}
 .dialogHeader {top:0;padding:8px 0;border-bottom:1px solid var(--pr-line)}
 .dialogHeader h2 {margin:0;font-size:17px;font-weight:800}
+.summaryGrip {display:none}
 .dialogSections {display:flex;gap:6px;margin-top:6px}
 .dialogSections button {flex:1;min-width:0;min-height:44px;padding:4px 6px;font-size:13px;font-weight:750}
 .compactPicker {padding:10px 0 2px}
@@ -186,8 +187,15 @@
     max-height:calc(100dvh - env(safe-area-inset-top,0px) - 48px);
     overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px);
     border-radius:14px 14px 0 0;
+    translate:0 var(--summary-drag-offset,0px);
   }
   .dialogHeader,.dialogFooter {position:static;flex-shrink:0}
+  .summaryGrip {
+    display:grid;place-items:center;min-height:44px;margin:-8px 0 0;
+    touch-action:none;user-select:none;cursor:grab;
+  }
+  .summaryGrip:active {cursor:grabbing}
+  .summaryGrip::before {content:'';width:36px;height:4px;border-radius:99px;background:var(--pr-muted)}
   .dialogBody {min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 2px 4px}
   .dialogFooter {margin-top:0}
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useRef,useState,type MouseEvent,type ReactNode} from 'react';
+import {useEffect,useRef,useState,type MouseEvent,type PointerEvent,type ReactNode} from 'react';
 import StorefrontImage from '@/components/storefront-image';
 import {catalogVariantFamilies,variantFlavourLabel,variantParts,variantSizeLabel} from '@/lib/catalog-variants';
 import {localContent,type Language} from '@/lib/i18n';
@@ -302,6 +302,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const closeDialog=useRef<HTMLButtonElement>(null);
   const summaryBackdropPressed=useRef(false);
   const summaryReturnPosition=useRef<{left:number;top:number}|null>(null);
+  const summaryDrag=useRef<{pointerId:number;x:number;y:number}|null>(null);
   const text=(tr:string,en:string)=>language==='en'?en:tr;
   const format=new Intl.NumberFormat(text('tr-TR','en-GB'),{style:'currency',currency:'TRY'});
   const money=(cents:number)=>format.format(cents/100);
@@ -468,6 +469,22 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   function scrollSummaryToTop(){
     summaryDialog.current?.scrollTo(0,0);
     summaryBody.current?.scrollTo(0,0);
+  }
+
+  function summaryDragDistance(event:PointerEvent<HTMLDivElement>){
+    const start=summaryDrag.current;
+    if(!start||start.pointerId!==event.pointerId)return 0;
+    const distance=event.clientY-start.y;
+    return distance>Math.abs(event.clientX-start.x)?distance:0;
+  }
+
+  function resetSummaryDrag(){
+    summaryDrag.current=null;
+    summaryDialog.current?.style.removeProperty('--summary-drag-offset');
+  }
+
+  function cancelSummaryDrag(event:PointerEvent<HTMLDivElement>){
+    if(summaryDrag.current?.pointerId===event.pointerId)resetSummaryDrag();
   }
 
   function showSummary(section:SummarySection){
@@ -667,6 +684,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
             }}
             onClose={()=>{
               if(summaryDialog.current?.open)return;
+              resetSummaryDrag();
               setSummarySection(undefined);
               setEditingId(undefined);
               setBoxEdit(undefined);
@@ -675,6 +693,23 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
               if(position)window.scrollTo({...position,behavior:'instant'});
             }}>
             <header className={styles.dialogHeader}>
+              <div className={styles.summaryGrip} aria-hidden="true"
+                onPointerDown={event=>{
+                  if(!event.isPrimary||event.button!==0)return;
+                  summaryDrag.current={pointerId:event.pointerId,x:event.clientX,y:event.clientY};
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                }}
+                onPointerMove={event=>{
+                  if(summaryDrag.current?.pointerId!==event.pointerId)return;
+                  summaryDialog.current?.style.setProperty('--summary-drag-offset',summaryDragDistance(event)+'px');
+                }}
+                onPointerUp={event=>{
+                  if(summaryDrag.current?.pointerId!==event.pointerId)return;
+                  const dismiss=summaryDragDistance(event)>=72;
+                  resetSummaryDrag();
+                  if(dismiss)summaryDialog.current?.close();
+                }}
+                onPointerCancel={cancelSummaryDrag} onLostPointerCapture={cancelSummaryDrag}/>
               <div className={styles.dialogTitle}>
                 <h2 id="selection-summary-heading">{text('Seçim özeti','Selection summary')}</h2>
                 <button type="button" ref={closeDialog} className={styles.outlineButton} onClick={()=>summaryDialog.current?.close()}>{text('Kapat','Close')}</button>
