@@ -147,6 +147,7 @@
   background:var(--pr-butter);font-size:14px;font-weight:700;
 }
 .undoNotice button {flex-shrink:0;color:var(--pr-cherry)}
+.undoCountdown {color:var(--pr-muted);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .emptyDialog {padding-block:12px;color:var(--pr-muted);font-size:14px}
 .summary {
   position:sticky;top:128px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:13px;

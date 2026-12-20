@@ -30,6 +30,27 @@ function boxLabel(size:number,language:Language){
   return language==='en'?size+'-cookie box':sizeLabels[size]+' kurabiye kutusu';
 }
 
+function UndoCountdown({expiresAt,language}:{expiresAt:number;language:Language}){
+  const [seconds,setSeconds]=useState(()=>Math.max(0,Math.ceil((expiresAt-Date.now())/1000)));
+
+  useEffect(()=>{
+    let timer=0;
+    function update(){
+      const remaining=Math.max(0,expiresAt-Date.now());
+      const secondsLeft=Math.ceil(remaining/1000);
+      setSeconds(secondsLeft);
+      if(remaining>0)timer=window.setTimeout(update,remaining-(secondsLeft-1)*1000);
+    }
+    update();
+    return ()=>window.clearTimeout(timer);
+  },[expiresAt]);
+
+  return <span id="selection-undo-time" className={styles.undoCountdown} role="timer" aria-live="off">
+    <span aria-hidden="true"> · {seconds} {language==='en'?'s':'sn'}</span>
+    <span className="sr-only">{language==='en'?seconds+' seconds left':seconds+' saniye kaldı'}</span>
+  </span>;
+}
+
 function ReviewActions({label,quantity,editing,language,onEdit,onIncrease,onRemove}:{
   label:string;
   quantity:number;
@@ -492,7 +513,11 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     <span role="status">{latestUndo.kind==='box'?text('Bir kutu kaldırıldı.','One box removed.')
       :latestUndo.kind==='extra'?text('Bir ek ürün kaldırıldı.','One extra removed.')
       :text('Seçim temizlendi.','Selection cleared.')}</span>
-    <button type="button" className={styles.outlineButton} disabled={editingSelection} onClick={undoRemoval}>{text('Geri al','Undo')}</button>
+    <button type="button" className={styles.outlineButton} aria-label={text('Geri al','Undo')} aria-describedby="selection-undo-time"
+      disabled={editingSelection} onClick={undoRemoval}>
+      {text('Geri al','Undo')}
+      <UndoCountdown key={latestUndo.expiresAt} expiresAt={latestUndo.expiresAt} language={language}/>
+    </button>
   </div>;
 
   const draftPicker=boxEdit&&<BoxPicker {...pickerProps} compact size={boxEdit.size} selection={boxEdit.selection} remaining={editRemaining}
@@ -622,7 +647,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
                 {specialItems.length>0&&<button type="button" aria-pressed={summarySection==='extras'} onClick={()=>showSummary('extras')}>{text('Ek ürünler','Extras')}</button>}
               </div>}
             </header>
-            {!confirmingClear&&undoNotice}
+            {summarySection&&!confirmingClear&&undoNotice}
             {reviewing&&<>
               {hasSelection&&<div className={styles.clearSelection}>
                 <button type="button" className={styles.outlineButton} disabled={reviewEditing} onClick={()=>showSummary('clear')}>
