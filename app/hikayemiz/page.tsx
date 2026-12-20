@@ -28,7 +28,7 @@ export default async function StoryPage() {
     <section className="pr-story-note">
       <h2>Her cookie’nin ayrı bir karakteri var.</h2>
       <p>Her ürünün tarifi, dolgusu ve karakteri ayrı. Ürün kataloğunda çeşitleri, gramajları, kalori ve içerik bilgilerini inceleyebilirsiniz.</p>
-      <p>Bu internet sitesi ürün tanıtım kataloğudur. Web sitesi üzerinden sepet, sipariş veya ödeme işlemi yapılmaz; satış koşulları bireysel WhatsApp iletişiminde görüşülür.</p>
+      <p>Bu internet sitesi ürün tanıtım kataloğudur. Kutu seçimlerini WhatsApp’ta paylaşabilirsin. Satış ve teslimat koşulları birebir görüşmede teyit edilir.</p>
       <Link href="/iletisim" className="pr-secondary">İletişim bilgileri <span aria-hidden="true">↗</span></Link>
     </section>
   </main>;

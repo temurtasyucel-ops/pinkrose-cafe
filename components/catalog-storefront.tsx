@@ -5,6 +5,7 @@ import Link from 'next/link';
 import StorefrontImage from '@/components/storefront-image';
 import ProductNutrition from '@/components/product-nutrition';
 import EventInquiry from '@/components/event-inquiry';
+import CatalogBox from '@/components/catalog-box';
 import { FlavourNotes, ProductLabels } from '@/components/shop-experience';
 import type { Campaign, Catalog, Product } from '@/lib/types';
 import { money } from '@/lib/types';
@@ -13,7 +14,7 @@ import { productPath, homeSelection } from '@/lib/storefront-pages';
 import { heroSelection } from '@/lib/hero';
 import { sharingCampaignPrice, vestelCampaignDefaults, validCampaignPricing } from '@/lib/campaign-pricing';
 
-type Mode = 'home' | 'cookies' | 'product' | 'campaign' | 'events';
+type Mode = 'home' | 'cookies' | 'product' | 'campaign' | 'events' | 'box';
 type Props = {
   catalog: Catalog;
   mode?: Mode;
@@ -39,6 +40,7 @@ function Header({ catalog, campaign, language, onLanguage, showLanguages = true 
   const message = text('Merhaba, Pink Rose Cafe ürünleri hakkında bilgi almak istiyorum.', 'Hello, I would like information about Pink Rose Cafe products.');
   const navLinks = <>
     <Link href="/kurabiyeler">{text('Ürünler', 'Products')}</Link>
+    <Link href="/kutunu-olustur">{text('Kutunu oluştur', 'Build your box')}</Link>
     <Link href="/hikayemiz">{text('Hikâyemiz', 'Our story')}</Link>
     <Link href="/kutlama-etkinlik">{text('Etkinlikler', 'Events')}</Link>
   </>;
@@ -88,7 +90,7 @@ function FeatureHero({ catalog, language, campaign, products }: { catalog: Catal
       <p className="pr-hero-description">{isCampaign ? (isVestel ? text('Vestel çalışanlarına özel ürünleri ve adetli alım fiyatlarını keşfedin.', 'Explore products and multi-item prices for Vestel employees.') : localContent(campaign!, 'text', campaign!.text, language)) : text('Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan el yapımı cookie ve kurabiyelerimizi keşfedin.', 'Discover our handmade cookies and biscuits with Callebaut Belgian chocolate and 100% churned butter.')}</p>
       <div className="pr-hero-actions">
         <a className="pr-primary" href="#urunler">{text('Ürünleri keşfet', 'Explore products')} <span aria-hidden="true">↓</span></a>
-        {!isCampaign && <Link className="pr-secondary" href="/hikayemiz">{text('Hikâyemiz', 'Our story')} <span aria-hidden="true">↗</span></Link>}
+        {!isCampaign && <Link className="pr-secondary" href="/kutunu-olustur">{text('Kutunu oluştur', 'Build your box')} <span aria-hidden="true">↗</span></Link>}
       </div>
     </div>
     <div className="pr-hero-art" data-photo={!custom && (featured?.id === 'cookie-1' || featured?.id === 'cookie-3') ? 'pink' : undefined}>
@@ -287,6 +289,11 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
   useEffect(() => { try { if (localStorage.getItem('pinkrose-language') === 'en') setLanguage('en'); } catch {} }, []);
   useEffect(() => { try { localStorage.setItem('pinkrose-language', language); } catch {} }, [language]);
   const text = (tr: string, en: string) => language === 'en' ? en : tr;
+  if(mode==='box')return <div className="pr-site min-h-screen">
+    <Header catalog={catalog} language={language} onLanguage={setLanguage}/>
+    <CatalogBox catalog={catalog} language={language}/>
+    <Footer catalog={catalog} language={language}/>
+  </div>;
   const content = (source: Product | Campaign, field: string, fallback: string) => localContent(source, field, fallback, language);
   const displayMoney = (value: number) => language === 'en' ? new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'TRY' }).format(value / 100) : money(value);
   const active = catalog.products.filter(p => p.active && p.stock);
@@ -345,7 +352,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
               <div className="mt-5 flex flex-wrap items-baseline gap-3"><strong className="text-3xl text-[#a80000]">{displayMoney(detailPrice)}</strong>{campaign && detailPrice < product.price && <del className="text-sm text-[#9b647b]">{displayMoney(product.price)}</del>}{product.weight && <span className="text-sm text-[#80556a]">{product.weight}</span>}</div>
               <div className="mt-3"><ProductNutrition product={product} english={language === 'en'} detail/></div>
               <a href={inquiry} target="_blank" rel="noreferrer" className="mt-6 inline-flex min-h-12 items-center rounded-full bg-[#a80000] px-6 py-3 font-bold text-white" style={{ color: '#ffffff' }} >{text('WhatsApp’tan bilgi al', 'Ask on WhatsApp')}</a>
-              <p className="mt-3 text-xs leading-5 text-[#80556a]">{text('Bu sayfa ürün tanıtım kataloğudur. Web sitesi üzerinden sepet, sipariş veya ödeme işlemi yapılmaz. Ürün ve teslimat koşulları bireysel WhatsApp iletişimiyle görüşülür.', 'This page is a product catalogue only. No basket, online order or payment is available on the website. Product and delivery terms are discussed directly via WhatsApp.')}</p>
+              <p className="mt-3 text-xs leading-5 text-[#80556a]">{text('Bu sayfa ürün tanıtım kataloğudur. Ürünlerin uygunluğu ve teslimat koşulları WhatsApp’ta birebir görüşülür.', 'This page is a product catalogue. Availability and delivery terms are discussed directly on WhatsApp.')}</p>
             </section>
           </div>
           <ProductInformation product={product} language={language}/>

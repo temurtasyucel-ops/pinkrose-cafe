@@ -16,6 +16,7 @@ const orderApi = read('app/api/orders/route.ts');
 const inquiryApi = read('app/api/inquiries/route.ts');
 const insightsApi = read('app/api/insights/route.ts');
 const boxRoute = read('app/kutunu-olustur/page.tsx');
+const boxPicker = read('components/catalog-box.tsx');
 const sitemap = read('app/sitemap.ts');
 const robots = read('app/robots.ts');
 
@@ -43,9 +44,11 @@ assert.ok(faq.includes('14 günlük cayma hakkı'), 'FAQ must accurately describ
 assert.match(orderApi, /status:\s*410/, 'website order API must be permanently disabled');
 assert.match(inquiryApi, /status:\s*410/, 'website inquiry API must be permanently disabled');
 assert.match(insightsApi, /status:\s*410/, 'legacy storefront analytics API must be permanently disabled');
-assert.match(boxRoute, /redirect\('\/kurabiyeler'\)/, 'online box builder route must redirect to catalogue');
-assert.doesNotMatch(sitemap, /kutunu-olustur/, 'redirected box builder must not remain in the sitemap');
 assert.ok(!robots.includes('/kampanya/'), 'noindex campaign pages must remain crawlable so search engines can read the noindex directive');
 assert.ok(robots.includes("sitemap:'https://www.pinkrosecafe.com.tr/sitemap.xml'"), 'robots.txt must declare the canonical sitemap');
 assert.ok(read('app/kampanya/[slug]/page.tsx').includes('robots:{index:false,follow:false}'), 'campaign pages must stay noindex');
-console.log('PASS: storefront routes are read-only, legacy box builder redirects, and website order API returns 410.');
+assert.match(boxRoute, /CatalogStorefront[^\n]+mode="box"/, 'box page must use the catalogue shell');
+assert.match(boxPicker, /https:\/\/wa\.me\//, 'selection can only be shared as a WhatsApp draft');
+assert.doesNotMatch(boxPicker, /<form\b|<input\b|\bfetch\b|XMLHttpRequest|sendBeacon|\/api\/orders|localStorage|sessionStorage/, 'box selection must stay in memory until an explicit WhatsApp handoff');
+assert.match(sitemap, /kutunu-olustur/, 'public box selection page belongs in the sitemap');
+console.log('PASS: catalog box uses WhatsApp handoff only, and the public order API returns 410.');
