@@ -1,6 +1,6 @@
 'use client';
 
-import {useRef,useState} from 'react';
+import {useRef,useState,type ReactNode} from 'react';
 import StorefrontImage from '@/components/storefront-image';
 import {catalogVariantFamilies,variantFlavourLabel,variantParts,variantSizeLabel} from '@/lib/catalog-variants';
 import {localContent,type Language} from '@/lib/i18n';
@@ -26,18 +26,41 @@ function boxLabel(size:number,language:Language){
   return language==='en'?size+'-cookie box':sizeLabels[size]+' kurabiye kutusu';
 }
 
-function SelectionReview({groups,extras,language,money}:{
+function ReviewActions({label,quantity,editing,language,onEdit,onRemove}:{
+  label:string;
+  quantity:number;
+  editing:boolean;
+  language:Language;
+  onEdit:()=>void;
+  onRemove:()=>void;
+}){
+  const editLabel=language==='en'?'Edit':'Düzenle';
+  const removeLabel=quantity>1?(language==='en'?'Remove one':'Birini kaldır'):(language==='en'?'Remove':'Kaldır');
+  return <div className={styles.reviewActions}>
+    <button type="button" className={styles.outlineButton} aria-expanded={editing} aria-label={label+' · '+editLabel} onClick={onEdit}>
+      {editLabel}
+    </button>
+    <button type="button" className={styles.clearBox} aria-label={label+' · '+removeLabel} onClick={onRemove}>
+      {removeLabel}
+    </button>
+  </div>;
+}
+
+function SelectionReview({groups,extras,language,money,renderBoxActions,renderExtraActions}:{
   groups:BoxGroup[];
   extras:SpecialItem[];
   language:Language;
   money:(cents:number)=>string;
+  renderBoxActions:(group:BoxGroup,index:number)=>ReactNode;
+  renderExtraActions:(item:SpecialItem)=>ReactNode;
 }){
   const text=(tr:string,en:string)=>language==='en'?en:tr;
+  if(!groups.length&&!extras.length)return <p className={styles.emptyDialog}>{text('Seçim boş.','Your selection is empty.')}</p>;
   return <div className={styles.review}>
     {groups.length>0&&<section aria-labelledby="review-boxes-heading">
       <h3 id="review-boxes-heading">{text('Kutular','Boxes')}</h3>
       <ul className={styles.reviewList}>
-        {groups.map(group=><li key={group.key}>
+        {groups.map((group,index)=><li key={group.key}>
           <div className={styles.reviewLine}>
             <h4>{group.ids.length} × {boxLabel(group.size,language)}</h4>
             {group.unitTotal!==null&&<strong>{money(group.unitTotal*group.ids.length)}</strong>}
@@ -47,14 +70,18 @@ function SelectionReview({groups,extras,language,money}:{
             {group.lines.map((line,index)=><li key={index}>{line}</li>)}
           </ul>
           {group.unitTotal===null&&<p className={styles.reviewHint}>{text('Kutuyu tamamla veya kaldır.','Complete or remove this box.')}</p>}
+          {renderBoxActions(group,index)}
         </li>)}
       </ul>
     </section>}
     {extras.length>0&&<section aria-labelledby="review-extras-heading">
       <h3 id="review-extras-heading">{text('Ek ürünler','Extras')}</h3>
       <ul className={styles.reviewList}>
-        {extras.map(item=><li key={item.product.id} className={styles.reviewLine}>
-          <span>{item.qty} × {item.label}</span><strong>{money(item.total)}</strong>
+        {extras.map(item=><li key={item.product.id}>
+          <div className={styles.reviewLine}>
+            <span>{item.qty} × {item.label}</span><strong>{money(item.total)}</strong>
+          </div>
+          {renderExtraActions(item)}
         </li>)}
       </ul>
     </section>}
@@ -284,7 +311,8 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const phone=normalizePhoneForRateLimit(catalog.settings.whatsapp||'905075738349');
   const validPhone=/^905\d{9}$/.test(phone);
   const reviewing=summarySection==='review';
-  const shareUrl=reviewing&&total!==null&&validPhone?makeShareUrl(total):null;
+  const reviewEditing=reviewing&&Boolean(boxEdit||editingId);
+  const shareUrl=reviewing&&!reviewEditing&&total!==null&&validPhone?makeShareUrl(total):null;
 
   function makeShareUrl(total:number){
     const boxLines=boxGroups.flatMap(group=>group.unitTotal===null?[]:[
@@ -332,7 +360,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   function beginBoxEdit(group?:BoxGroup){
     if(!pack)return;
     setBoxEdit(group?{size:group.size,selection:group.selection,ids:group.ids}:{size:pack.qty,selection:{},ids:[]});
-    summaryDialog.current?.scrollTo(0,0);
+    if(!reviewing)summaryDialog.current?.scrollTo(0,0);
   }
 
   function finishBoxEdit(all:boolean){
@@ -344,7 +372,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
       setBoxes(previous=>previous.map(box=>targets.has(box.id)?{...contents,id:box.id}:box));
     }
     setBoxEdit(undefined);
-    summaryDialog.current?.scrollTo(0,0);
+    if(!reviewing)summaryDialog.current?.scrollTo(0,0);
     closeDialog.current?.focus({preventScroll:true});
   }
 
@@ -383,6 +411,60 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     setBoxEdit(undefined);
     if(dialog&&!dialog.open)dialog.showModal();
     dialog?.scrollTo(0,0);
+  }
+
+  const draftPicker=boxEdit&&<BoxPicker {...pickerProps} compact size={boxEdit.size} selection={boxEdit.selection} remaining={editRemaining}
+    onSize={size=>setBoxEdit(current=>current&&{...current,size})}
+    onQuantity={(id,delta)=>setBoxEdit(current=>current&&{...current,selection:adjustCookies(current.selection,id,delta,current.size)})}/>;
+  const boxEditActions=boxEdit&&<div className={styles.editorActions}>
+    <button type="button" className={styles.add} disabled={editTotal===null} onClick={()=>finishBoxEdit(false)}>
+      {boxEdit.ids.length===0?text('Kutuyu ekle','Add box')
+        :boxEdit.ids.length===1?text('Kutuyu güncelle','Update box'):text('Bir kutuyu güncelle','Update one box')}
+    </button>
+    {boxEdit.ids.length>1&&<button type="button" className={styles.outlineButton} disabled={editTotal===null}
+      onClick={()=>finishBoxEdit(true)}>{text(boxEdit.ids.length+' kutuyu güncelle','Update all '+boxEdit.ids.length+' boxes')}</button>}
+    <button type="button" className={styles.outlineButton} onClick={()=>setBoxEdit(undefined)}>{text('Vazgeç','Cancel')}</button>
+  </div>;
+
+  function renderBoxReviewActions(group:BoxGroup,index:number){
+    const editing=boxEdit?.ids[0]===group.ids[0];
+    return <>
+      <ReviewActions label={(index+1)+'. '+boxLabel(group.size,language)} quantity={group.ids.length} editing={editing} language={language}
+        onEdit={()=>{
+          setEditingId(undefined);
+          if(editing)setBoxEdit(undefined);
+          else beginBoxEdit(group);
+        }}
+        onRemove={()=>{
+          if(editing)setBoxEdit(undefined);
+          removeBox(group);
+        }}/>
+      {editing&&<div className={styles.reviewBoxEditor}>
+        {draftPicker}
+        <p className={styles.unitPrice} aria-live="polite">
+          {text('Bir kutunun fiyatı','Price per box')} <strong>{editTotal===null?'—':money(editTotal)}</strong>
+        </p>
+        {boxEditActions}
+      </div>}
+    </>;
+  }
+
+  function renderExtraReviewActions(item:SpecialItem){
+    const id=item.product.id;
+    const editing=editingId===id;
+    return <>
+      <ReviewActions label={item.label} quantity={item.qty} editing={editing} language={language}
+        onEdit={()=>{
+          setBoxEdit(undefined);
+          setEditingId(editing?undefined:id);
+        }}
+        onRemove={()=>{
+          if(editing)setEditingId(undefined);
+          changeExtraQuantity(id,-1);
+        }}/>
+      {editing&&<ExtraVariantEditor item={item} language={language} money={money} onCancel={()=>setEditingId(undefined)}
+        onApply={(newId,all)=>replaceExtra(item,newId,all)}/>}
+    </>;
   }
 
   return <main>
@@ -447,11 +529,10 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
                 {specialItems.length>0&&<button type="button" aria-pressed={summarySection==='extras'} onClick={()=>showSummary('extras')}>{text('Ek ürünler','Extras')}</button>}
               </div>}
             </header>
-            {reviewing&&<SelectionReview groups={boxGroups} extras={specialItems} language={language} money={money}/>}
+            {reviewing&&<SelectionReview groups={boxGroups} extras={specialItems} language={language} money={money}
+              renderBoxActions={renderBoxReviewActions} renderExtraActions={renderExtraReviewActions}/>}
             {summarySection==='box'&&canBuildBox&&(boxEdit
-              ? <BoxPicker {...pickerProps} compact size={boxEdit.size} selection={boxEdit.selection} remaining={editRemaining}
-                  onSize={size=>setBoxEdit(current=>current&&{...current,size})}
-                  onQuantity={(id,delta)=>setBoxEdit(current=>current&&{...current,selection:adjustCookies(current.selection,id,delta,current.size)})}/>
+              ? draftPicker
               : <div className={styles.boxList}>
                 {boxGroups.length>0&&<ul className={styles.extraLines} aria-label={text('Seçilen kutular','Selected boxes')}>
                   {boxGroups.map((group,index)=>{
@@ -505,14 +586,14 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
             <footer className={styles.dialogFooter}>
               <div className={styles.dialogTotal} aria-live="polite">
                 <div>
-                  <span>{boxEdit?text('Bir kutunun fiyatı','Price per box')
+                  <span>{boxEdit&&!reviewing?text('Bir kutunun fiyatı','Price per box')
                     :reviewing||total!==null||extrasTotal===0?text('Genel toplam','Total'):text('Kutu dışı ürünler','Separate products')}</span>
                   {reviewing&&total!==null&&<small>{text('Teslimat hariç','Excluding delivery')}</small>}
-                  {boxEdit&&editRemaining!==0&&<small>{editRemaining>0
+                  {boxEdit&&!reviewing&&editRemaining!==0&&<small>{editRemaining>0
                     ?text(editRemaining+' kurabiye daha ekle','Add '+editRemaining+' more cookies')
                     :text((-editRemaining)+' kurabiye çıkar','Remove '+(-editRemaining)+' cookies')}</small>}
                 </div>
-                <strong>{boxEdit?(editTotal===null?'—':money(editTotal))
+                <strong>{boxEdit&&!reviewing?(editTotal===null?'—':money(editTotal))
                   :total!==null?money(total):!reviewing&&extrasTotal>0?money(extrasTotal):'—'}</strong>
               </div>
               {reviewing&&<div className={styles.reviewShare}>
@@ -523,19 +604,13 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
                 </button>}
                 <p className={styles.note}>{!validPhone
                   ?text('WhatsApp iletişimi şu anda kullanılamıyor.','WhatsApp contact is currently unavailable.')
-                  :boxIncomplete
+                  :reviewEditing
+                    ?text('Paylaşmadan önce düzenlemeyi tamamla.','Finish editing before sharing.')
+                    :boxIncomplete
                     ?text('Paylaşmak için eksik kutuyu tamamla veya kaldır.','Complete or remove the unfinished box to share.')
                     :text('Uygunluk ve teslimat WhatsApp’ta teyit edilir.','Confirm availability and delivery on WhatsApp.')}</p>
               </div>}
-              {boxEdit&&<div className={styles.editorActions}>
-                <button type="button" className={styles.add} disabled={editTotal===null} onClick={()=>finishBoxEdit(false)}>
-                  {boxEdit.ids.length===0?text('Kutuyu ekle','Add box')
-                    :boxEdit.ids.length===1?text('Kutuyu güncelle','Update box'):text('Bir kutuyu güncelle','Update one box')}
-                </button>
-                {boxEdit.ids.length>1&&<button type="button" className={styles.outlineButton} disabled={editTotal===null}
-                  onClick={()=>finishBoxEdit(true)}>{text(boxEdit.ids.length+' kutuyu güncelle','Update all '+boxEdit.ids.length+' boxes')}</button>}
-                <button type="button" className={styles.outlineButton} onClick={()=>setBoxEdit(undefined)}>{text('Vazgeç','Cancel')}</button>
-              </div>}
+              {!reviewing&&boxEditActions}
             </footer>
           </dialog>
         </aside>
