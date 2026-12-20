@@ -1,6 +1,6 @@
 'use client';
 
-import {useState} from 'react';
+import {useRef,useState} from 'react';
 import StorefrontImage from '@/components/storefront-image';
 import {catalogVariantFamilies,variantFlavourLabel,variantParts,variantSizeLabel} from '@/lib/catalog-variants';
 import {localContent,type Language} from '@/lib/i18n';
@@ -12,6 +12,8 @@ import styles from './catalog-box.module.css';
 
 type Selection=Record<string,number>;
 type VariantFamily=(typeof catalogVariantFamilies)[number];
+type SpecialGroup={family:VariantFamily;products:Product[]};
+type SpecialItem={group:SpecialGroup;product:Product;label:string;qty:number;total:number};
 const countSelected=(selection:Selection)=>Object.values(selection).reduce((sum,qty)=>sum+qty,0);
 const sizeLabels:Record<number,string>={2:'2’li',4:'4’lü',6:'6’lı',8:'8’li'};
 
@@ -20,36 +22,25 @@ function variantLabel(product:Product,family:VariantFamily,language:Language){
   return family[language]+' · '+variantSizeLabel(size,family.prefix,language)+' · '+variantFlavourLabel(flavour,language);
 }
 
-function SpecialProduct({family,products,language,money,onAdd}:{
-  family:VariantFamily;
-  products:Product[];
+function VariantOptions({family,products,current,language,onChange}:SpecialGroup&{
+  current:Product;
   language:Language;
-  money:(cents:number)=>string;
-  onAdd:(id:string)=>void;
+  onChange:(product:Product)=>void;
 }){
-  const [selectedId,setSelectedId]=useState(products[0].id);
-  const current=products.find(product=>product.id===selectedId)??products[0];
   const options=products.map(product=>({product,...variantParts(product.id,family.prefix)}));
   const selected=variantParts(current.id,family.prefix);
   const sizes=[...new Set(options.map(option=>option.size))];
   const flavours=[...new Set(options.filter(option=>option.size===selected.size).map(option=>option.flavour))];
-  const image=current.image||products.find(product=>product.image)?.image;
   const text=(tr:string,en:string)=>language==='en'?en:tr;
-  const headingId=family.prefix+'heading';
-  const addLabel=text('Seçime ekle','Add to selection');
 
   function chooseSize(size:string){
     const matches=options.filter(option=>option.size===size);
     const option=matches.find(item=>item.flavour===selected.flavour)??matches[0];
-    if(option)setSelectedId(option.product.id);
+    if(option)onChange(option.product);
   }
 
-  return <article className={styles.special} aria-labelledby={headingId}>
-    <div className={styles.specialTitle}>
-      {image&&<StorefrontImage className={styles.thumb} src={image} alt="" width={88} height={88} sizes="54px"/>}
-      <h3 id={headingId}>{family[language]}</h3>
-    </div>
-    <fieldset>
+  return <>
+    <fieldset className={styles.variantField}>
       <legend>{text('Boy','Size')}</legend>
       <div className={styles.options}>
         {sizes.map(size=><button key={size} type="button" aria-pressed={size===selected.size} onClick={()=>chooseSize(size)}>
@@ -57,18 +48,38 @@ function SpecialProduct({family,products,language,money,onAdd}:{
         </button>)}
       </div>
     </fieldset>
-    <fieldset>
+    <fieldset className={styles.variantField}>
       <legend>{text('Lezzet','Flavour')}</legend>
       <div className={styles.options}>
         {flavours.map(flavour=><button key={flavour} type="button" aria-pressed={flavour===selected.flavour}
           onClick={()=>{
             const option=options.find(item=>item.size===selected.size&&item.flavour===flavour);
-            if(option)setSelectedId(option.product.id);
+            if(option)onChange(option.product);
           }}>
           {variantFlavourLabel(flavour,language)}
         </button>)}
       </div>
     </fieldset>
+  </>;
+}
+
+function SpecialProduct({family,products,language,money,onAdd}:SpecialGroup&{
+  language:Language;
+  money:(cents:number)=>string;
+  onAdd:(id:string)=>void;
+}){
+  const [selectedId,setSelectedId]=useState(products[0].id);
+  const current=products.find(product=>product.id===selectedId)??products[0];
+  const image=current.image||products.find(product=>product.image)?.image;
+  const headingId=family.prefix+'heading';
+  const addLabel=language==='en'?'Add to selection':'Seçime ekle';
+
+  return <article className={styles.special} aria-labelledby={headingId}>
+    <div className={styles.specialTitle}>
+      {image&&<StorefrontImage className={styles.thumb} src={image} alt="" width={88} height={88} sizes="54px"/>}
+      <h3 id={headingId}>{family[language]}</h3>
+    </div>
+    <VariantOptions family={family} products={products} current={current} language={language} onChange={product=>setSelectedId(product.id)}/>
     <div className={styles.specialAction}>
       <strong aria-live="polite">{money(current.price)}</strong>
       <button type="button" className={styles.add} aria-label={addLabel+' · '+variantLabel(current,family,language)} onClick={()=>onAdd(current.id)}>
@@ -78,10 +89,40 @@ function SpecialProduct({family,products,language,money,onAdd}:{
   </article>;
 }
 
+function ExtraVariantEditor({item,language,money,onCancel,onApply}:{
+  item:SpecialItem;
+  language:Language;
+  money:(cents:number)=>string;
+  onCancel:()=>void;
+  onApply:(newId:string,all:boolean)=>void;
+}){
+  const [selectedId,setSelectedId]=useState(item.product.id);
+  const current=item.group.products.find(product=>product.id===selectedId)??item.product;
+  const unchanged=current.id===item.product.id;
+  const text=(tr:string,en:string)=>language==='en'?en:tr;
+
+  return <div className={styles.variantEditor}>
+    <VariantOptions {...item.group} current={current} language={language} onChange={product=>setSelectedId(product.id)}/>
+    <p className={styles.unitPrice} aria-live="polite">{text('Birim fiyat','Unit price')} <strong>{money(current.price)}</strong></p>
+    <div className={styles.editorActions}>
+      <button type="button" className={styles.add} disabled={unchanged} onClick={()=>onApply(current.id,true)}>
+        {item.qty>1?text(item.qty+' adedi güncelle','Update all '+item.qty):text('Güncelle','Update')}
+      </button>
+      {item.qty>1&&<button type="button" className={styles.outlineButton} disabled={unchanged} onClick={()=>onApply(current.id,false)}>
+        {text('Bir adedi güncelle','Update one')}
+      </button>}
+      <button type="button" className={styles.outlineButton} onClick={onCancel}>{text('Vazgeç','Cancel')}</button>
+    </div>
+  </div>;
+}
+
 export default function CatalogBox({catalog,language}:{catalog:Catalog;language:Language}){
   const [requestedSize,setSize]=useState<number>();
   const [selection,setSelection]=useState<Selection>({});
   const [extras,setExtras]=useState<Selection>({});
+  const [editingId,setEditingId]=useState<string>();
+  const extrasDialog=useRef<HTMLDialogElement>(null);
+  const closeDialog=useRef<HTMLButtonElement>(null);
   const text=(tr:string,en:string)=>language==='en'?en:tr;
   const format=new Intl.NumberFormat(text('tr-TR','en-GB'),{style:'currency',currency:'TRY'});
   const money=(cents:number)=>format.format(cents/100);
@@ -92,9 +133,10 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     family,
     products:available.filter(product=>product.id.startsWith(family.prefix)),
   })).filter(group=>group.products.length);
-  const specialItems=specialGroups.flatMap(({family,products})=>products.filter(product=>extras[product.id]>0).map(product=>({
-    id:product.id,
-    label:variantLabel(product,family,language),
+  const specialItems:SpecialItem[]=specialGroups.flatMap(group=>group.products.filter(product=>extras[product.id]>0).map(product=>({
+    group,
+    product,
+    label:variantLabel(product,group.family,language),
     qty:extras[product.id],
     total:extras[product.id]*product.price,
   })));
@@ -158,6 +200,22 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     });
   }
 
+  function replaceExtra(item:SpecialItem,newId:string,all:boolean){
+    const oldId=item.product.id;
+    if(newId===oldId||!item.group.products.some(product=>product.id===newId))return;
+    setExtras(previous=>{
+      const qty=previous[oldId]??0;
+      if(!qty)return previous;
+      const moved=all?qty:1;
+      const next={...previous,[newId]:(previous[newId]??0)+moved};
+      if(moved===qty)delete next[oldId];
+      else next[oldId]=qty-moved;
+      return next;
+    });
+    setEditingId(undefined);
+    closeDialog.current?.focus({preventScroll:true});
+  }
+
   return <main>
     <header className="pr-page-intro" data-enter>
       <h1>{text('Kutunu oluştur','Build your box')}</h1>
@@ -204,16 +262,6 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
             {specialGroups.map(({family,products})=><SpecialProduct key={family.prefix} family={family} products={products}
               language={language} money={money} onAdd={id=>changeExtraQuantity(id,1)}/>)}
           </div>
-          {specialItems.length>0&&<ul className={styles.extraLines} aria-label={text('Seçilen kutu dışı ürünler','Selected separate products')}>
-            {specialItems.map(item=><li key={item.id}>
-              <span>{item.label}<strong>{money(item.total)}</strong></span>
-              <div className={styles.quantity}>
-                <button type="button" aria-label={text(item.label+' adedini azalt','Remove one '+item.label)} onClick={()=>changeExtraQuantity(item.id,-1)}>−</button>
-                <span aria-label={text(item.qty+' adet',item.qty+' selected')}>{item.qty}</span>
-                <button type="button" aria-label={text(item.label+' adedini artır','Add one '+item.label)} onClick={()=>changeExtraQuantity(item.id,1)}>+</button>
-              </div>
-            </li>)}
-          </ul>}
         </section>}
         </div>
         <aside className={styles.summary} aria-label={text('Kutu özeti','Box summary')}>
@@ -228,7 +276,12 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
               </small>
               {selectedCount>0&&<button type="button" className={styles.clearBox} onClick={()=>setSelection({})}>{text('Kutuyu kaldır','Remove box')}</button>}
             </div>}
-            {specialItems.length>0&&<small>{text('Kutu dışı ürünler','Separate products')} · {money(extrasTotal)}</small>}
+            {specialItems.length>0&&<div className={styles.boxStatus}>
+              <small>{text('Kutu dışı ürünler','Separate products')} · {money(extrasTotal)}</small>
+              <button type="button" className={styles.summaryEdit} aria-haspopup="dialog" onClick={()=>extrasDialog.current?.showModal()}>
+                {text('Ürünleri düzenle','Edit products')}
+              </button>
+            </div>}
           </div>
           {shareUrl?<a className={'pr-primary '+styles.share} href={shareUrl} target="_blank" rel="noopener noreferrer">
             {text('Seçimimi WhatsApp’ta paylaş','Share my box on WhatsApp')} <span aria-hidden="true">↗</span>
@@ -240,6 +293,42 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
             :boxIncomplete&&specialItems.length>0
               ?text('Paylaşmak için kutuyu tamamla veya kaldır.','Complete or remove the box to share.')
               :text('Uygunluk ve teslimat WhatsApp’ta teyit edilir.','Confirm availability and delivery on WhatsApp.')}</p>
+          <dialog ref={extrasDialog} className={styles.extrasDialog} aria-labelledby="selected-special-heading" onClose={()=>setEditingId(undefined)}>
+            <header className={styles.dialogHeader}>
+              <h2 id="selected-special-heading">{text('Seçilen ürünler','Selected products')}</h2>
+              <button type="button" ref={closeDialog} className={styles.outlineButton} onClick={()=>extrasDialog.current?.close()}>{text('Kapat','Close')}</button>
+            </header>
+            {specialItems.length>0?<ul className={styles.extraLines}>
+              {specialItems.map(item=>{
+                const id=item.product.id;
+                const editing=id===editingId;
+                return <li key={id}>
+                  <div className={styles.extraLine}>
+                    <span>{item.label}<strong>{money(item.total)}</strong></span>
+                    <div className={styles.quantity}>
+                      <button type="button" aria-label={text(item.label+' adedini azalt','Remove one '+item.label)} onClick={()=>{
+                        changeExtraQuantity(id,-1);
+                        if(editing&&item.qty===1)setEditingId(undefined);
+                      }}>−</button>
+                      <span aria-label={text(item.qty+' adet',item.qty+' selected')}>{item.qty}</span>
+                      <button type="button" aria-label={text(item.label+' adedini artır','Add one '+item.label)} onClick={()=>changeExtraQuantity(id,1)}>+</button>
+                    </div>
+                    <button type="button" className={styles.editLine} aria-expanded={editing} aria-label={text(item.label+' boy ve lezzet değiştir','Change size and flavour for '+item.label)}
+                      onClick={()=>setEditingId(editing?undefined:id)}>{text('Boy ve lezzet değiştir','Change size and flavour')}</button>
+                  </div>
+                  {editing&&<ExtraVariantEditor item={item} language={language} money={money} onCancel={()=>{
+                    setEditingId(undefined);
+                    closeDialog.current?.focus({preventScroll:true});
+                  }}
+                    onApply={(newId,all)=>replaceExtra(item,newId,all)}/>}
+                </li>;
+              })}
+            </ul>:<p className={styles.emptyDialog}>{text('Kutu dışı ürün seçilmedi.','No separate products selected.')}</p>}
+            <footer className={styles.dialogFooter} aria-live="polite">
+              <span>{total!==null?text('Genel toplam','Total'):text('Kutu dışı ürünler','Separate products')}</span>
+              <strong>{money(total??extrasTotal)}</strong>
+            </footer>
+          </dialog>
         </aside>
       </div>
     )}
