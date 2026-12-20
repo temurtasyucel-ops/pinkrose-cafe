@@ -183,7 +183,7 @@
   .summary {top:auto;bottom:env(safe-area-inset-bottom,0px);z-index:2;gap:5px;padding:9px 10px}
   .summaryDialog[open] {
     inset:auto 0 0;display:flex;flex-direction:column;width:min(100%,470px);
-    max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);
+    max-height:calc(100dvh - env(safe-area-inset-top,0px) - 48px);
     overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px);
     border-radius:14px 14px 0 0;
   }

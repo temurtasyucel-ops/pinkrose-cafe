@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useRef,useState,type ReactNode} from 'react';
+import {useEffect,useRef,useState,type MouseEvent,type ReactNode} from 'react';
 import StorefrontImage from '@/components/storefront-image';
 import {catalogVariantFamilies,variantFlavourLabel,variantParts,variantSizeLabel} from '@/lib/catalog-variants';
 import {localContent,type Language} from '@/lib/i18n';
@@ -22,6 +22,12 @@ type BoxEdit=BoxContents&{ids:number[]};
 type RemovedSelection={kind:'all'|'box'|'extra';boxes:SelectedBox[];extras:Selection};
 type UndoEntry=RemovedSelection&{expiresAt:number};
 const initialBoxes:SelectedBox[]=[{id:0,size:0,selection:{}}];
+
+function isSummaryBackdrop(event:MouseEvent<HTMLDialogElement>){
+  if(event.target!==event.currentTarget)return false;
+  const {left,right,top,bottom}=event.currentTarget.getBoundingClientRect();
+  return event.clientX<left||event.clientX>=right||event.clientY<top||event.clientY>=bottom;
+}
 const undoDuration=10_000;
 const countSelected=(selection:Selection)=>Object.values(selection).reduce((sum,qty)=>sum+qty,0);
 const sizeLabels:Record<number,string>={2:'2’li',4:'4’lü',6:'6’lı',8:'8’li'};
@@ -294,6 +300,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const summaryDialog=useRef<HTMLDialogElement>(null);
   const summaryBody=useRef<HTMLDivElement>(null);
   const closeDialog=useRef<HTMLButtonElement>(null);
+  const summaryBackdropPressed=useRef(false);
   const summaryReturnPosition=useRef<{left:number;top:number}|null>(null);
   const text=(tr:string,en:string)=>language==='en'?en:tr;
   const format=new Intl.NumberFormat(text('tr-TR','en-GB'),{style:'currency',currency:'TRY'});
@@ -645,6 +652,14 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
           <dialog id="selection-summary" ref={summaryDialog} className={styles.summaryDialog}
             aria-labelledby={confirmingClear?'clear-selection-heading':'selection-summary-heading'}
             aria-describedby={confirmingClear?'clear-selection-description':undefined}
+            onPointerDown={event=>{
+              summaryBackdropPressed.current=event.isPrimary&&event.button===0&&isSummaryBackdrop(event);
+            }}
+            onClick={event=>{
+              const startedOutside=summaryBackdropPressed.current;
+              summaryBackdropPressed.current=false;
+              if(startedOutside&&isSummaryBackdrop(event))event.currentTarget.close();
+            }}
             onCancel={event=>{
               if(!confirmingClear)return;
               event.preventDefault();
