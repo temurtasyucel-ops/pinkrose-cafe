@@ -341,8 +341,9 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const boxIncomplete=boxGroups.some(group=>group.unitTotal===null);
   const editRemaining=boxEdit?boxEdit.size-countSelected(boxEdit.selection):0;
   const editTotal=boxEdit&&editRemaining===0?boxSelection(catalog,boxEdit.selection,boxEdit.size).total:null;
+  const extrasCount=specialItems.reduce((sum,item)=>sum+item.qty,0);
   const extrasTotal=specialItems.reduce((sum,item)=>sum+item.total,0);
-  const hasSelection=boxCount>0||specialItems.length>0;
+  const hasSelection=boxCount>0||extrasCount>0;
   const total=boxIncomplete?null:boxTotal+extrasTotal;
   const phone=normalizePhoneForRateLimit(catalog.settings.whatsapp||'905075738349');
   const validPhone=/^905\d{9}$/.test(phone);
@@ -729,13 +730,20 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
                 <div>
                   <span>{boxEdit&&!reviewing?text('Bir kutunun fiyatı','Price per box')
                     :reviewing||confirmingClear||total!==null||extrasTotal===0?text('Genel toplam','Total'):text('Kutu dışı ürünler','Separate products')}</span>
-                  {reviewing&&hasSelection&&total!==null&&<small>{text('Teslimat hariç','Excluding delivery')}</small>}
+                  {reviewing&&<small>
+                    {text(boxCount+' kutu',boxCount===1?'1 box':boxCount+' boxes')}
+                    {' · '}
+                    {text(extrasCount+' ek ürün',extrasCount===1?'1 extra':extrasCount+' extras')}
+                  </small>}
                   {boxEdit&&!reviewing&&editRemaining!==0&&<small>{editRemaining>0
                     ?text(editRemaining+' kurabiye daha ekle','Add '+editRemaining+' more cookies')
                     :text((-editRemaining)+' kurabiye çıkar','Remove '+(-editRemaining)+' cookies')}</small>}
                 </div>
-                <strong>{boxEdit&&!reviewing?(editTotal===null?'—':money(editTotal))
-                  :total!==null?money(total):!reviewing&&!confirmingClear&&extrasTotal>0?money(extrasTotal):'—'}</strong>
+                <div className={styles.dialogAmount}>
+                  <strong>{boxEdit&&!reviewing?(editTotal===null?'—':money(editTotal))
+                    :total!==null?money(total):!reviewing&&!confirmingClear&&extrasTotal>0?money(extrasTotal):'—'}</strong>
+                  {reviewing&&hasSelection&&total!==null&&<small>{text('Teslimat hariç','Excluding delivery')}</small>}
+                </div>
               </div>
               {summarySection&&!confirmingClear&&undoNotice}
               {reviewing&&<div className={styles.reviewShare}>

@@ -108,6 +108,7 @@
 .dialogFooter {bottom:0;margin-top:8px;padding:9px 0 13px;border-top:1px solid var(--pr-line);font-size:14px;font-weight:750}
 .dialogFooter strong {color:var(--pr-cherry);font-size:19px;white-space:nowrap}
 .dialogFooter small {display:block;color:var(--pr-muted);font-size:12px;font-weight:600}
+.dialogAmount {text-align:end}
 .dialogFooter .editorActions {margin-top:6px}
 .summaryDialog:has(.dialogFooter .editorActions) {scroll-padding-bottom:120px}
 .boxList {display:grid;gap:8px;padding-top:8px}
