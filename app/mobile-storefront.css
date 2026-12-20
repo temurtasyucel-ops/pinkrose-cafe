@@ -1665,7 +1665,7 @@ footer .wordmark span {
 @media (max-width: 900px) {
   .pr-site .pr-product-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
-@media (max-width: 760px) {
+@media (max-width: 880px) {
   .pr-site .pr-announcement { min-height: 30px; font-size: 11px; }
   .pr-site .pr-nav { min-height: 62px; padding: 7px 15px; gap: 8px; }
   .pr-site .pr-brand { gap: 5px; }
@@ -1685,6 +1685,8 @@ footer .wordmark span {
     padding: 12px 20px 16px; border-bottom: 2px solid var(--pr-ink); background: var(--pr-cream);
   }
   .pr-site .pr-mobile-menu nav a { min-height: 44px; display: flex; align-items: center; font-weight: 800; color: var(--pr-ink); }
+}
+@media (max-width: 760px) {
   .pr-site .pr-hero { grid-template-columns: minmax(0,1fr); min-height: 0; }
   .pr-site .pr-hero-copy { padding: 26px 20px 28px; }
   .pr-site .pr-hero h1 { margin: 12px 0; font-size: clamp(46px, 11.5vw, 78px); }

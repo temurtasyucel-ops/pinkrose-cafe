@@ -111,12 +111,13 @@ try:
  status,c=call('/api/catalog'); assert status==200 and not c['campaigns'],c.get('campaigns')
  status,health=call('/api/health'); assert status==200 and health=={'status':'ok'},(status,health)
 
- # Public storefront routes are catalog-only; legacy purchase builders redirect.
- for route in ['/kurabiyeler','/kutlama-etkinlik','/hikayemiz','/kurabiyeler/kasikta-ask','/kurabiyeler/bir-bardak-ask']:
+ # Public storefront routes and box selection are catalog-only.
+ for route in ['/kurabiyeler','/kutunu-olustur','/kutlama-etkinlik','/hikayemiz','/kurabiyeler/kasikta-ask','/kurabiyeler/bir-bardak-ask']:
   status,page=call(route); assert status==200,(route,status)
   assert ('https://www.pinkrosecafe.com.tr'+route).encode() in page
- legacy_box=call('/kutunu-olustur')
- assert legacy_box[0]==200 and b'https://www.pinkrosecafe.com.tr/kurabiyeler' in legacy_box[1]
+ box_page=call('/kutunu-olustur')
+ assert box_page[0]==200 and 'Kutunu oluştur'.encode() in box_page[1]
+ assert b'<form' not in box_page[1] and b'name="customer"' not in box_page[1]
  home=call('/')[1]
  assert 'Ürünleri keşfet'.encode() in home and b'WhatsApp' in home
  assert home.count(b'<article class="catalog-product-card')==5
@@ -139,7 +140,7 @@ try:
  assert b'kara-sevda-dis.webp' in detail and b'kara-sevda-ic.webp' in detail and b'170' in detail
  assert call('/kurabiyeler/olmayan-urun')[0]==404
  assert call('/kurabiyeler/pamuk-prenses')[0]==200
- assert b'/kutunu-olustur' not in call('/sitemap.xml')[1]
+ assert b'/kutunu-olustur' in call('/sitemap.xml')[1]
  records['cookie-3']['data']['active']=False
  assert call('/kurabiyeler/kara-sevda')[0]==404
  assert b'/kurabiyeler/kara-sevda' not in call('/sitemap.xml')[1]
@@ -148,7 +149,7 @@ try:
  event=call('/kutlama-etkinlik')[1]
  assert b'class="pr-event-form"' in event and b'name="guests"' in event and b'name="date"' in event
  assert b'<article class="catalog-product-card' not in event
- print('PASS: catalog-only homepage, product catalogue, product details, Vestel-compatible routing, event page, redirects and sitemap.')
+ print('PASS: catalog-only homepage, product catalogue, box picker, product details, Vestel-compatible routing, event page, redirects and sitemap.')
 
  # No public web endpoint can create an order, event inquiry or tracking insight.
  status,disabled_order=call('/api/orders',{'key':str(uuid.uuid4())})
