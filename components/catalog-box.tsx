@@ -21,7 +21,10 @@ type BoxGroup=BoxContents&{key:string;ids:number[];unitTotal:number|null;lines:s
 type BoxEdit=BoxContents&{ids:number[]};
 type RemovedSelection={kind:'all'|'box'|'extra';boxes:SelectedBox[];extras:Selection};
 type UndoEntry=RemovedSelection&{expiresAt:number};
+type SummaryPointer={pointerId:number;x:number;y:number};
 const initialBoxes:SelectedBox[]=[{id:0,size:0,selection:{}}];
+const summarySwipeDistance=72;
+const summaryTapTolerance=12;
 
 function isSummaryBackdrop(event:MouseEvent<HTMLDialogElement>){
   if(event.target!==event.currentTarget)return false;
@@ -302,7 +305,9 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const closeDialog=useRef<HTMLButtonElement>(null);
   const summaryBackdropPressed=useRef(false);
   const summaryReturnPosition=useRef<{left:number;top:number}|null>(null);
-  const summaryDrag=useRef<{pointerId:number;x:number;y:number}|null>(null);
+  const summaryDrag=useRef<SummaryPointer|null>(null);
+  const summaryTriggerDrag=useRef<SummaryPointer|null>(null);
+  const ignoreSummaryTap=useRef(false);
   const text=(tr:string,en:string)=>language==='en'?en:tr;
   const format=new Intl.NumberFormat(text('tr-TR','en-GB'),{style:'currency',currency:'TRY'});
   const money=(cents:number)=>format.format(cents/100);
@@ -487,6 +492,19 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     if(summaryDrag.current?.pointerId===event.pointerId)resetSummaryDrag();
   }
 
+  function trackSummaryTriggerDrag(event:PointerEvent<HTMLButtonElement>){
+    const start=summaryTriggerDrag.current;
+    if(!start||start.pointerId!==event.pointerId)return 0;
+    const horizontal=event.clientX-start.x;
+    const upward=start.y-event.clientY;
+    if(Math.hypot(horizontal,upward)>summaryTapTolerance)ignoreSummaryTap.current=true;
+    return upward>Math.abs(horizontal)?upward:0;
+  }
+
+  function resetSummaryTriggerDrag(event:PointerEvent<HTMLButtonElement>){
+    if(summaryTriggerDrag.current?.pointerId===event.pointerId)summaryTriggerDrag.current=null;
+  }
+
   function showSummary(section:SummarySection){
     const dialog=summaryDialog.current;
     if(!dialog||(dialog.open&&summarySection===section))return;
@@ -655,7 +673,28 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
             </div>}
           </div>
           <button type="button" className={'pr-primary '+styles.summaryTrigger}
-            aria-haspopup="dialog" aria-controls="selection-summary" onClick={()=>showSummary('review')}>
+            aria-haspopup="dialog" aria-controls="selection-summary"
+            onPointerDown={event=>{
+              if(!event.isPrimary||event.button!==0)return;
+              ignoreSummaryTap.current=false;
+              if(!window.matchMedia('(max-width:760px)').matches)return;
+              summaryTriggerDrag.current={pointerId:event.pointerId,x:event.clientX,y:event.clientY};
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onPointerMove={trackSummaryTriggerDrag}
+            onPointerUp={event=>{
+              const lift=trackSummaryTriggerDrag(event);
+              resetSummaryTriggerDrag(event);
+              if(lift>=summarySwipeDistance){
+                event.currentTarget.focus({preventScroll:true});
+                showSummary('review');
+              }
+            }}
+            onPointerCancel={resetSummaryTriggerDrag} onLostPointerCapture={resetSummaryTriggerDrag}
+            onClick={event=>{
+              if(event.detail===0||!ignoreSummaryTap.current)showSummary('review');
+              ignoreSummaryTap.current=false;
+            }}>
             <span>
               <span>{text('Seçimi incele','Review selection')}</span>
               <strong>{selectionCounts}</strong>
@@ -705,7 +744,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
                 }}
                 onPointerUp={event=>{
                   if(summaryDrag.current?.pointerId!==event.pointerId)return;
-                  const dismiss=summaryDragDistance(event)>=72;
+                  const dismiss=summaryDragDistance(event)>=summarySwipeDistance;
                   resetSummaryDrag();
                   if(dismiss)summaryDialog.current?.close();
                 }}
