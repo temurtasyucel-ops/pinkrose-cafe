@@ -12,14 +12,14 @@
 .unavailable {padding-block:20px 50px;color:var(--pr-muted)}
 .picker h2 {font-size:18px;font-weight:800;margin:0 0 8px}
 .sizes {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.sizes button,.quantity button,.options button,.outlineButton {
+.sizes button,.quantity button,.options button,.outlineButton,.dialogSections button {
   border:1px solid var(--pr-line);
   background:var(--pr-cream);
   color:var(--pr-ink);
   border-radius:8px;
 }
 .sizes button {min-height:58px;padding:7px 6px;text-align:left}
-.sizes button[aria-pressed='true'],.options button[aria-pressed='true'] {background:var(--pr-pink);border-color:var(--pr-cherry)}
+.sizes button[aria-pressed='true'],.options button[aria-pressed='true'],.dialogSections button[aria-pressed='true'] {background:var(--pr-pink);border-color:var(--pr-cherry)}
 .sizes strong,.sizes span {display:block;font-size:14px}
 .sizes span {font-size:13px;color:var(--pr-muted)}
 .picker .cookiesHeading {margin-top:20px}
@@ -80,21 +80,34 @@
 .unitPrice {margin:0;color:var(--pr-muted);font-size:14px}
 .unitPrice strong {color:var(--pr-cherry)}
 .editorActions {display:flex;gap:6px;flex-wrap:wrap}
-.extrasDialog {
+.summaryDialog {
   position:fixed;inset:0;box-sizing:border-box;width:min(calc(100% - 24px),470px);
   max-width:none;max-height:82dvh;margin:auto;padding:0 12px;
   overflow:auto;overscroll-behavior:contain;
+  scroll-padding-block:115px 55px;
   border:1px solid var(--pr-line);border-radius:14px;background:#fffcf9;color:var(--pr-ink);
 }
-.extrasDialog::backdrop {background:rgb(52 21 26 / .45)}
+.summaryDialog::backdrop {background:rgb(52 21 26 / .45)}
 .dialogHeader,.dialogFooter {
-  position:sticky;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  position:sticky;z-index:1;
   background:#fffcf9;
 }
-.dialogHeader {top:0;padding:8px 0 5px;border-bottom:1px solid var(--pr-line)}
+.dialogTitle,.dialogFooter {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dialogHeader {top:0;padding:8px 0;border-bottom:1px solid var(--pr-line)}
 .dialogHeader h2 {margin:0;font-size:17px;font-weight:800}
+.dialogSections {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.dialogSections button {min-height:44px;padding:4px 6px;font-size:13px;font-weight:750}
+.compactPicker {padding:10px 0 2px}
+.compactPicker h2 {margin:0 0 6px;font-size:16px;font-weight:800}
+.compactPicker .sizes {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.compactPicker .cookiesHeading {margin-top:12px}
+.compactPicker .cookie:has(.thumb) {grid-template-columns:42px minmax(0,1fr) auto}
+.compactPicker .thumb {width:42px;height:44px}
+.compactPicker .cookieName {font-size:14px}
+.boxProgress {margin:0 0 8px;color:var(--pr-muted);font-size:14px}
 .dialogFooter {bottom:0;margin-top:8px;padding:9px 0 13px;border-top:1px solid var(--pr-line);font-size:14px;font-weight:750}
 .dialogFooter strong {color:var(--pr-cherry);font-size:19px;white-space:nowrap}
+.dialogFooter small {display:block;color:var(--pr-muted);font-size:12px;font-weight:600}
 .emptyDialog {padding-block:12px;color:var(--pr-muted);font-size:14px}
 .summary {
   position:sticky;top:128px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:13px;
