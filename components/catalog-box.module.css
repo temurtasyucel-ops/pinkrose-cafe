@@ -136,6 +136,11 @@
 .reviewBoxEditor {display:grid;gap:8px;margin-top:5px;padding-bottom:4px;border-top:1px solid var(--pr-line)}
 .reviewShare {display:grid;gap:5px;margin-top:6px}
 .summaryDialog:has(.reviewShare) {scroll-padding-bottom:140px}
+.clearSelection {display:flex;justify-content:flex-end;padding-top:8px}
+.clearSelection button:not(:disabled) {color:var(--pr-cherry)}
+.clearConfirmation {padding:14px 0 6px}
+.clearConfirmation h3 {margin:0 0 5px;font-size:17px;font-weight:800}
+.clearConfirmation p {margin:0 0 12px;color:var(--pr-muted);font-size:14px}
 .emptyDialog {padding-block:12px;color:var(--pr-muted);font-size:14px}
 .summary {
   position:sticky;top:128px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:13px;

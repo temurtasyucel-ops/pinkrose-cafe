@@ -14,11 +14,12 @@ type Selection=Record<string,number>;
 type VariantFamily=(typeof catalogVariantFamilies)[number];
 type SpecialGroup={family:VariantFamily;products:Product[]};
 type SpecialItem={group:SpecialGroup;product:Product;label:string;qty:number;total:number};
-type SummarySection='review'|'box'|'extras';
+type SummarySection='review'|'box'|'extras'|'clear';
 type BoxContents={size:number;selection:Selection};
 type SelectedBox=BoxContents&{id:number};
 type BoxGroup=BoxContents&{key:string;ids:number[];unitTotal:number|null;lines:string[]};
 type BoxEdit=BoxContents&{ids:number[]};
+const initialBoxes:SelectedBox[]=[{id:0,size:0,selection:{}}];
 const countSelected=(selection:Selection)=>Object.values(selection).reduce((sum,qty)=>sum+qty,0);
 const sizeLabels:Record<number,string>={2:'2’li',4:'4’lü',6:'6’lı',8:'8’li'};
 
@@ -259,7 +260,7 @@ function ExtraVariantEditor({item,language,money,onCancel,onApply}:{
 }
 
 export default function CatalogBox({catalog,language}:{catalog:Catalog;language:Language}){
-  const [boxes,setBoxes]=useState<SelectedBox[]>([{id:0,size:0,selection:{}}]);
+  const [boxes,setBoxes]=useState<SelectedBox[]>(initialBoxes);
   const [boxEdit,setBoxEdit]=useState<BoxEdit>();
   const nextBoxId=useRef(1);
   const [extras,setExtras]=useState<Selection>({});
@@ -316,12 +317,13 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const editTotal=boxEdit&&editRemaining===0?boxSelection(catalog,boxEdit.selection,boxEdit.size).total:null;
   const extrasTotal=specialItems.reduce((sum,item)=>sum+item.total,0);
   const hasSelection=boxCount>0||specialItems.length>0;
-  const total=!boxIncomplete&&hasSelection?boxTotal+extrasTotal:null;
+  const total=boxIncomplete?null:boxTotal+extrasTotal;
   const phone=normalizePhoneForRateLimit(catalog.settings.whatsapp||'905075738349');
   const validPhone=/^905\d{9}$/.test(phone);
   const reviewing=summarySection==='review';
+  const confirmingClear=summarySection==='clear';
   const reviewEditing=reviewing&&Boolean(boxEdit||editingId);
-  const shareUrl=reviewing&&!reviewEditing&&total!==null&&validPhone?makeShareUrl(total):null;
+  const shareUrl=reviewing&&hasSelection&&!reviewEditing&&total!==null&&validPhone?makeShareUrl(total):null;
 
   function makeShareUrl(total:number){
     const boxLines=boxGroups.flatMap(group=>group.unitTotal===null?[]:[
@@ -420,6 +422,19 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     setBoxEdit(undefined);
     if(dialog&&!dialog.open)dialog.showModal();
     dialog?.scrollTo(0,0);
+  }
+
+  function returnToReview(){
+    showSummary('review');
+    closeDialog.current?.focus({preventScroll:true});
+  }
+
+  function clearSelection(){
+    if(!confirmingClear)return;
+    setBoxes(initialBoxes);
+    setExtras({});
+    nextBoxId.current=1;
+    returnToReview();
   }
 
   const draftPicker=boxEdit&&<BoxPicker {...pickerProps} compact size={boxEdit.size} selection={boxEdit.selection} remaining={editRemaining}
@@ -524,24 +539,47 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
           <button type="button" className={'pr-primary '+styles.share} disabled={!hasSelection} aria-haspopup="dialog" onClick={()=>showSummary('review')}>
             {text('Seçimi incele','Review selection')}
           </button>
-          <dialog ref={summaryDialog} className={styles.summaryDialog} aria-labelledby="selection-summary-heading" onClose={()=>{
-            setSummarySection(undefined);
-            setEditingId(undefined);
-            setBoxEdit(undefined);
-          }}>
+          <dialog ref={summaryDialog} className={styles.summaryDialog}
+            aria-labelledby={confirmingClear?'clear-selection-heading':'selection-summary-heading'}
+            aria-describedby={confirmingClear?'clear-selection-description':undefined}
+            onCancel={event=>{
+              if(!confirmingClear)return;
+              event.preventDefault();
+              returnToReview();
+            }}
+            onClose={()=>{
+              setSummarySection(undefined);
+              setEditingId(undefined);
+              setBoxEdit(undefined);
+            }}>
             <header className={styles.dialogHeader}>
               <div className={styles.dialogTitle}>
                 <h2 id="selection-summary-heading">{text('Seçim özeti','Selection summary')}</h2>
                 <button type="button" ref={closeDialog} className={styles.outlineButton} onClick={()=>summaryDialog.current?.close()}>{text('Kapat','Close')}</button>
               </div>
-              {hasSelection&&<div className={styles.dialogSections} role="group" aria-label={text('Seçim bölümleri','Selection sections')}>
+              {hasSelection&&!confirmingClear&&<div className={styles.dialogSections} role="group" aria-label={text('Seçim bölümleri','Selection sections')}>
                 <button type="button" aria-pressed={reviewing} onClick={()=>showSummary('review')}>{text('Özet','Review')}</button>
                 {canBuildBox&&<button type="button" aria-pressed={summarySection==='box'} onClick={()=>showSummary('box')}>{text('Kutular','Boxes')}</button>}
                 {specialItems.length>0&&<button type="button" aria-pressed={summarySection==='extras'} onClick={()=>showSummary('extras')}>{text('Ek ürünler','Extras')}</button>}
               </div>}
             </header>
-            {reviewing&&<SelectionReview groups={boxGroups} extras={specialItems} language={language} money={money}
-              renderBoxActions={renderBoxReviewActions} renderExtraActions={renderExtraReviewActions}/>}
+            {reviewing&&<>
+              {hasSelection&&<div className={styles.clearSelection}>
+                <button type="button" className={styles.outlineButton} disabled={reviewEditing} onClick={()=>showSummary('clear')}>
+                  {text('Tümünü temizle','Clear all')}
+                </button>
+              </div>}
+              <SelectionReview groups={boxGroups} extras={specialItems} language={language} money={money}
+                renderBoxActions={renderBoxReviewActions} renderExtraActions={renderExtraReviewActions}/>
+            </>}
+            {confirmingClear&&<section className={styles.clearConfirmation} aria-labelledby="clear-selection-heading">
+              <h3 id="clear-selection-heading">{text('Tüm seçim temizlensin mi?','Clear the entire selection?')}</h3>
+              <p id="clear-selection-description">{text('Tüm kutular ve ek ürünler seçimden kaldırılacak.','All boxes and extras will be removed from your selection.')}</p>
+              <div className={styles.editorActions}>
+                <button type="button" className={styles.outlineButton} autoFocus onClick={returnToReview}>{text('Vazgeç','Cancel')}</button>
+                <button type="button" className={styles.add} onClick={clearSelection}>{text('Seçimi temizle','Clear selection')}</button>
+              </div>
+            </section>}
             {summarySection==='box'&&canBuildBox&&(boxEdit
               ? draftPicker
               : <div className={styles.boxList}>
@@ -598,14 +636,14 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
               <div className={styles.dialogTotal} aria-live="polite">
                 <div>
                   <span>{boxEdit&&!reviewing?text('Bir kutunun fiyatı','Price per box')
-                    :reviewing||total!==null||extrasTotal===0?text('Genel toplam','Total'):text('Kutu dışı ürünler','Separate products')}</span>
-                  {reviewing&&total!==null&&<small>{text('Teslimat hariç','Excluding delivery')}</small>}
+                    :reviewing||confirmingClear||total!==null||extrasTotal===0?text('Genel toplam','Total'):text('Kutu dışı ürünler','Separate products')}</span>
+                  {reviewing&&hasSelection&&total!==null&&<small>{text('Teslimat hariç','Excluding delivery')}</small>}
                   {boxEdit&&!reviewing&&editRemaining!==0&&<small>{editRemaining>0
                     ?text(editRemaining+' kurabiye daha ekle','Add '+editRemaining+' more cookies')
                     :text((-editRemaining)+' kurabiye çıkar','Remove '+(-editRemaining)+' cookies')}</small>}
                 </div>
                 <strong>{boxEdit&&!reviewing?(editTotal===null?'—':money(editTotal))
-                  :total!==null?money(total):!reviewing&&extrasTotal>0?money(extrasTotal):'—'}</strong>
+                  :total!==null?money(total):!reviewing&&!confirmingClear&&extrasTotal>0?money(extrasTotal):'—'}</strong>
               </div>
               {reviewing&&<div className={styles.reviewShare}>
                 {shareUrl?<a className={'pr-primary '+styles.share} href={shareUrl} target="_blank" rel="noopener noreferrer">
@@ -613,13 +651,13 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
                 </a>:<button className={styles.share} type="button" disabled>
                   {text('WhatsApp’ta devam et','Continue on WhatsApp')}
                 </button>}
-                <p className={styles.note}>{!validPhone
+                {hasSelection&&<p className={styles.note}>{!validPhone
                   ?text('WhatsApp iletişimi şu anda kullanılamıyor.','WhatsApp contact is currently unavailable.')
                   :reviewEditing
                     ?text('Paylaşmadan önce düzenlemeyi tamamla.','Finish editing before sharing.')
                     :boxIncomplete
                     ?text('Paylaşmak için eksik kutuyu tamamla veya kaldır.','Complete or remove the unfinished box to share.')
-                    :text('Uygunluk ve teslimat WhatsApp’ta teyit edilir.','Confirm availability and delivery on WhatsApp.')}</p>
+                    :text('Uygunluk ve teslimat WhatsApp’ta teyit edilir.','Confirm availability and delivery on WhatsApp.')}</p>}
               </div>}
               {!reviewing&&boxEditActions}
             </footer>
