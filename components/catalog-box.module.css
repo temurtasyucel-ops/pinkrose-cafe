@@ -136,6 +136,7 @@
 .reviewBoxEditor {display:grid;gap:8px;margin-top:5px;padding-bottom:4px;border-top:1px solid var(--pr-line)}
 .reviewShare {display:grid;gap:5px;margin-top:6px}
 .summaryDialog:has(.reviewShare) {scroll-padding-bottom:140px}
+.summaryDialog:has(.reviewShare):has(.undoNotice) {scroll-padding-bottom:200px}
 .clearSelection {display:flex;justify-content:flex-end;padding-top:8px}
 .clearSelection button:not(:disabled) {color:var(--pr-cherry)}
 .clearConfirmation {padding:14px 0 6px}
@@ -171,6 +172,15 @@
   .layout {grid-template-columns:minmax(0,1fr);gap:12px;padding-bottom:20px}
   .sizes {grid-template-columns:repeat(2,minmax(0,1fr))}
   .summary {top:auto;bottom:env(safe-area-inset-bottom,0px);z-index:2;gap:5px;padding:9px 10px}
+  .summaryDialog[open] {
+    inset:auto 0 0;display:flex;flex-direction:column;width:min(100%,470px);
+    max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px);
+    overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px);
+    border-radius:14px 14px 0 0;
+  }
+  .dialogHeader,.dialogFooter {position:static;flex-shrink:0}
+  .dialogBody {min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 2px 4px}
+  .dialogFooter {margin-top:0}
 }
 @media (max-width:360px) {
   .cookie:has(.thumb) {grid-template-columns:42px minmax(0,1fr) auto}

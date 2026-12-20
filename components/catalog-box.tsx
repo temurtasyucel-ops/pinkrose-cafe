@@ -292,6 +292,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const [editingId,setEditingId]=useState<string>();
   const [summarySection,setSummarySection]=useState<SummarySection>();
   const summaryDialog=useRef<HTMLDialogElement>(null);
+  const summaryBody=useRef<HTMLDivElement>(null);
   const closeDialog=useRef<HTMLButtonElement>(null);
   const text=(tr:string,en:string)=>language==='en'?en:tr;
   const format=new Intl.NumberFormat(text('tr-TR','en-GB'),{style:'currency',currency:'TRY'});
@@ -409,7 +410,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   function beginBoxEdit(group?:BoxGroup){
     if(!pack)return;
     setBoxEdit(group?{size:group.size,selection:group.selection,ids:group.ids}:{size:pack.qty,selection:{},ids:[]});
-    if(!reviewing)summaryDialog.current?.scrollTo(0,0);
+    if(!reviewing)scrollSummaryToTop();
   }
 
   function finishBoxEdit(all:boolean){
@@ -421,7 +422,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
       setBoxes(previous=>previous.map(box=>targets.has(box.id)?{...contents,id:box.id}:box));
     }
     setBoxEdit(undefined);
-    if(!reviewing)summaryDialog.current?.scrollTo(0,0);
+    if(!reviewing)scrollSummaryToTop();
     closeDialog.current?.focus({preventScroll:true});
   }
 
@@ -453,6 +454,11 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     closeDialog.current?.focus({preventScroll:true});
   }
 
+  function scrollSummaryToTop(){
+    summaryDialog.current?.scrollTo(0,0);
+    summaryBody.current?.scrollTo(0,0);
+  }
+
   function showSummary(section:SummarySection){
     const dialog=summaryDialog.current;
     if(dialog?.open&&summarySection===section)return;
@@ -460,7 +466,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     setEditingId(undefined);
     setBoxEdit(undefined);
     if(dialog&&!dialog.open)dialog.showModal();
-    dialog?.scrollTo(0,0);
+    scrollSummaryToTop();
   }
 
   function returnToReview(){
@@ -647,76 +653,77 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
                 {specialItems.length>0&&<button type="button" aria-pressed={summarySection==='extras'} onClick={()=>showSummary('extras')}>{text('Ek ürünler','Extras')}</button>}
               </div>}
             </header>
-            {summarySection&&!confirmingClear&&undoNotice}
-            {reviewing&&<>
-              {hasSelection&&<div className={styles.clearSelection}>
-                <button type="button" className={styles.outlineButton} disabled={reviewEditing} onClick={()=>showSummary('clear')}>
-                  {text('Tümünü temizle','Clear all')}
-                </button>
-              </div>}
-              <SelectionReview groups={boxGroups} extras={specialItems} language={language} money={money}
-                renderBoxActions={renderBoxReviewActions} renderExtraActions={renderExtraReviewActions}/>
-            </>}
-            {confirmingClear&&<section className={styles.clearConfirmation} aria-labelledby="clear-selection-heading">
-              <h3 id="clear-selection-heading">{text('Tüm seçim temizlensin mi?','Clear the entire selection?')}</h3>
-              <p id="clear-selection-description">{text('Tüm kutular ve ek ürünler seçimden kaldırılacak.','All boxes and extras will be removed from your selection.')}</p>
-              <div className={styles.editorActions}>
-                <button type="button" className={styles.outlineButton} autoFocus onClick={returnToReview}>{text('Vazgeç','Cancel')}</button>
-                <button type="button" className={styles.add} onClick={clearSelection}>{text('Seçimi temizle','Clear selection')}</button>
-              </div>
-            </section>}
-            {summarySection==='box'&&canBuildBox&&(boxEdit
-              ? draftPicker
-              : <div className={styles.boxList}>
-                {boxGroups.length>0&&<ul className={styles.extraLines} aria-label={text('Seçilen kutular','Selected boxes')}>
-                  {boxGroups.map((group,index)=>{
-                    const label=(index+1)+'. '+boxLabel(group.size,language);
-                    return <li key={group.key}>
-                      <h3>{label}</h3>
-                      <p>{group.lines.join(' · ')}</p>
-                      <strong className={styles.lineAmount}>{text(group.ids.length+' kutu',group.ids.length===1?'1 box':group.ids.length+' boxes')+' · '}
-                        {group.unitTotal===null?text('Kutu tamamlanmalı','Complete the box'):money(group.unitTotal*group.ids.length)}
-                      </strong>
-                      <div className={styles.editorActions}>
-                        <button type="button" className={styles.outlineButton} aria-label={label+' · '+text('Düzenle','Edit')} onClick={()=>beginBoxEdit(group)}>
-                          {text('Düzenle','Edit')}
-                        </button>
-                        {group.unitTotal!==null&&<button type="button" className={styles.outlineButton} aria-label={label+' · '+text('Aynısından ekle','Add another')}
-                          onClick={()=>addBox({size:group.size,selection:group.selection})}>{text('Aynısından ekle','Add another')}</button>}
-                        <button type="button" className={styles.clearBox} aria-label={label+' · '+text('Bir kutuyu kaldır','Remove one box')}
-                          onClick={()=>removeBox(group)}>{group.ids.length>1?text('Birini kaldır','Remove one'):text('Kaldır','Remove')}</button>
+            <div ref={summaryBody} className={styles.dialogBody}>
+              {reviewing&&<>
+                {hasSelection&&<div className={styles.clearSelection}>
+                  <button type="button" className={styles.outlineButton} disabled={reviewEditing} onClick={()=>showSummary('clear')}>
+                    {text('Tümünü temizle','Clear all')}
+                  </button>
+                </div>}
+                <SelectionReview groups={boxGroups} extras={specialItems} language={language} money={money}
+                  renderBoxActions={renderBoxReviewActions} renderExtraActions={renderExtraReviewActions}/>
+              </>}
+              {confirmingClear&&<section className={styles.clearConfirmation} aria-labelledby="clear-selection-heading">
+                <h3 id="clear-selection-heading">{text('Tüm seçim temizlensin mi?','Clear the entire selection?')}</h3>
+                <p id="clear-selection-description">{text('Tüm kutular ve ek ürünler seçimden kaldırılacak.','All boxes and extras will be removed from your selection.')}</p>
+                <div className={styles.editorActions}>
+                  <button type="button" className={styles.outlineButton} autoFocus onClick={returnToReview}>{text('Vazgeç','Cancel')}</button>
+                  <button type="button" className={styles.add} onClick={clearSelection}>{text('Seçimi temizle','Clear selection')}</button>
+                </div>
+              </section>}
+              {summarySection==='box'&&canBuildBox&&(boxEdit
+                ? draftPicker
+                : <div className={styles.boxList}>
+                  {boxGroups.length>0&&<ul className={styles.extraLines} aria-label={text('Seçilen kutular','Selected boxes')}>
+                    {boxGroups.map((group,index)=>{
+                      const label=(index+1)+'. '+boxLabel(group.size,language);
+                      return <li key={group.key}>
+                        <h3>{label}</h3>
+                        <p>{group.lines.join(' · ')}</p>
+                        <strong className={styles.lineAmount}>{text(group.ids.length+' kutu',group.ids.length===1?'1 box':group.ids.length+' boxes')+' · '}
+                          {group.unitTotal===null?text('Kutu tamamlanmalı','Complete the box'):money(group.unitTotal*group.ids.length)}
+                        </strong>
+                        <div className={styles.editorActions}>
+                          <button type="button" className={styles.outlineButton} aria-label={label+' · '+text('Düzenle','Edit')} onClick={()=>beginBoxEdit(group)}>
+                            {text('Düzenle','Edit')}
+                          </button>
+                          {group.unitTotal!==null&&<button type="button" className={styles.outlineButton} aria-label={label+' · '+text('Aynısından ekle','Add another')}
+                            onClick={()=>addBox({size:group.size,selection:group.selection})}>{text('Aynısından ekle','Add another')}</button>}
+                          <button type="button" className={styles.clearBox} aria-label={label+' · '+text('Bir kutuyu kaldır','Remove one box')}
+                            onClick={()=>removeBox(group)}>{group.ids.length>1?text('Birini kaldır','Remove one'):text('Kaldır','Remove')}</button>
+                        </div>
+                      </li>;
+                    })}
+                  </ul>}
+                  <button type="button" className={styles.add} onClick={()=>beginBoxEdit()}>{text('Yeni kutu oluştur','Build another box')}</button>
+                </div>)}
+              {summarySection==='extras'&&(specialItems.length>0?<ul className={styles.extraLines}>
+                {specialItems.map(item=>{
+                  const id=item.product.id;
+                  const editing=id===editingId;
+                  return <li key={id}>
+                    <div className={styles.extraLine}>
+                      <span>{item.label}<strong>{money(item.total)}</strong></span>
+                      <div className={styles.quantity}>
+                        <button type="button" aria-label={text(item.label+' adedini azalt','Remove one '+item.label)} onClick={()=>{
+                          changeExtraQuantity(id,-1);
+                          if(editing&&item.qty===1)setEditingId(undefined);
+                        }}>−</button>
+                        <span aria-label={text(item.qty+' adet',item.qty+' selected')}>{item.qty}</span>
+                        <button type="button" aria-label={text(item.label+' adedini artır','Add one '+item.label)} onClick={()=>changeExtraQuantity(id,1)}>+</button>
                       </div>
-                    </li>;
-                  })}
-                </ul>}
-                <button type="button" className={styles.add} onClick={()=>beginBoxEdit()}>{text('Yeni kutu oluştur','Build another box')}</button>
-              </div>)}
-            {summarySection==='extras'&&(specialItems.length>0?<ul className={styles.extraLines}>
-              {specialItems.map(item=>{
-                const id=item.product.id;
-                const editing=id===editingId;
-                return <li key={id}>
-                  <div className={styles.extraLine}>
-                    <span>{item.label}<strong>{money(item.total)}</strong></span>
-                    <div className={styles.quantity}>
-                      <button type="button" aria-label={text(item.label+' adedini azalt','Remove one '+item.label)} onClick={()=>{
-                        changeExtraQuantity(id,-1);
-                        if(editing&&item.qty===1)setEditingId(undefined);
-                      }}>−</button>
-                      <span aria-label={text(item.qty+' adet',item.qty+' selected')}>{item.qty}</span>
-                      <button type="button" aria-label={text(item.label+' adedini artır','Add one '+item.label)} onClick={()=>changeExtraQuantity(id,1)}>+</button>
+                      <button type="button" className={styles.editLine} aria-expanded={editing} aria-label={text(item.label+' boy ve lezzet değiştir','Change size and flavour for '+item.label)}
+                        onClick={()=>setEditingId(editing?undefined:id)}>{text('Boy ve lezzet değiştir','Change size and flavour')}</button>
                     </div>
-                    <button type="button" className={styles.editLine} aria-expanded={editing} aria-label={text(item.label+' boy ve lezzet değiştir','Change size and flavour for '+item.label)}
-                      onClick={()=>setEditingId(editing?undefined:id)}>{text('Boy ve lezzet değiştir','Change size and flavour')}</button>
-                  </div>
-                  {editing&&<ExtraVariantEditor item={item} language={language} money={money} onCancel={()=>{
-                    setEditingId(undefined);
-                    closeDialog.current?.focus({preventScroll:true});
-                  }}
-                    onApply={(newId,all)=>replaceExtra(item,newId,all)}/>}
-                </li>;
-              })}
-            </ul>:<p className={styles.emptyDialog}>{text('Kutu dışı ürün seçilmedi.','No separate products selected.')}</p>)}
+                    {editing&&<ExtraVariantEditor item={item} language={language} money={money} onCancel={()=>{
+                      setEditingId(undefined);
+                      closeDialog.current?.focus({preventScroll:true});
+                    }}
+                      onApply={(newId,all)=>replaceExtra(item,newId,all)}/>}
+                  </li>;
+                })}
+              </ul>:<p className={styles.emptyDialog}>{text('Kutu dışı ürün seçilmedi.','No separate products selected.')}</p>)}
+            </div>
             <footer className={styles.dialogFooter}>
               <div className={styles.dialogTotal} aria-live="polite">
                 <div>
@@ -730,6 +737,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
                 <strong>{boxEdit&&!reviewing?(editTotal===null?'—':money(editTotal))
                   :total!==null?money(total):!reviewing&&!confirmingClear&&extrasTotal>0?money(extrasTotal):'—'}</strong>
               </div>
+              {summarySection&&!confirmingClear&&undoNotice}
               {reviewing&&<div className={styles.reviewShare}>
                 {shareUrl?<a className={'pr-primary '+styles.share} href={shareUrl} target="_blank" rel="noopener noreferrer">
                   {text('WhatsApp’ta devam et','Continue on WhatsApp')} <span aria-hidden="true">↗</span>
