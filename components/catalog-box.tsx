@@ -536,6 +536,8 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     setEditingId(undefined);
     setBoxEdit(undefined);
     if(!dialog.open){
+      if(hasSelection)summaryArrowHintShown.current=true;
+      if(summaryHint.current)summaryHint.current.hidden=true;
       summaryReturnPosition.current={left:window.scrollX,top:window.scrollY};
       dialog.showModal();
     }
