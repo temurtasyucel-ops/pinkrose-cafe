@@ -303,6 +303,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const summaryDialog=useRef<HTMLDialogElement>(null);
   const summaryBody=useRef<HTMLDivElement>(null);
   const summaryArrow=useRef<HTMLSpanElement>(null);
+  const summaryHint=useRef<HTMLSpanElement>(null);
   const summaryArrowHintShown=useRef(false);
   const closeDialog=useRef<HTMLButtonElement>(null);
   const summaryBackdropPressed=useRef(false);
@@ -376,12 +377,21 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     if(!hasSelection||summaryArrowHintShown.current)return;
     summaryArrowHintShown.current=true;
     const arrow=summaryArrow.current;
-    if(!arrow?.getClientRects().length||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    arrow.animate?.([
-      {translate:'0 0'},
-      {translate:'0 -4px',offset:0.45},
-      {translate:'0 0'},
-    ],{duration:480,easing:'ease-in-out'});
+    const hint=summaryHint.current;
+    if(!hint||!arrow?.getClientRects().length)return;
+    hint.hidden=false;
+    if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      arrow.animate?.([
+        {translate:'0 0'},
+        {translate:'0 -4px',offset:0.45},
+        {translate:'0 0'},
+      ],{duration:480,easing:'ease-in-out'});
+    }
+    const timer=window.setTimeout(()=>{hint.hidden=true;},3000);
+    return ()=>{
+      window.clearTimeout(timer);
+      hint.hidden=true;
+    };
   },[hasSelection]);
 
   useEffect(()=>{
@@ -717,7 +727,12 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
               <span>{text('Genel toplam','Total')}</span>
               <strong>{total!==null?money(total):'—'}</strong>
             </span>
-            <span ref={summaryArrow} className={styles.summaryArrow} aria-hidden="true"/>
+            <span className={styles.summaryCue} aria-hidden="true">
+              <span ref={summaryArrow} className={styles.summaryArrow}/>
+              <span ref={summaryHint} className={styles.summaryHint} hidden>
+                {text('Özeti açmak için yukarı kaydır','Swipe up to open the summary')}
+              </span>
+            </span>
           </button>
           {!summarySection&&undoNotice}
           <dialog id="selection-summary" ref={summaryDialog} className={styles.summaryDialog}
