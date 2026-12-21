@@ -302,6 +302,8 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const [summarySection,setSummarySection]=useState<SummarySection>();
   const summaryDialog=useRef<HTMLDialogElement>(null);
   const summaryBody=useRef<HTMLDivElement>(null);
+  const summaryArrow=useRef<HTMLSpanElement>(null);
+  const summaryArrowHintShown=useRef(false);
   const closeDialog=useRef<HTMLButtonElement>(null);
   const summaryBackdropPressed=useRef(false);
   const summaryReturnPosition=useRef<{left:number;top:number}|null>(null);
@@ -369,6 +371,18 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const reviewEditing=reviewing&&editingSelection;
   const shareUrl=reviewing&&hasSelection&&!reviewEditing&&total!==null&&validPhone?makeShareUrl(total):null;
   const latestUndo=undoHistory.at(-1);
+
+  useEffect(()=>{
+    if(!hasSelection||summaryArrowHintShown.current)return;
+    summaryArrowHintShown.current=true;
+    const arrow=summaryArrow.current;
+    if(!arrow?.getClientRects().length||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    arrow.animate?.([
+      {translate:'0 0'},
+      {translate:'0 -4px',offset:0.45},
+      {translate:'0 0'},
+    ],{duration:480,easing:'ease-in-out'});
+  },[hasSelection]);
 
   useEffect(()=>{
     const oldestUndo=undoHistory[0];
@@ -703,6 +717,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
               <span>{text('Genel toplam','Total')}</span>
               <strong>{total!==null?money(total):'—'}</strong>
             </span>
+            <span ref={summaryArrow} className={styles.summaryArrow} aria-hidden="true"/>
           </button>
           {!summarySection&&undoNotice}
           <dialog id="selection-summary" ref={summaryDialog} className={styles.summaryDialog}
