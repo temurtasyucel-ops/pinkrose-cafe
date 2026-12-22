@@ -247,12 +247,13 @@ function VariantOptions({family,products,current,language,onChange}:SpecialGroup
   </>;
 }
 
-function SpecialProduct({family,products,language,money,onAdd}:SpecialGroup&{
+function SpecialProduct({family,products,language,money,onAdd,extras}:SpecialGroup&{
+  extras:Selection;
   language:Language;
   money:(cents:number)=>string;
   onAdd:(id:string)=>void;
 }){
-  const [selectedId,setSelectedId]=useState(products[0].id);
+  const [selectedId,setSelectedId]=useState(()=>products.find(item=>extras[item.id])?.id??products[0].id);
   const current=products.find(product=>product.id===selectedId)??products[0];
   const image=current.image||products.find(product=>product.image)?.image;
   const headingId=family.prefix+'heading';
@@ -300,7 +301,7 @@ function ExtraVariantEditor({item,language,money,onCancel,onApply}:{
   </div>;
 }
 
-export default function CatalogBox({catalog,language,renderProducts}:{catalog:Catalog;language:Language;renderProducts?:(controls:(product:Product)=>ReactNode)=>ReactNode}){
+export default function CatalogBox({catalog,language,renderProducts}:{catalog:Catalog;language:Language;renderProducts?:(controls:(product:Product)=>ReactNode,extras:Selection)=>ReactNode}){
   const [boxes,setBoxes]=useState<SelectedBox[]>(initialBoxes);
   const [boxEdit,setBoxEdit]=useState<BoxEdit>();
   const nextBoxId=useRef(1);
@@ -708,14 +709,14 @@ export default function CatalogBox({catalog,language,renderProducts}:{catalog:Ca
     {!canBuildBox&&!specialGroups.length?<p className={styles.unavailable}>{text('Kutu seçenekleri şu anda görüntülenemiyor.','Box choices are currently unavailable.')}</p>:(
       <div className={styles.layout}>
         <div className={styles.picker}>
-        {renderProducts?renderProducts(productControls):<>
+        {renderProducts?renderProducts(productControls,extras):<>
         {canBuildBox&&<BoxPicker {...pickerProps} size={0} selection={primary.selection} remaining={0}
           onSize={()=>{}} onQuantity={changeCookie}/>}
         {specialGroups.length>0&&<section className={styles.specials} aria-labelledby="kutu-disi-urunler">
           <h2 id="kutu-disi-urunler">{text('Kutu dışı ürünler','Separate products')}</h2>
           <p>{text('Boy ve lezzeti seçip aynı WhatsApp mesajına ekle.','Choose a size and flavour to include in the same WhatsApp message.')}</p>
           <div className={styles.specialGrid}>
-            {specialGroups.map(({family,products})=><SpecialProduct key={family.prefix} family={family} products={products}
+            {specialGroups.map(({family,products})=><SpecialProduct extras={extras} key={family.prefix} family={family} products={products}
               language={language} money={money} onAdd={id=>changeExtraQuantity(id,1)}/>)}
           </div>
         </section>}

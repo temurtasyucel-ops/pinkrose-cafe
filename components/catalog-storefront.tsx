@@ -35,13 +35,26 @@ function RoseMark() {
   return <svg viewBox="0 0 48 48" aria-hidden="true" className="pr-rose-mark"><path fill="currentColor" d="M24 2c4 0 6 5 8 7 3-2 8-3 11 0 3 3 2 8 0 11 3 2 5 5 4 9-1 4-5 6-9 6 0 5-4 9-8 9-3 0-5-2-6-4-3 3-6 5-10 3-4-2-5-6-5-10-4-1-8-4-8-9 0-4 3-7 7-9-1-4 0-9 4-11 4-2 8 0 11 3z"/><path d="M15 24c0-6 4-11 10-11s11 4 11 10c0 7-5 12-12 12-5 0-9-4-9-9 0-5 4-8 8-8 4 0 7 3 7 6s-2 5-5 5" fill="none" stroke="var(--pr-cream)" strokeWidth="2.5" strokeLinecap="round"/></svg>;
 }
 
-function Header({ catalog, campaign, language, onLanguage, showLanguages = true }: { catalog: Catalog; campaign?: Campaign; language: Language; onLanguage: (value: Language) => void; showLanguages?: boolean }) {
+type SelectionView = 'cookies' | 'box';
+function Header({ catalog, campaign, language, onLanguage, showLanguages = true, onSelectionView }: { onSelectionView?: (view: SelectionView) => void; catalog: Catalog; campaign?: Campaign; language: Language; onLanguage: (value: Language) => void; showLanguages?: boolean }) {
   const text = (tr: string, en: string) => language === 'en' ? en : tr;
   const phone = catalog.settings.whatsapp || '905075738349';
   const message = text('Merhaba, Pink Rose Cafe ürünleri hakkında bilgi almak istiyorum.', 'Hello, I would like information about Pink Rose Cafe products.');
+  function selectionLink(view: SelectionView, label: string) {
+    const href = view === 'box' ? '/kutunu-olustur' : '/kurabiyeler';
+    if (!onSelectionView) return <Link href={href}>{label}</Link>;
+    return <a href={href} onClick={event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      event.currentTarget.closest('details')?.removeAttribute('open');
+      if (location.pathname !== href) window.history.pushState(null, '', href);
+      onSelectionView(view);
+      window.scrollTo({top: 0, behavior: 'instant'});
+    }}>{label}</a>;
+  }
   const navLinks = <>
-    <Link href="/kurabiyeler">{text('Ürünler', 'Products')}</Link>
-    <Link href="/kutunu-olustur">{text('Kutunu oluştur', 'Build your box')}</Link>
+    {selectionLink('cookies', text('Ürünler', 'Products'))}
+    {selectionLink('box', text('Kutunu oluştur', 'Build your box'))}
     <Link href="/hikayemiz">{text('Hikâyemiz', 'Our story')}</Link>
     <Link href="/kutlama-etkinlik">{text('Etkinlikler', 'Events')}</Link>
   </>;
@@ -286,11 +299,6 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
   useEffect(() => { try { if (localStorage.getItem('pinkrose-language') === 'en') setLanguage('en'); } catch {} }, []);
   useEffect(() => { try { localStorage.setItem('pinkrose-language', language); } catch {} }, [language]);
   const text = (tr: string, en: string) => language === 'en' ? en : tr;
-  if(mode==='box')return <div className="pr-site min-h-screen">
-    <Header catalog={catalog} language={language} onLanguage={setLanguage}/>
-    <CatalogBox catalog={catalog} language={language}/>
-    <Footer catalog={catalog} language={language}/>
-  </div>;
   const content = (source: Product | Campaign, field: string, fallback: string) => localContent(source, field, fallback, language);
   const displayMoney = (value: number) => language === 'en' ? new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'TRY' }).format(value / 100) : money(value);
   const active = catalog.products.filter(p => p.active && p.stock);
@@ -317,14 +325,29 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
   const variantSource = mode === 'campaign' ? products : active;
   const allCards = productCardGroups(shownProducts, variantSource);
   const browse = mode === 'cookies' && !variantOnly;
+  const selectionPage = browse || mode === 'box';
+  const [view, setView] = useState<SelectionView>(mode === 'box' ? 'box' : 'cookies');
+  useEffect(() => {
+    if (!selectionPage) return;
+    function syncView() {
+      if (location.pathname === '/kurabiyeler') setView('cookies');
+      if (location.pathname === '/kutunu-olustur') setView('box');
+    }
+    syncView();
+    window.addEventListener('popstate', syncView);
+    return () => window.removeEventListener('popstate', syncView);
+  }, [selectionPage, mode]);
+  useEffect(() => {
+    if (selectionPage) document.title = view === 'box' ? 'Kutunu Oluştur | Pink Rose Cafe' : 'El Yapımı Cookie ve Kurabiyeler | Pink Rose Cafe';
+  }, [selectionPage, view]);
   const query = search.trim().toLocaleLowerCase('tr-TR');
-  const shownCards = !browse ? allCards : allCards.filter(({ product: item }) => {
+  const shownCards = !selectionPage ? allCards : allCards.filter(({ product: item }) => {
     const type = item.id.startsWith('share-cookie-') ? 'sharing' : item.id.startsWith('cup-cookie-') ? 'cup' : 'single';
     return (filter === 'all' || filter === type) && (!query || [item.name, item.description, item.category].join(' ').toLocaleLowerCase('tr-TR').includes(query));
   });
-  if(browse)return <div className="pr-site min-h-screen">
-    <Header catalog={catalog} language={language} onLanguage={setLanguage}/>
-    <CatalogBox catalog={catalog} language={language} renderProducts={controls=><section id="urunler" aria-label={text('Ürünler','Products')}>
+  if(selectionPage)return <div className="pr-site min-h-screen">
+    <Header catalog={catalog} language={language} onLanguage={setLanguage} onSelectionView={setView}/>
+    <CatalogBox catalog={catalog} language={language} renderProducts={view === 'box' ? undefined : (controls,extras)=><section id="urunler" aria-label={text('Ürünler','Products')}>
           {<div className="pr-browse-tools">
             <div className="pr-filter-list" role="group" aria-label={text('Ürün türü', 'Product type')}>
               {([['all', text('Tümü', 'All')], ['single', text('Cookie', 'Cookies')], ['sharing', text('Kaşıkta Aşk', 'Love by the Spoon')], ['cup', text('Bir Bardak Aşk', 'A Cup of Love')]] as const).map(([value, label]) =>
@@ -334,7 +357,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
           </div>}
           {!shownCards.length && <p className="pr-empty">{text('Bu aramaya uygun ürün bulunamadı.', 'No products match this search.')} <button type="button" onClick={() => { setFilter('all'); setSearch(''); }}>{text('Filtreleri temizle', 'Clear filters')}</button></p>}
       <div className="pr-product-grid grid grid-cols-1 gap-5 sm:grid-cols-2">
-        {shownCards.map(group=><ProductCard key={group.key} product={group.product} variants={group.variants} language={language} controls={controls}/>)}
+        {shownCards.map(group=><ProductCard key={group.key} product={group.variants.find(item=>extras[item.id])??group.product} variants={group.variants} language={language} controls={controls}/>)}
       </div>
     </section>}/>
     <Footer catalog={catalog} language={language}/>
