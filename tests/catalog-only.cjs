@@ -49,6 +49,10 @@ assert.ok(robots.includes("sitemap:'https://www.pinkrosecafe.com.tr/sitemap.xml'
 assert.ok(read('app/kampanya/[slug]/page.tsx').includes('robots:{index:false,follow:false}'), 'campaign pages must stay noindex');
 assert.match(boxRoute, /CatalogStorefront[^\n]+mode="box"/, 'box page must use the catalogue shell');
 assert.match(boxPicker, /https:\/\/wa\.me\//, 'selection can only be shared as a WhatsApp draft');
-assert.doesNotMatch(boxPicker, /<form\b|<input\b|\bfetch\b|XMLHttpRequest|sendBeacon|\/api\/orders|localStorage|sessionStorage/, 'box selection must stay in memory until an explicit WhatsApp handoff');
+assert.ok(boxPicker.includes("const summaryOpenedKey='pinkrose-selection-summary-opened';"));
+const selectionCode = boxPicker
+  .replace('window.localStorage.getItem(summaryOpenedKey)', '')
+  .replace("window.localStorage.setItem(summaryOpenedKey,'1')", '');
+assert.doesNotMatch(selectionCode, /<form\b|<input\b|\bfetch\b|XMLHttpRequest|sendBeacon|\/api\/orders|localStorage|sessionStorage/, 'only the summary hint flag may persist, never the selection');
 assert.match(sitemap, /kutunu-olustur/, 'public box selection page belongs in the sitemap');
 console.log('PASS: catalog box uses WhatsApp handoff only, and the public order API returns 410.');

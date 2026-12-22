@@ -25,6 +25,7 @@ type SummaryPointer={pointerId:number;x:number;y:number};
 const initialBoxes:SelectedBox[]=[{id:0,size:0,selection:{}}];
 const summarySwipeDistance=72;
 const summaryTapTolerance=12;
+const summaryOpenedKey='pinkrose-selection-summary-opened';
 
 function isSummaryBackdrop(event:MouseEvent<HTMLDialogElement>){
   if(event.target!==event.currentTarget)return false;
@@ -376,6 +377,11 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   useEffect(()=>{
     if(!hasSelection||summaryArrowHintShown.current)return;
     summaryArrowHintShown.current=true;
+    try{
+      if(window.localStorage.getItem(summaryOpenedKey)==='1')return;
+    }catch{
+      // The hint can still be dismissed for this page when storage is blocked.
+    }
     const arrow=summaryArrow.current;
     const hint=summaryHint.current;
     if(!hint||!arrow?.getClientRects().length)return;
@@ -536,10 +542,15 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     setEditingId(undefined);
     setBoxEdit(undefined);
     if(!dialog.open){
-      if(hasSelection)summaryArrowHintShown.current=true;
+      summaryArrowHintShown.current=true;
       if(summaryHint.current)summaryHint.current.hidden=true;
       summaryReturnPosition.current={left:window.scrollX,top:window.scrollY};
       dialog.showModal();
+      try{
+        window.localStorage.setItem(summaryOpenedKey,'1');
+      }catch{
+        // Opening the summary does not depend on storage.
+      }
     }
     scrollSummaryToTop();
   }
