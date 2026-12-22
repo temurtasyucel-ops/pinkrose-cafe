@@ -22,6 +22,7 @@ type Props = {
   product?: Product;
   campaign?: Campaign;
   campaignProducts?: Product[];
+  familyPrefix?: 'share-cookie-' | 'cup-cookie-';
 };
 
 const whatsappLink = (phone: string, message: string) => {
@@ -292,7 +293,7 @@ function ProductInformation({ product, language }: { product: Product; language:
   );
 }
 
-export default function CatalogStorefront({ catalog, mode = 'home', product, campaign, campaignProducts }: Props) {
+export default function CatalogStorefront({ catalog, mode = 'home', product, campaign, campaignProducts, familyPrefix }: Props) {
   const [language, setLanguage] = useState<Language>('tr');
   const [filter, setFilter] = useState<'all' | 'single' | 'sharing' | 'cup'>('all');
   const [search, setSearch] = useState('');
@@ -301,7 +302,8 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
   const text = (tr: string, en: string) => language === 'en' ? en : tr;
   const content = (source: Product | Campaign, field: string, fallback: string) => localContent(source, field, fallback, language);
   const displayMoney = (value: number) => language === 'en' ? new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'TRY' }).format(value / 100) : money(value);
-  const active = catalog.products.filter(p => p.active && p.stock);
+  // Filter the visible cards only. The shared selection needs the entire catalogue.
+  const active = catalog.products.filter(p => p.active && p.stock && (!familyPrefix || p.id.startsWith(familyPrefix)));
   const products = (campaignProducts || active).filter(p => p.active);
   const phone = catalog.settings.whatsapp || '905075738349';
   const inquiryMessage = product
@@ -320,7 +322,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
   const standardProducts = active.filter(p => !p.id.startsWith('share-cookie-') && !p.id.startsWith('cup-cookie-'));
   const shareProducts = active.filter(p => p.id.startsWith('share-cookie-'));
   const cupProducts = active.filter(p => p.id.startsWith('cup-cookie-'));
-  const variantOnly = active.length > 0 && active.every(p => p.id.startsWith('share-cookie-') || p.id.startsWith('cup-cookie-'));
+  const variantOnly = Boolean(familyPrefix) || (active.length > 0 && active.every(p => p.id.startsWith('share-cookie-') || p.id.startsWith('cup-cookie-')));
   const shownProducts = mode === 'campaign' ? products : mode === 'home' ? [...homeSelection(standardProducts), ...shareProducts.slice(0, 1), ...cupProducts.slice(0, 1)] : mode === 'cookies' && !variantOnly || mode === 'events' ? [...standardProducts, ...shareProducts.slice(0, 1), ...cupProducts.slice(0, 1)] : active;
   const variantSource = mode === 'campaign' ? products : active;
   const allCards = productCardGroups(shownProducts, variantSource);
@@ -348,13 +350,13 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
   // A page restored by browser history can predate changes in another view.
   const [restoreId,setRestoreId] = useState(0);
   useEffect(() => {
-    if (!selectionPage && mode !== 'home') return;
+    if (!selectionPage && mode !== 'home' && mode !== 'product' && !familyPrefix) return;
     function onPageShow(event: PageTransitionEvent) {
       if (event.persisted) setRestoreId(id => id + 1);
     }
     window.addEventListener('pageshow', onPageShow);
     return () => window.removeEventListener('pageshow', onPageShow);
-  }, [selectionPage, mode]);
+  }, [selectionPage, mode, familyPrefix]);
   function selectionGrid(controls:(product:Product)=>ReactNode, extras:Record<string,number>) {
     return (<div className="pr-product-grid grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {shownCards.map(group=><ProductCard key={group.key} product={group.variants.find(item=>extras[item.id])??group.product} variants={group.variants} language={language} controls={controls}/>)}
@@ -400,6 +402,9 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
               <ProductLabels product={product} language={language}/>
               <p className="mt-4 leading-7 text-[#80556a]">{content(product, 'description', product.description)}</p>
               <div className="mt-5 flex flex-wrap items-baseline gap-3"><strong className="text-3xl text-[#a80000]">{displayMoney(detailPrice)}</strong>{campaign && detailPrice < product.price && <del className="text-sm text-[#9b647b]">{displayMoney(product.price)}</del>}{product.weight && <span className="text-sm text-[#80556a]">{product.weight}</span>}</div>
+              {!campaign && product.stock && <div className="mt-4">
+                <CatalogBox key={restoreId} embedded catalog={catalog} language={language} renderProducts={controls=>controls(product)}/>
+              </div>}
               <div className="mt-3"><ProductNutrition product={product} english={language === 'en'} detail/></div>
               <a href={inquiry} target="_blank" rel="noreferrer" className="mt-6 inline-flex min-h-12 items-center rounded-full bg-[#a80000] px-6 py-3 font-bold text-white" style={{ color: '#ffffff' }} >{text('WhatsApp’tan bilgi al', 'Ask on WhatsApp')}</a>
               <p className="mt-3 text-xs leading-5 text-[#80556a]">{text('Bu sayfa ürün tanıtım kataloğudur. Ürünlerin uygunluğu ve teslimat koşulları WhatsApp’ta birebir görüşülür.', 'This page is a product catalogue. Availability and delivery terms are discussed directly on WhatsApp.')}</p>
@@ -456,7 +461,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
             </div>
             <p className="hidden pb-1 text-sm text-[#80556a] sm:block">{shownCards.length} {text('ürün seçeneği', 'product choices')}</p>
           </div>
-          {mode === 'home' ? <CatalogBox key={restoreId} embedded catalog={catalog} language={language} renderProducts={selectionGrid}/> :
+          {mode === 'home' || (familyPrefix && !campaign && shownCards.length > 0) ? <CatalogBox key={restoreId} embedded catalog={catalog} language={language} renderProducts={selectionGrid}/> :
           <div className="pr-product-grid grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
             {shownCards.map(group => {
               const useCampaignPrice = mode === 'campaign' || (campaign?.slug === 'vestel' && variantOnly);

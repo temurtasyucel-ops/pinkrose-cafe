@@ -31,7 +31,7 @@ export default async function Page({ params, searchParams }: Props) {
     const prefix = slug === 'kasikta-ask' ? 'share-cookie-' : 'cup-cookie-';
     const variants = c.products.filter(p => p.id.startsWith(prefix) && p.active);
     if (!variants.length) notFound();
-    return <CatalogStorefront catalog={{...c, products:variants}} mode="cookies" campaign={campaign}/>;
+    return <CatalogStorefront catalog={c} familyPrefix={prefix} mode="cookies" campaign={campaign}/>;
   }
   const product = findProduct(c.products, slug);
   if (!product) notFound();
