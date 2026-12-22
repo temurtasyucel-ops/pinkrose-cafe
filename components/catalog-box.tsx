@@ -26,6 +26,13 @@ const initialBoxes:SelectedBox[]=[{id:0,size:0,selection:{}}];
 const summarySwipeDistance=72;
 const summaryTapTolerance=12;
 const summaryOpenedKey='pinkrose-selection-summary-opened';
+const tabSelectionKey='pinkrose-tab-selection-v1';
+
+function restoreSelection(value:unknown,allowed:Set<string>):Selection{
+  if(!value||typeof value!=='object'||Array.isArray(value))return {};
+  return Object.fromEntries(Object.entries(value).filter(([id,qty])=>
+    allowed.has(id)&&Number.isSafeInteger(qty)&&qty>0&&qty<=10000));
+}
 
 function isSummaryBackdrop(event:MouseEvent<HTMLDialogElement>){
   if(event.target!==event.currentTarget)return false;
@@ -309,6 +316,8 @@ export default function CatalogBox({catalog,language,renderProducts}:{catalog:Ca
   const [undoHistory,setUndoHistory]=useState<UndoEntry[]>([]);
   const [editingId,setEditingId]=useState<string>();
   const [summarySection,setSummarySection]=useState<SummarySection>();
+  const [restoredCatalog,setRestoredCatalog]=useState<Catalog>();
+  const [restoreVariants,setRestoreVariants]=useState(false);
   const summaryDialog=useRef<HTMLDialogElement>(null);
   const summaryBody=useRef<HTMLDivElement>(null);
   const summaryArrow=useRef<HTMLSpanElement>(null);
@@ -372,6 +381,41 @@ export default function CatalogBox({catalog,language,renderProducts}:{catalog:Ca
     text(extrasCount+' ek ürün',extrasCount===1?'1 extra':extrasCount+' extras');
   const extrasTotal=specialItems.reduce((sum,item)=>sum+item.total,0);
   const hasSelection=boxCount>0||extrasCount>0;
+  useEffect(()=>{
+    if(!catalog.products.length)return;
+    try{
+      const raw=window.sessionStorage.getItem(tabSelectionKey);
+      if(raw){
+        const saved=JSON.parse(raw);
+        const cookieIds=new Set(cookies.map(item=>item.id));
+        const extraIds=new Set(specialGroups.flatMap(group=>group.products.map(item=>item.id)));
+        const restored:SelectedBox[]=Array.isArray(saved?.boxes)?saved.boxes.map((item:unknown,id:number)=>{
+          const selection=restoreSelection(item,cookieIds);
+          return {id,selection,size:countSelected(selection)};
+        }):[];
+        const items=restoreSelection(saved?.extras,extraIds);
+        nextBoxId.current=Math.max(1,restored.length);
+        setBoxes(restored.length?restored.filter(box=>!box.id||box.size):initialBoxes);
+        setExtras(items);
+        setRestoreVariants(Object.keys(items).length>0);
+      }
+    }catch{
+      // Browsers may disable tab storage. Keep the in-memory picker usable.
+    }
+    setRestoredCatalog(catalog);
+  },[catalog]);
+
+  useEffect(()=>{
+    if(restoredCatalog!==catalog)return;
+    try{
+      if(hasSelection){
+        const draft={boxes:boxes.map(box=>box.selection),extras};
+        window.sessionStorage.setItem(tabSelectionKey,JSON.stringify(draft));
+      }else window.sessionStorage.removeItem(tabSelectionKey);
+    }catch{
+      // A storage error must not prevent reviewing or sharing a selection.
+    }
+  },[catalog,restoredCatalog,boxes,extras,hasSelection]);
   const total=boxIncomplete?null:boxTotal+extrasTotal;
   const phone=normalizePhoneForRateLimit(catalog.settings.whatsapp||'905075738349');
   const validPhone=/^905\d{9}$/.test(phone);
@@ -708,7 +752,7 @@ export default function CatalogBox({catalog,language,renderProducts}:{catalog:Ca
     </header>
     {!canBuildBox&&!specialGroups.length?<p className={styles.unavailable}>{text('Kutu seçenekleri şu anda görüntülenemiyor.','Box choices are currently unavailable.')}</p>:(
       <div className={styles.layout}>
-        <div className={styles.picker}>
+        <div className={styles.picker} key={restoreVariants?'restored':'initial'}>
         {renderProducts?renderProducts(productControls,extras):<>
         {canBuildBox&&<BoxPicker {...pickerProps} size={0} selection={primary.selection} remaining={0}
           onSize={()=>{}} onQuantity={changeCookie}/>}
