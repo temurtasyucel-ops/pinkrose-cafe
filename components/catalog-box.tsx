@@ -308,7 +308,7 @@ function ExtraVariantEditor({item,language,money,onCancel,onApply}:{
   </div>;
 }
 
-export default function CatalogBox({catalog,language,renderProducts}:{catalog:Catalog;language:Language;renderProducts?:(controls:(product:Product)=>ReactNode,extras:Selection)=>ReactNode}){
+export default function CatalogBox({catalog,language,renderProducts,embedded=false}:{embedded?:boolean;catalog:Catalog;language:Language;renderProducts?:(controls:(product:Product)=>ReactNode,extras:Selection)=>ReactNode}){
   const [boxes,setBoxes]=useState<SelectedBox[]>(initialBoxes);
   const [boxEdit,setBoxEdit]=useState<BoxEdit>();
   const nextBoxId=useRef(1);
@@ -744,15 +744,16 @@ export default function CatalogBox({catalog,language,renderProducts}:{catalog:Ca
     </div>;
   }
 
-  return <main>
-    <header className="pr-page-intro" data-enter>
+  const Container=embedded?'div':'main';
+  return <Container>
+    {!embedded&&<header className="pr-page-intro" data-enter>
       <h1>{renderProducts?text('Ürünler','Products'):text('Kutunu oluştur','Build your box')}</h1>
       <p>{text('İstediğin lezzetleri + veya +5 ile ekle. Adet arttıkça kutu fiyatı otomatik güncellenir.','Use + or +5 to mix your favourites. Box pricing updates automatically.')}</p>
       {!renderProducts&&specialGroups.length>0&&<a className={styles.jump} href="#kutu-disi-urunler">{specialGroups.map(({family})=>family[language]).join(text(' ve ',' and '))}</a>}
-    </header>
+    </header>}
     {!canBuildBox&&!specialGroups.length?<p className={styles.unavailable}>{text('Kutu seçenekleri şu anda görüntülenemiyor.','Box choices are currently unavailable.')}</p>:(
-      <div className={styles.layout}>
-        <div className={styles.picker} key={restoreVariants?'restored':'initial'}>
+      <div className={embedded?styles.layout+" "+styles.homeLayout:styles.layout}>
+        <div className={embedded?undefined:styles.picker} key={restoreVariants?'restored':'initial'}>
         {renderProducts?renderProducts(productControls,extras):<>
         {canBuildBox&&<BoxPicker {...pickerProps} size={0} selection={primary.selection} remaining={0}
           onSize={()=>{}} onQuantity={changeCookie}/>}
@@ -982,5 +983,5 @@ export default function CatalogBox({catalog,language,renderProducts}:{catalog:Ca
         </aside>
       </div>
     )}
-  </main>;
+  </Container>;
 }

@@ -345,9 +345,24 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
     const type = item.id.startsWith('share-cookie-') ? 'sharing' : item.id.startsWith('cup-cookie-') ? 'cup' : 'single';
     return (filter === 'all' || filter === type) && (!query || [item.name, item.description, item.category].join(' ').toLocaleLowerCase('tr-TR').includes(query));
   });
+  // A page restored by browser history can predate changes in another view.
+  const [restoreId,setRestoreId] = useState(0);
+  useEffect(() => {
+    if (!selectionPage && mode !== 'home') return;
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted) setRestoreId(id => id + 1);
+    }
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, [selectionPage, mode]);
+  function selectionGrid(controls:(product:Product)=>ReactNode, extras:Record<string,number>) {
+    return (<div className="pr-product-grid grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        {shownCards.map(group=><ProductCard key={group.key} product={group.variants.find(item=>extras[item.id])??group.product} variants={group.variants} language={language} controls={controls}/>)}
+      </div>);
+  }
   if(selectionPage)return <div className="pr-site min-h-screen">
     <Header catalog={catalog} language={language} onLanguage={setLanguage} onSelectionView={setView}/>
-    <CatalogBox catalog={catalog} language={language} renderProducts={view === 'box' ? undefined : (controls,extras)=><section id="urunler" aria-label={text('Ürünler','Products')}>
+    <CatalogBox key={restoreId} catalog={catalog} language={language} renderProducts={view === 'box' ? undefined : (controls,extras)=><section id="urunler" aria-label={text('Ürünler','Products')}>
           {<div className="pr-browse-tools">
             <div className="pr-filter-list" role="group" aria-label={text('Ürün türü', 'Product type')}>
               {([['all', text('Tümü', 'All')], ['single', text('Cookie', 'Cookies')], ['sharing', text('Kaşıkta Aşk', 'Love by the Spoon')], ['cup', text('Bir Bardak Aşk', 'A Cup of Love')]] as const).map(([value, label]) =>
@@ -356,9 +371,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
             <label className="pr-search">{text('Ürün ara', 'Search products')}<input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={text('Ürün adı veya içerik', 'Product name or flavour')}/></label>
           </div>}
           {!shownCards.length && <p className="pr-empty">{text('Bu aramaya uygun ürün bulunamadı.', 'No products match this search.')} <button type="button" onClick={() => { setFilter('all'); setSearch(''); }}>{text('Filtreleri temizle', 'Clear filters')}</button></p>}
-      <div className="pr-product-grid grid grid-cols-1 gap-5 sm:grid-cols-2">
-        {shownCards.map(group=><ProductCard key={group.key} product={group.variants.find(item=>extras[item.id])??group.product} variants={group.variants} language={language} controls={controls}/>)}
-      </div>
+      {selectionGrid(controls,extras)}
     </section>}/>
     <Footer catalog={catalog} language={language}/>
   </div>;
@@ -443,6 +456,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
             </div>
             <p className="hidden pb-1 text-sm text-[#80556a] sm:block">{shownCards.length} {text('ürün seçeneği', 'product choices')}</p>
           </div>
+          {mode === 'home' ? <CatalogBox key={restoreId} embedded catalog={catalog} language={language} renderProducts={selectionGrid}/> :
           <div className="pr-product-grid grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
             {shownCards.map(group => {
               const useCampaignPrice = mode === 'campaign' || (campaign?.slug === 'vestel' && variantOnly);
@@ -452,7 +466,7 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
               };
               return <ProductCard key={group.key} product={group.product} variants={group.variants} campaign={mode === 'campaign' || variantOnly} getCampaignPrice={priceFor} campaignSlug={campaign?.slug === 'vestel' ? campaign.slug : undefined} language={language}/>;
             })}
-          </div>
+          </div>}
           {mode !== 'campaign' && <div className="mt-8 rounded-3xl bg-[#fff2f7] p-5 text-center sm:mt-10 sm:p-7"><h2 className="text-xl font-bold">{text('Ürünler hakkında bilgi', 'Product information')}</h2><p className="mx-auto mt-2 max-w-2xl text-sm text-[#80556a]">{text('Ürün içeriği, stok durumu, hazırlık süresi ve teslimat koşulları için WhatsApp üzerinden birebir iletişim kurabilirsiniz.', 'Contact us directly via WhatsApp for ingredients, availability, preparation time and delivery terms.')}</p><a href={inquiry} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#a80000] px-6 py-3 font-bold text-white" style={{ color: '#ffffff' }}>{text('WhatsApp’tan bilgi al', 'Ask on WhatsApp')}</a></div>}
         </section>
         {mode === 'home' && <StoryFeature catalog={catalog} language={language}/>}
