@@ -217,3 +217,14 @@
   .thumb {width:42px;height:48px}
   .cookieName {font-size:14px}
 }
+
+.cardControls {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:14px}
+.cardControls .quantity button:nth-of-type(2):not(:disabled),
+.cookie .quantity button:nth-of-type(2):not(:disabled) {background:var(--pr-cherry);color:white;border-color:var(--pr-cherry)}
+.picker {min-width:0}
+.picker :global(.pr-product-grid) {grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr))}
+@media(max-width:500px){
+  .cookie:has(.thumb) {grid-template-columns:50px minmax(0,1fr)}
+  .cookie .quantity {grid-column:1/-1;justify-content:flex-end}
+  .compactPicker .cookie:has(.thumb) {grid-template-columns:42px minmax(0,1fr)}
+}

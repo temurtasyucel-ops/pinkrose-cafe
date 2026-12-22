@@ -90,7 +90,7 @@ function FeatureHero({ catalog, language, campaign, products }: { catalog: Catal
       <h1>{isCampaign ? (isVestel ? <>{text('Vestel’e özel', 'Special for Vestel')} <em>{text('lezzetler.', 'treats.')}</em></> : <>{localContent(campaign!, 'title', campaign!.title, language)}</>) : <>{text('Cookie aşkı,', 'Cookie love,')} <em>{text('her ısırıkta.', 'in every bite.')}</em></>}</h1>
       <p className="pr-hero-description">{isCampaign ? (isVestel ? text('Vestel çalışanlarına özel ürünleri ve adetli alım fiyatlarını keşfedin.', 'Explore products and multi-item prices for Vestel employees.') : localContent(campaign!, 'text', campaign!.text, language)) : text('Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan el yapımı cookie ve kurabiyelerimizi keşfedin.', 'Discover our handmade cookies and biscuits with Callebaut Belgian chocolate and 100% churned butter.')}</p>
       <div className="pr-hero-actions">
-        <a className="pr-primary" href="#urunler">{text('Ürünleri keşfet', 'Explore products')} <span aria-hidden="true">↓</span></a>
+        <a className="pr-primary" href={isCampaign?"#urunler":"/kurabiyeler"}>{text('Ürünleri keşfet', 'Explore products')} <span aria-hidden="true">{isCampaign?'↓':'→'}</span></a>
         {!isCampaign && <Link className="pr-secondary" href="/kutunu-olustur">{text('Kutunu oluştur', 'Build your box')} <span aria-hidden="true">↗</span></Link>}
       </div>
     </div>
@@ -128,7 +128,7 @@ function StoryFeature({ catalog, language }: { catalog: Catalog; language: Langu
   </section>;
 }
 
-function ProductCard({ product, variants, campaign, getCampaignPrice, campaignSlug, language }: { product: Product; variants: Product[]; campaign?: boolean; getCampaignPrice?: (product: Product) => number; campaignSlug?: string; language: Language }) {
+function ProductCard({ product, controls, variants, campaign, getCampaignPrice, campaignSlug, language }: { product: Product; controls?: (product: Product) => ReactNode; variants: Product[]; campaign?: boolean; getCampaignPrice?: (product: Product) => number; campaignSlug?: string; language: Language }) {
   const [selectedId, setSelectedId] = useState(product.id);
   const [showInside, setShowInside] = useState(false);
   const selectedProduct = variants.find(item => item.id === selectedId) || product;
@@ -203,6 +203,7 @@ function ProductCard({ product, variants, campaign, getCampaignPrice, campaignSl
           <strong className="whitespace-nowrap text-2xl text-[#a80000]">{priceText}</strong>
           {campaign && shownPrice < selectedProduct.price && <del className="text-sm text-[#9b647b]">{originalPriceText}</del>}
         </div>
+        {controls?.(selectedProduct)}
         {selectedProduct.weight && <p className="text-sm leading-5 text-[#80556a]">{selectedProduct.weight}{selectedProduct.calories ? ' · ≈' + selectedProduct.calories + ' kcal' : ''}</p>}
         <details className="border-t border-[#f1d3e0] pt-1 text-[13px] leading-5 text-[#80556a]">
           <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-[#5b102d]">{language === 'en' ? 'Allergen information' : 'Alerjen bilgisi'}</summary>
@@ -321,6 +322,23 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
     const type = item.id.startsWith('share-cookie-') ? 'sharing' : item.id.startsWith('cup-cookie-') ? 'cup' : 'single';
     return (filter === 'all' || filter === type) && (!query || [item.name, item.description, item.category].join(' ').toLocaleLowerCase('tr-TR').includes(query));
   });
+  if(browse)return <div className="pr-site min-h-screen">
+    <Header catalog={catalog} language={language} onLanguage={setLanguage}/>
+    <CatalogBox catalog={catalog} language={language} renderProducts={controls=><section id="urunler" aria-label={text('Ürünler','Products')}>
+          {<div className="pr-browse-tools">
+            <div className="pr-filter-list" role="group" aria-label={text('Ürün türü', 'Product type')}>
+              {([['all', text('Tümü', 'All')], ['single', text('Cookie', 'Cookies')], ['sharing', text('Kaşıkta Aşk', 'Love by the Spoon')], ['cup', text('Bir Bardak Aşk', 'A Cup of Love')]] as const).map(([value, label]) =>
+                <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}
+            </div>
+            <label className="pr-search">{text('Ürün ara', 'Search products')}<input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={text('Ürün adı veya içerik', 'Product name or flavour')}/></label>
+          </div>}
+          {!shownCards.length && <p className="pr-empty">{text('Bu aramaya uygun ürün bulunamadı.', 'No products match this search.')} <button type="button" onClick={() => { setFilter('all'); setSearch(''); }}>{text('Filtreleri temizle', 'Clear filters')}</button></p>}
+      <div className="pr-product-grid grid grid-cols-1 gap-5 sm:grid-cols-2">
+        {shownCards.map(group=><ProductCard key={group.key} product={group.product} variants={group.variants} language={language} controls={controls}/>)}
+      </div>
+    </section>}/>
+    <Footer catalog={catalog} language={language}/>
+  </div>;
   const title = mode === 'home' ? text('Manisa’da el yapımı cookie ve kurabiyeler', 'Handmade cookies and biscuits from Manisa') : mode === 'cookies' ? (variantOnly ? (shareProducts.length ? text('Kaşıkta Aşk', 'Love by the Spoon') : text('Bir Bardak Aşk', 'A Cup of Love')) : text('Cookie kataloğu', 'Cookie catalogue')) : mode === 'events' ? text('Kutlama, ofis ve etkinlikler için cookie', 'Handmade cookies for celebrations, offices and events') : mode === 'campaign' ? (campaign ? content(campaign, 'title', campaign.title || text('Vestel’e özel lezzetler', 'Special Vestel offers')) : text('Vestel’e özel lezzetler', 'Special Vestel offers')) : product ? content(product, 'name', product.name) : 'Pink Rose Cafe';
   const description = mode === 'campaign' ? (campaign ? content(campaign, 'text', campaign.text || text('Pink Rose Cafe ürünlerini ve Vestel’e özel fiyatları inceleyin.', 'Explore Pink Rose Cafe products and special Vestel prices.')) : text('Pink Rose Cafe ürünlerini ve Vestel’e özel fiyatları inceleyin.', 'Explore Pink Rose Cafe products and special Vestel prices.')) : mode === 'events' ? text('Kurumsal ikram, doğum günü ve etkinlikler için ürün çeşitlerini inceleyin. Toplu adet, güncel fiyat ve teslimat koşullarını WhatsApp üzerinden birebir görüşelim.', 'Explore our products for office catering, birthdays and events. Discuss quantities, current prices and delivery terms directly with us on WhatsApp.') : text('Callebaut Belçika çikolatası ve %100 yayık tereyağıyla hazırlanan el yapımı lezzetler.', 'Handmade treats prepared with Callebaut Belgian chocolate and 100% churned butter.');
 
@@ -402,14 +420,6 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
             </div>
             <p className="hidden pb-1 text-sm text-[#80556a] sm:block">{shownCards.length} {text('ürün seçeneği', 'product choices')}</p>
           </div>
-          {browse && <div className="pr-browse-tools">
-            <div className="pr-filter-list" role="group" aria-label={text('Ürün türü', 'Product type')}>
-              {([['all', text('Tümü', 'All')], ['single', text('Cookie', 'Cookies')], ['sharing', text('Kaşıkta Aşk', 'Love by the Spoon')], ['cup', text('Bir Bardak Aşk', 'A Cup of Love')]] as const).map(([value, label]) =>
-                <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}
-            </div>
-            <label className="pr-search">{text('Ürün ara', 'Search products')}<input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder={text('Ürün adı veya içerik', 'Product name or flavour')}/></label>
-          </div>}
-          {browse && !shownCards.length && <p className="pr-empty">{text('Bu aramaya uygun ürün bulunamadı.', 'No products match this search.')} <button type="button" onClick={() => { setFilter('all'); setSearch(''); }}>{text('Filtreleri temizle', 'Clear filters')}</button></p>}
           <div className="pr-product-grid grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
             {shownCards.map(group => {
               const useCampaignPrice = mode === 'campaign' || (campaign?.slug === 'vestel' && variantOnly);

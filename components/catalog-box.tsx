@@ -5,8 +5,8 @@ import StorefrontImage from '@/components/storefront-image';
 import {catalogVariantFamilies,variantFlavourLabel,variantParts,variantSizeLabel} from '@/lib/catalog-variants';
 import {localContent,type Language} from '@/lib/i18n';
 import {normalizePhoneForRateLimit} from '@/lib/phone';
-import {boxEligible,boxPriceRange} from '@/lib/pricing';
-import {boxSelection} from '@/lib/shop-experience';
+import {boxEligible,boxPriceRange,priceBasket} from '@/lib/pricing';
+
 import type {Catalog,Product} from '@/lib/types';
 import styles from './catalog-box.module.css';
 
@@ -37,7 +37,7 @@ const countSelected=(selection:Selection)=>Object.values(selection).reduce((sum,
 const sizeLabels:Record<number,string>={2:'2’li',4:'4’lü',6:'6’lı',8:'8’li'};
 
 function boxLabel(size:number,language:Language){
-  return language==='en'?size+'-cookie box':sizeLabels[size]+' kurabiye kutusu';
+  return language==='en'?size+'-cookie box':(sizeLabels[size]||size+' adetlik')+' kurabiye kutusu';
 }
 
 function UndoCountdown({expiresAt,language}:{expiresAt:number;language:Language}){
@@ -134,11 +134,16 @@ function SelectionReview({groups,extras,language,money,renderBoxActions,renderEx
 
 function adjustCookies(selection:Selection,id:string,delta:number,size:number){
   const qty=(selection[id]??0)+delta;
-  if(qty<0||delta>0&&countSelected(selection)>=size)return selection;
+  if(qty<0||delta>0&&size>0&&countSelected(selection)+delta>size)return selection;
   if(qty>0)return {...selection,[id]:qty};
   const next={...selection};
   delete next[id];
   return next;
+}
+
+function selectionPrice(catalog:Catalog,selection:Selection){
+  const items=Object.entries(selection).map(([id,qty])=>({id,qty,price:catalog.products.find(product=>product.id===id)!.price}));
+  return priceBasket(catalog,items).total;
 }
 
 function BoxPicker({catalog,packs,size,cookies,selection,remaining,language,money,onSize,onQuantity,compact=false}:{
@@ -158,8 +163,9 @@ function BoxPicker({catalog,packs,size,cookies,selection,remaining,language,mone
   const headingId=compact?'summary-box-size-heading':'box-size-heading';
 
   return <section className={compact?styles.compactPicker:undefined} aria-labelledby={headingId}>
-    <h2 id={headingId}>{text('Kutu boyu','Box size')}</h2>
+    {compact&&<><h2 id={headingId}>{text('Kutu boyu','Box size')}</h2>
     <div className={styles.sizes} role="group" aria-labelledby={headingId}>
+      <button type="button" aria-pressed={!size} onClick={()=>onSize(0)}><strong>{text('Serbest adet','Any quantity')}</strong></button>
       {packs.map(item=>{
         const range=boxPriceRange(catalog,item.qty);
         const label=text(sizeLabels[item.qty]+' kutu',item.qty+'-cookie box');
@@ -168,10 +174,10 @@ function BoxPicker({catalog,packs,size,cookies,selection,remaining,language,mone
           {range&&<span>{money(range.min)}{range.min<range.max&&text('’den',' and up')}</span>}
         </button>;
       })}
-    </div>
-    <h2 className={styles.cookiesHeading}>{compact?text('Kutunun içi','Cookies in the box'):text('Kurabiyeler','Cookies')}</h2>
+    </div></>}
+    <h2 id={compact?undefined:headingId} className={styles.cookiesHeading}>{compact?text('Kutunun içi','Cookies in the box'):text('Kurabiyeler','Cookies')}</h2>
     {compact&&<p className={styles.boxProgress} aria-live="polite">
-      {size-remaining} / {size} {text('kurabiye','cookies')}
+      {countSelected(selection)}{size?' / '+size:''} {text('kurabiye','cookies')}
       {remaining>0?text(' · '+remaining+' tane daha ekle',' · Add '+remaining+' more')
         :remaining<0?text(' · '+(-remaining)+' kurabiye çıkar',' · Choose '+(-remaining)+' cookies to remove'):''}
     </p>}
@@ -182,11 +188,12 @@ function BoxPicker({catalog,packs,size,cookies,selection,remaining,language,mone
         const qty=selection[cookie.id]||0;
         return <li key={cookie.id} className={styles.cookie}>
           {cookie.image&&<StorefrontImage className={styles.thumb} src={cookie.image} alt="" width={88} height={88} sizes={compact?'42px':'54px'}/>}
-          <span className={styles.cookieName}><strong>{name}</strong>{notes&&<small>{notes}</small>}</span>
+          <span className={styles.cookieName}><strong>{name}</strong>{!compact&&<small>{money(cookie.price)} · {text('tekli','single')}</small>}{notes&&<small>{notes}</small>}</span>
           <div className={styles.quantity}>
             <button type="button" disabled={!qty} aria-label={text(name+' adedini azalt','Remove one '+name)} onClick={()=>onQuantity(cookie.id,-1)}>−</button>
             <span aria-label={text(qty+' adet',qty+' selected')}>{qty}</span>
-            <button type="button" disabled={remaining<=0} aria-label={text(name+' adedini artır','Add one '+name)} onClick={()=>onQuantity(cookie.id,1)}>+</button>
+            <button type="button" disabled={size>0&&remaining<=0} aria-label={text(name+' adedini artır','Add one '+name)} onClick={()=>onQuantity(cookie.id,1)}>+</button>
+            {!size&&<button type="button" aria-label={text(name+' 5 adet ekle','Add 5 '+name)} onClick={()=>onQuantity(cookie.id,5)}>+5</button>}
           </div>
         </li>;
       })}
@@ -293,7 +300,7 @@ function ExtraVariantEditor({item,language,money,onCancel,onApply}:{
   </div>;
 }
 
-export default function CatalogBox({catalog,language}:{catalog:Catalog;language:Language}){
+export default function CatalogBox({catalog,language,renderProducts}:{catalog:Catalog;language:Language;renderProducts?:(controls:(product:Product)=>ReactNode)=>ReactNode}){
   const [boxes,setBoxes]=useState<SelectedBox[]>(initialBoxes);
   const [boxEdit,setBoxEdit]=useState<BoxEdit>();
   const nextBoxId=useRef(1);
@@ -317,7 +324,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const money=(cents:number)=>format.format(cents/100);
   const packs=catalog.packages.filter(pack=>[2,4,6,8].includes(pack.qty)).sort((a,b)=>a.qty-b.qty);
   const primary=boxes[0];
-  const pack=packs.find(item=>item.qty===primary.size)||packs[0];
+
   const available=catalog.products.filter(product=>product.active&&product.stock);
   const specialGroups=catalogVariantFamilies.map(family=>({
     family,
@@ -331,15 +338,13 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     total:extras[product.id]*product.price,
   })));
   const cookies=available.filter(product=>boxEligible(product)&&!catalogVariantFamilies.some(family=>product.id.startsWith(family.prefix)));
-  const canBuildBox=Boolean(pack&&cookies.length);
+  const canBuildBox=cookies.length>0;
   const selectedCount=countSelected(primary.selection);
-  const remaining=pack?pack.qty-selectedCount:0;
   const pickerProps={catalog,packs,cookies,language,money};
   const groups=new Map<string,BoxGroup>();
   for(const box of canBuildBox?boxes:[]){
-    const size=box.id===0?pack.qty:box.size;
-    const selected=countSelected(box.selection);
-    if(selected===0)continue;
+    const size=countSelected(box.selection);
+    if(size===0)continue;
     const key=JSON.stringify([size,Object.entries(box.selection).sort(([left],[right])=>left.localeCompare(right))]);
     const existing=groups.get(key);
     if(existing){
@@ -348,7 +353,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     }
     groups.set(key,{
       key,size,selection:box.selection,ids:[box.id],
-      unitTotal:selected===size?boxSelection(catalog,box.selection,size).total:null,
+      unitTotal:selectionPrice(catalog,box.selection),
       lines:cookies.filter(cookie=>box.selection[cookie.id]).map(cookie=>
         box.selection[cookie.id]+' × '+localContent(cookie,'name',cookie.name,language)),
     });
@@ -357,8 +362,10 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   const boxCount=boxGroups.reduce((sum,group)=>sum+group.ids.length,0);
   const boxTotal=boxGroups.reduce((sum,group)=>sum+(group.unitTotal??0)*group.ids.length,0);
   const boxIncomplete=boxGroups.some(group=>group.unitTotal===null);
-  const editRemaining=boxEdit?boxEdit.size-countSelected(boxEdit.selection):0;
-  const editTotal=boxEdit&&editRemaining===0?boxSelection(catalog,boxEdit.selection,boxEdit.size).total:null;
+  const editCount=boxEdit?countSelected(boxEdit.selection):0;
+  const editRemaining=boxEdit?.size?boxEdit.size-editCount:0;
+  const editTotal=boxEdit&&editCount>0&&editRemaining===0?selectionPrice(catalog,boxEdit.selection):null;
+  const cookieCount=boxGroups.reduce((sum,group)=>sum+group.size*group.ids.length,0);
   const extrasCount=specialItems.reduce((sum,item)=>sum+item.qty,0);
   const selectionCounts=text(boxCount+' kutu',boxCount===1?'1 box':boxCount+' boxes')+' · '+
     text(extrasCount+' ek ürün',extrasCount===1?'1 extra':extrasCount+' extras');
@@ -455,14 +462,14 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
   }
 
   function beginBoxEdit(group?:BoxGroup){
-    if(!pack)return;
-    setBoxEdit(group?{size:group.size,selection:group.selection,ids:group.ids}:{size:pack.qty,selection:{},ids:[]});
+    if(!canBuildBox)return;
+    setBoxEdit(group?{size:0,selection:group.selection,ids:group.ids}:{size:0,selection:{},ids:[]});
     if(!reviewing)scrollSummaryToTop();
   }
 
   function finishBoxEdit(all:boolean){
     if(!boxEdit||editTotal===null)return;
-    const contents={size:boxEdit.size,selection:boxEdit.selection};
+    const contents={size:editCount,selection:boxEdit.selection};
     if(boxEdit.ids.length===0)addBox(contents);
     else{
       const targets=new Set(all?boxEdit.ids:boxEdit.ids.slice(0,1));
@@ -568,7 +575,7 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
 
   function clearSelection(){
     if(!confirmingClear)return;
-    const clearedBoxes=pack?[{...primary,size:pack.qty},...boxes.slice(1)]:boxes;
+    const clearedBoxes=boxes;
     rememberRemoval({kind:'all',boxes:clearedBoxes,extras});
     setBoxes(initialBoxes);
     setExtras({});
@@ -668,18 +675,42 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
     </>;
   }
 
+  function changeCookie(id:string,delta:number){
+    updatePrimary(box=>{
+      const selection=adjustCookies(box.selection,id,delta,0);
+      return {...box,selection,size:countSelected(selection)};
+    });
+  }
+
+  function productControls(product:Product){
+    const isCookie=cookies.some(item=>item.id===product.id);
+    if(!isCookie&&!specialGroups.some(group=>group.products.some(item=>item.id===product.id)))return null;
+    const qty=(isCookie?primary.selection:extras)[product.id]||0;
+    const change=(delta:number)=>(isCookie?changeCookie:changeExtraQuantity)(product.id,delta);
+    const name=localContent(product,'name',product.name,language);
+    return <div className={styles.cardControls}>
+      <strong>{isCookie?text('Kutuma ekle','Add to box'):text('Seçime ekle','Add to selection')}</strong>
+      <div className={styles.quantity}>
+        <button type="button" disabled={!qty} aria-label={text(name+' adedini azalt','Remove one '+name)} onClick={()=>change(-1)}>−</button>
+        <span aria-live="polite">{qty}</span>
+        <button type="button" aria-label={text(name+' adedini artır','Add one '+name)} onClick={()=>change(1)}>+</button>
+        <button type="button" aria-label={text(name+' 5 adet ekle','Add 5 '+name)} onClick={()=>change(5)}>+5</button>
+      </div>
+    </div>;
+  }
+
   return <main>
     <header className="pr-page-intro" data-enter>
-      <h1>{text('Kutunu oluştur','Build your box')}</h1>
-      <p>{text('Kutu boyunu seç, içini sevdiğin kurabiyelerle doldur.','Choose a box size and fill it with your favourite cookies.')}</p>
-      {specialGroups.length>0&&<a className={styles.jump} href="#kutu-disi-urunler">{specialGroups.map(({family})=>family[language]).join(text(' ve ',' and '))}</a>}
+      <h1>{renderProducts?text('Ürünler','Products'):text('Kutunu oluştur','Build your box')}</h1>
+      <p>{text('İstediğin lezzetleri + veya +5 ile ekle. Adet arttıkça kutu fiyatı otomatik güncellenir.','Use + or +5 to mix your favourites. Box pricing updates automatically.')}</p>
+      {!renderProducts&&specialGroups.length>0&&<a className={styles.jump} href="#kutu-disi-urunler">{specialGroups.map(({family})=>family[language]).join(text(' ve ',' and '))}</a>}
     </header>
     {!canBuildBox&&!specialGroups.length?<p className={styles.unavailable}>{text('Kutu seçenekleri şu anda görüntülenemiyor.','Box choices are currently unavailable.')}</p>:(
       <div className={styles.layout}>
         <div className={styles.picker}>
-        {pack&&canBuildBox&&<BoxPicker {...pickerProps} size={pack.qty} selection={primary.selection} remaining={remaining}
-          onSize={size=>updatePrimary(box=>({...box,size}))}
-          onQuantity={(id,delta)=>updatePrimary(box=>({...box,selection:adjustCookies(box.selection,id,delta,pack.qty)}))}/>}
+        {renderProducts?renderProducts(productControls):<>
+        {canBuildBox&&<BoxPicker {...pickerProps} size={0} selection={primary.selection} remaining={0}
+          onSize={()=>{}} onQuantity={changeCookie}/>}
         {specialGroups.length>0&&<section className={styles.specials} aria-labelledby="kutu-disi-urunler">
           <h2 id="kutu-disi-urunler">{text('Kutu dışı ürünler','Separate products')}</h2>
           <p>{text('Boy ve lezzeti seçip aynı WhatsApp mesajına ekle.','Choose a size and flavour to include in the same WhatsApp message.')}</p>
@@ -688,16 +719,12 @@ export default function CatalogBox({catalog,language}:{catalog:Catalog;language:
               language={language} money={money} onAdd={id=>changeExtraQuantity(id,1)}/>)}
           </div>
         </section>}
+        </>}
         </div>
         <aside className={styles.summary} aria-label={text('Kutu özeti','Box summary')}>
           <div className={styles.selectionStatus}>
-            {pack&&canBuildBox&&<div className={styles.boxStatus}>
-              <small>{boxCount<=1&&(boxCount===0||selectedCount>0)
-                ? selectedCount+' / '+pack.qty+text(' kurabiye',' cookies')+(remaining>0?text(' · '+remaining+' daha ekle',' · Add '+remaining+' more')
-                    :remaining<0?text(' · '+(-remaining)+' çıkar',' · Remove '+(-remaining)):'')
-                : text(boxCount+' kutu',boxCount===1?'1 box':boxCount+' boxes')+
-                  (boxIncomplete?text(' · Kutu tamamlanmalı',' · Complete the box'):' · '+money(boxTotal))}
-              </small>
+            {canBuildBox&&<div className={styles.boxStatus}>
+              <small>{cookieCount+text(' kurabiye',' cookies')}{boxCount>1&&text(' · İlk kutu ',' · First box ')+selectedCount}</small>
               <button type="button" className={styles.summaryEdit} aria-haspopup="dialog" onClick={()=>showSummary('box')}>
                 {text('Kutuları düzenle','Edit boxes')}
               </button>

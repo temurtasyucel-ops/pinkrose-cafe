@@ -6,7 +6,7 @@ import {buildPageMetadata} from '@/lib/seo';
 export const dynamic='force-dynamic';
 export const metadata=buildPageMetadata({
   title:'Kutunu Oluştur | Pink Rose Cafe',
-  description:'Pink Rose kurabiyeleriyle 2’li, 4’lü, 6’lı veya 8’li kutunu oluştur. Seçim toplamını gör ve seçimini WhatsApp’ta paylaş.',
+  description:'Pink Rose kurabiyeleriyle istediğin adette kutunu oluştur. Seçim toplamını gör ve seçimini WhatsApp’ta paylaş.',
   path:'/kutunu-olustur',
 });
 
