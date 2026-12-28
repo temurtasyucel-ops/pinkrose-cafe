@@ -291,3 +291,19 @@
 @media (max-width: 380px) {
   .panel-order-status { grid-template-columns: minmax(0, 1fr); }
 }
+.admin .notice-editor {max-width:720px;min-width:0;margin:20px 0;color:var(--panel-ink)}
+.notice-editor h2 {font-size:24px;font-weight:800}
+.notice-editor p,.notice-editor small {color:var(--panel-muted);line-height:1.45}
+.notice-editor fieldset,.notice-fields {display:grid;min-width:0;gap:12px;margin-top:14px;border:0;padding:0}
+.notice-row {background:var(--panel-surface);border:1px solid var(--panel-border);padding:12px;border-radius:14px;min-width:0}
+.notice-head {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+.notice-head button {min-height:44px;overflow-wrap:anywhere}
+.notice-head button:first-child {display:grid;text-align:left;gap:4px}
+.notice-head button[role=switch] {border:1px solid var(--panel-border);border-radius:24px;min-width:76px;font-weight:700}
+.notice-head button[aria-checked=true] {background:var(--panel-accent);color:white}
+.notice-fields label {display:grid;gap:6px;font-weight:600;font-size:14px}
+.notice-fields :is(input,textarea,select) {min-width:0;width:100%;min-height:46px;border:1px solid var(--panel-border);border-radius:8px;padding:10px;background:white;color:var(--panel-ink);font-size:16px}
+.notice-preview {padding:10px;background:var(--panel-accent);color:white;text-align:center;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.notice-save {position:sticky;bottom:0;background:var(--panel-bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom));z-index:2}
+.notice-save .button {width:100%;min-height:46px}
+.notice-save [role=alert] {color:var(--panel-accent);font-weight:700}

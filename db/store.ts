@@ -1,3 +1,4 @@
+import {defaultNotices,type Notice} from '@/lib/home-notices';
 import {calendarState,reserveCalendar,settleCalendar} from '@/db/order-calendar';
 import {ServiceFailure,logFailure} from '@/lib/diagnostics';
 import {publicCalendar,orderBooking} from '@/lib/order-calendar';
@@ -25,7 +26,7 @@ export async function initialize(){
 }
 export async function catalog(all=false):Promise<Catalog>{
   await initialize();
-  const {data,error}=await service().from('records').select('id,kind,data').in('kind',['settings','categories','packages','product','product-order','campaign']);check(error);
+  const {data,error}=await service().from('records').select('id,kind,data').in('kind',['settings','categories','packages','product','product-order','campaign','home-notices']);check(error);
   const rows=data || [];
   const record=(id:string)=>rows.find(r=>r.id===id)?.data;
   const sharingNames:Record<string,string>={'share-cookie-medium-classic':'Kaşıkta Aşk · Küçük Boy · Klasik','share-cookie-medium-white':'Kaşıkta Aşk · Küçük Boy · Beyaz Çikolatalı','share-cookie-medium-mix':'Kaşıkta Aşk · Küçük Boy · Mix','share-cookie-large-classic':'Kaşıkta Aşk · Büyük Boy · Klasik','share-cookie-large-white':'Kaşıkta Aşk · Büyük Boy · Beyaz Çikolatalı','share-cookie-large-mix':'Kaşıkta Aşk · Büyük Boy · Mix'};
@@ -47,7 +48,8 @@ export async function catalog(all=false):Promise<Catalog>{
   if(deliveredOrderResult.error)logFailure('catalog','review-orders',deliveredOrderResult.error,503);
   const deliveredOrderIds=new Set((deliveredOrderResult.data||[]).map(row=>String(row.id)));
   const reviews=(reviewResult.data||[]).map(row=>publicReview(row.data as ShopReview,deliveredOrderIds)).filter((r):r is NonNullable<typeof r>=>!!r);
-  return {calendar:publicCalendar(await calendarState()),reviews,...packageData,products:orderedProducts,categories:[...new Set(((Array.isArray(record('categories'))?record('categories'):seed.categories) as string[]).filter(name=>name!=='Paylaşımlık Cookie'))],settings:{...seed.settings,...record('settings')},campaigns:rows.filter(r=>r.kind==='campaign').map(r=>r.data as Campaign).filter(campaign=>all||liveCampaign(campaign))};
+  const notices:Notice[]=record('home-notices')?.items??defaultNotices;
+  return {notices:all?notices:notices.filter(item=>item.enabled),calendar:publicCalendar(await calendarState()),reviews,...packageData,products:orderedProducts,categories:[...new Set(((Array.isArray(record('categories'))?record('categories'):seed.categories) as string[]).filter(name=>name!=='Paylaşımlık Cookie'))],settings:{...seed.settings,...record('settings')},campaigns:rows.filter(r=>r.kind==='campaign').map(r=>r.data as Campaign).filter(campaign=>all||liveCampaign(campaign))};
 }
 export async function put(id:string,kind:string,data:unknown){
   const {error}=await service().from('records').upsert({id,kind,data},{onConflict:'id'});check(error);

@@ -1,5 +1,5 @@
 'use client';
-import { boxPriceRange, quantityOffer } from '@/lib/pricing';
+import { boxOffers, noticeLines } from '@/lib/home-notices';
 import offerStyles from './catalog-box.module.css';
 import { productAllergenDeclaration } from '@/lib/allergens';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -39,34 +39,15 @@ function RoseMark() {
 }
 
 type SelectionView = 'cookies' | 'box';
-function boxOffers(catalog:Catalog,language:Language) {
-  const offer=quantityOffer(catalog);
-  if(!offer)return null;
-  const tr=language==='tr';
-  const format=new Intl.NumberFormat(tr?'tr-TR':'en-GB',{maximumFractionDigits:2});
-  const price=(amount:number)=>format.format(amount/100)+' TL';
-  const range=(min:number,max:number)=>min===max?price(min):format.format(min/100)+'–'+price(max);
-  const rows=offer.tiers.map(({minQty})=>{
-    const quote=boxPriceRange(catalog,minQty)!;
-    const unit=range(quote.unitMin,quote.unitMax);
-    return {qty:minQty,total:range(quote.min,quote.max),unit,
-      line:tr?minQty+' adetlik kutuda tanesi '+unit:unit+' each in a box of '+minQty};
-  });
-  const extra=offer.extraUnitPrice;
-  const extraText=rows.length===4&&extra&&extra<offer.tiers[3].unitPrice?
-    (tr?'8’den sonraki her kurabiye ':'Each cookie after the first 8 costs ')+range(Math.min(extra,offer.singleMin),Math.min(extra,offer.singleMax)):'';
-  return {rows,extraText};
-}
-
-function OfferStrip({offer}:{offer:NonNullable<ReturnType<typeof boxOffers>>}) {
-  const lines=[...offer.rows.map(row=>row.line),offer.extraText].filter(Boolean);
+function OfferStrip({lines}:{lines:ReturnType<typeof noticeLines>}) {
   const [index,setIndex]=useState(0);
   useEffect(()=>{
     if(lines.length<2||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const timer=window.setInterval(()=>setIndex(i=>(i+1)%lines.length),5000);
     return ()=>window.clearInterval(timer);
   },[lines.length]);
-  return <a href="#kutu-fiyatlari">{lines[index%lines.length]} <span aria-hidden="true">↓</span></a>;
+  const line=lines[index%lines.length];
+  return line.href?<a href={line.href}>{line.text} <span aria-hidden="true">{line.href.startsWith('#')?'↓':'→'}</span></a>:<span>{line.text}</span>;
 }
 
 function BoxOffers({catalog,language}:{catalog:Catalog;language:Language}){
@@ -105,7 +86,7 @@ function Header({ catalog, campaign, language, onLanguage, showLanguages = true,
       window.scrollTo({top: 0, behavior: 'instant'});
     }}>{label}</a>;
   }
-  const offer=home?boxOffers(catalog,language):null;
+  const lines=home?noticeLines(catalog,language):[];
   const navLinks = <>
     {selectionLink('cookies', text('Ürünler', 'Products'))}
     {selectionLink('box', text('Kutunu oluştur', 'Build your box'))}
@@ -117,8 +98,8 @@ function Header({ catalog, campaign, language, onLanguage, showLanguages = true,
     <button type="button" onClick={() => onLanguage('en')} aria-pressed={language === 'en'}>EN</button>
   </div>;
   return <header className="pr-header">
-    <div className="pr-announcement">
-      {offer?<OfferStrip offer={offer}/>:<span>{text('Manisa’dan el yapımı cookie ve kurabiyeler', 'Handmade cookies and biscuits from Manisa')}</span>}
+    <div className="pr-announcement" style={{overflowWrap:"anywhere"}}>
+      {lines.length?<OfferStrip lines={lines}/>:<span>{text('Manisa’dan el yapımı cookie ve kurabiyeler', 'Handmade cookies and biscuits from Manisa')}</span>}
     </div>
     <div className="pr-nav">
       <Link href="/" className="pr-brand" aria-label={text('Pink Rose Cafe ana sayfa', 'Pink Rose Cafe home')}>
