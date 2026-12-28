@@ -1,4 +1,6 @@
 'use client';
+import { boxPriceRange, quantityOffer } from '@/lib/pricing';
+import offerStyles from './catalog-box.module.css';
 import { productAllergenDeclaration } from '@/lib/allergens';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
@@ -37,7 +39,57 @@ function RoseMark() {
 }
 
 type SelectionView = 'cookies' | 'box';
-function Header({ catalog, campaign, language, onLanguage, showLanguages = true, onSelectionView }: { onSelectionView?: (view: SelectionView) => void; catalog: Catalog; campaign?: Campaign; language: Language; onLanguage: (value: Language) => void; showLanguages?: boolean }) {
+function boxOffers(catalog:Catalog,language:Language) {
+  const offer=quantityOffer(catalog);
+  if(!offer)return null;
+  const tr=language==='tr';
+  const format=new Intl.NumberFormat(tr?'tr-TR':'en-GB',{maximumFractionDigits:2});
+  const price=(amount:number)=>format.format(amount/100)+' TL';
+  const range=(min:number,max:number)=>min===max?price(min):format.format(min/100)+'–'+price(max);
+  const rows=offer.tiers.map(({minQty})=>{
+    const quote=boxPriceRange(catalog,minQty)!;
+    const unit=range(quote.unitMin,quote.unitMax);
+    return {qty:minQty,total:range(quote.min,quote.max),unit,
+      line:tr?minQty+' adetlik kutuda tanesi '+unit:unit+' each in a box of '+minQty};
+  });
+  const extra=offer.extraUnitPrice;
+  const extraText=rows.length===4&&extra&&extra<offer.tiers[3].unitPrice?
+    (tr?'8’den sonraki her kurabiye ':'Each cookie after the first 8 costs ')+range(Math.min(extra,offer.singleMin),Math.min(extra,offer.singleMax)):'';
+  return {rows,extraText};
+}
+
+function OfferStrip({offer}:{offer:NonNullable<ReturnType<typeof boxOffers>>}) {
+  const lines=[...offer.rows.map(row=>row.line),offer.extraText].filter(Boolean);
+  const [index,setIndex]=useState(0);
+  useEffect(()=>{
+    if(lines.length<2||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const timer=window.setInterval(()=>setIndex(i=>(i+1)%lines.length),5000);
+    return ()=>window.clearInterval(timer);
+  },[lines.length]);
+  return <a href="#kutu-fiyatlari">{lines[index%lines.length]} <span aria-hidden="true">↓</span></a>;
+}
+
+function BoxOffers({catalog,language}:{catalog:Catalog;language:Language}){
+  const offer=boxOffers(catalog,language);
+  if(!offer)return null;
+  const tr=language==='tr';
+  return <section className={offerStyles.offers} id="kutu-fiyatlari" aria-labelledby="offer-title">
+    <h2 id="offer-title">{tr?'Kutu büyüdükçe, tanesi daha uygun':'More cookies, less per cookie'}</h2>
+    <p>{tr?'Favorilerini aynı kutuda karıştır. İndirim, her kutudaki kurabiye sayısına göre otomatik uygulanır.':'Mix your favourites. The discount applies automatically to each box.'}</p>
+    <ul>
+      {offer.rows.map(({qty,total,unit})=><li key={qty}>
+        <div className={offerStyles.cookieTray} aria-hidden="true">{Array.from({length:qty},(_,i)=><i key={i}/>)}</div>
+        <b>{tr?qty+' adet':qty+' cookies'}</b>
+        <strong>{total}</strong>
+        <span>{unit}{tr?' / adet':' each'}</span>
+      </li>)}
+    </ul>
+    {offer.extraText&&<p><strong>{offer.extraText}</strong></p>}
+    <Link href="/kutunu-olustur" className="pr-primary">{tr?'Kutunu oluştur':'Build your box'} <span aria-hidden="true">→</span></Link>
+  </section>;
+}
+
+function Header({ catalog, campaign, language, onLanguage, showLanguages = true, onSelectionView, home=false }: { home?:boolean; onSelectionView?: (view: SelectionView) => void; catalog: Catalog; campaign?: Campaign; language: Language; onLanguage: (value: Language) => void; showLanguages?: boolean }) {
   const text = (tr: string, en: string) => language === 'en' ? en : tr;
   const phone = catalog.settings.whatsapp || '905075738349';
   const message = text('Merhaba, Pink Rose Cafe ürünleri hakkında bilgi almak istiyorum.', 'Hello, I would like information about Pink Rose Cafe products.');
@@ -53,6 +105,7 @@ function Header({ catalog, campaign, language, onLanguage, showLanguages = true,
       window.scrollTo({top: 0, behavior: 'instant'});
     }}>{label}</a>;
   }
+  const offer=home?boxOffers(catalog,language):null;
   const navLinks = <>
     {selectionLink('cookies', text('Ürünler', 'Products'))}
     {selectionLink('box', text('Kutunu oluştur', 'Build your box'))}
@@ -65,7 +118,7 @@ function Header({ catalog, campaign, language, onLanguage, showLanguages = true,
   </div>;
   return <header className="pr-header">
     <div className="pr-announcement">
-      <span>{text('Manisa’dan el yapımı cookie ve kurabiyeler', 'Handmade cookies and biscuits from Manisa')}</span>
+      {offer?<OfferStrip offer={offer}/>:<span>{text('Manisa’dan el yapımı cookie ve kurabiyeler', 'Handmade cookies and biscuits from Manisa')}</span>}
     </div>
     <div className="pr-nav">
       <Link href="/" className="pr-brand" aria-label={text('Pink Rose Cafe ana sayfa', 'Pink Rose Cafe home')}>
@@ -419,11 +472,12 @@ export default function CatalogStorefront({ catalog, mode = 'home', product, cam
 
   return (
     <div className="pr-site min-h-screen">
-      <Header catalog={catalog} campaign={campaign} language={language} onLanguage={setLanguage}/>
+      <Header home={mode==='home'} catalog={catalog} campaign={campaign} language={language} onLanguage={setLanguage}/>
       <main>
         {(mode === 'home' || mode === 'campaign') ? <>
           <FeatureHero catalog={catalog} language={language} campaign={mode === 'campaign' ? campaign : undefined} products={mode === 'campaign' ? products : undefined}/>
           <BrandRibbon language={language}/>
+          {mode==='home'&&<BoxOffers catalog={catalog} language={language}/>}
         </> : <>
         <section className="pr-page-intro">
           <p className="pr-eyebrow"><span className="pr-dot"/> PINK ROSE CAFE</p>

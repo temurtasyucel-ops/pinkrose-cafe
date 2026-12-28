@@ -231,3 +231,29 @@
 
 .layout.homeLayout {width:100%;grid-template-columns:minmax(0,1fr);gap:16px;padding:0}
 .homeLayout .summary {top:auto;bottom:env(safe-area-inset-bottom,0px);z-index:2;width:min(100%,560px);justify-self:center}
+.offers {
+  background:var(--pr-cream);color:var(--pr-ink);text-align:center;
+  padding:clamp(28px,4vw,60px) var(--pr-gutter);scroll-margin-top:110px;
+}
+.offers h2 {font-weight:900;letter-spacing:-.045em;font-size:clamp(28px,3.4vw,52px);line-height:1.06;text-wrap:balance}
+.offers p {max-width:620px;margin:12px auto 0;font-size:clamp(14px,1.25vw,18px);line-height:1.45;text-wrap:balance}
+.offers ul {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(9px,1.5vw,20px);max-width:1020px;margin:24px auto 16px;list-style:none;padding:0}
+.offers li {display:grid;justify-items:center;gap:4px;padding:20px 6px;border-radius:18px;border:1px solid var(--pr-line);background:#fffdfa}
+.offers li:nth-child(2) {background:#fbe9ec}
+.offers li:nth-child(3) {background:#f5d3de}
+.offers li:last-child {background:var(--pr-cherry);color:white;border-color:var(--pr-cherry)}
+.offers li b {font-size:15px;font-weight:750}
+.offers li strong {font-weight:900;letter-spacing:-.045em;font-size:clamp(22px,2.4vw,36px);line-height:1.14}
+.offers li span {font-size:14px;font-weight:600}
+.offers > a {margin-top:18px}
+.cookieTray {display:grid;grid-template-rows:repeat(2,13px);grid-auto-flow:column;gap:3px;margin-bottom:6px;transform:rotate(-6deg)}
+.cookieTray i {width:13px;height:13px;border-radius:50%;border:1px solid #a46440;background:radial-gradient(circle at 30% 35%,#653223 1px,transparent 1.4px),radial-gradient(circle at 65% 70%,#653223 1px,transparent 1.4px),#efb879}
+.cookieTray i:nth-child(3n+1) {transform:rotate(85deg)}
+.priceHint,.offerStatus {color:var(--pr-cherry);font-size:13px;line-height:1.3;font-weight:700}
+.offerStatus {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:3px 8px;background:#fcebf0;padding:6px 9px;border-radius:8px}
+.offerStatus strong {white-space:nowrap}
+@media(max-width:700px){
+  .offers ul {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}
+  .offers li {padding:12px 4px}
+  .offers li span,.offerStatus {font-size:12px}
+}
